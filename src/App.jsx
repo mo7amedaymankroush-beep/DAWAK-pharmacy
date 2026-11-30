@@ -17,6 +17,7 @@ import {
   BadgePercent,
   Receipt,
   ScanBarcode,
+  ShieldCheck,
 } from "lucide-react";
 
 import { drugs, coreCategories, collectionCategories } from "./data/drugs";
@@ -596,6 +597,14 @@ export default function App() {
                 initialLocation={locationChoice}
               />
             </div>
+
+            {/* الجملة التنظيمية: أسفل شريط البحث مباشرة، منتصف الهيرو */}
+            <p className="hero-compliance">
+              <ShieldCheck size={15} aria-hidden="true" />
+              <span>
+                جميع الأدوية يتم صرفها من صيدليات مرخصة من وزارة الصحة وبوجود وصفة طبية من طبيب متخصص
+              </span>
+            </p>
           </div>
         </section>
 
@@ -996,8 +1005,8 @@ export default function App() {
               className={`nav-orders-link nav-link${view === "orders" ? " is-active" : ""}`}
               aria-current={view === "orders" ? "page" : undefined}
             >
-              <Receipt size={15} />
-              طلباتي
+              <Receipt size={15} aria-hidden="true" />
+              <span>طلباتي</span>
             </a>
           </div>
 

@@ -51,33 +51,38 @@ a { color: inherit; text-decoration: none; }
 .nav-links a.nav-consult-link svg { color: #0d9488; flex-shrink: 0; }
 .nav-links a.nav-consult-link:hover svg { color: var(--accent); }
 
-/* «طلباتي» مثبتة دائمًا بجوار روابط التنقل */
+/* «طلباتي» — مطابق تمامًا لباقي روابط النافبار (بدون إطار أو خلفية) */
 .nav-links a.nav-orders-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
-  border: 1px solid #dcebe6;
-  border-radius: 999px;
-  color: #075e50;
-  background: #eaf6f1;
-  font-weight: 800;
-  transition: background .18s ease, color .18s ease, border-color .18s ease;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #345a54;
+  font-size: 13px;
+  font-weight: 700;
+  transition: color .2s ease;
 }
-.nav-links a.nav-orders-link svg { color: #0d9488; flex-shrink: 0; }
-.nav-links a.nav-orders-link:hover {
-  border-color: #bcded4;
-  color: #043e37;
-  background: #d9f0e7;
-}
+.nav-links a.nav-orders-link svg { color: #0d9488; flex-shrink: 0; transition: color .2s ease; }
+.nav-links a.nav-orders-link:hover { border-color: transparent; color: var(--accent); background: transparent; }
+.nav-links a.nav-orders-link:hover svg { color: var(--accent); }
+
 [data-theme="dark"] .nav-links a.nav-orders-link {
-  border-color: rgba(255, 90, 78, 0.3) !important;
-  color: #FF5A4E !important;
-  background: rgba(255, 90, 78, 0.12) !important;
+  border: 0 !important;
+  color: #A3B8AC !important;
+  background: transparent !important;
 }
 [data-theme="dark"] .nav-links a.nav-orders-link svg { color: #FF5A4E !important; }
 [data-theme="dark"] .nav-links a.nav-orders-link:hover {
-  background: rgba(255, 90, 78, 0.2) !important;
+  color: var(--acid-mint) !important;
+  background: transparent !important;
+}
+[data-theme="dark"] .nav-links a.nav-orders-link:hover svg { color: var(--acid-mint) !important; }
+[data-theme="dark"] .nav-links a.nav-orders-link.is-active {
+  color: var(--acid-mint) !important;
+  background: transparent !important;
 }
 .nav-links a:hover, .nav-links a.active { color: var(--accent); }
 .nav-links a.active::after { content: ""; position: absolute; bottom: 3px; right: 0; width: 100%; height: 3px; border-radius: 4px; background: var(--accent); }
@@ -126,21 +131,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 800;
 }
 
-/* «طلباتي» كبسولة: الخط يرسم بداخل الكبسولة أسفل النص */
-.nav-links a.nav-orders-link.nav-link {
-  position: relative;
-  padding-bottom: 8px;
-}
-
-.nav-links a.nav-orders-link.nav-link::after {
-  bottom: 3px;
-  height: 2px;
-}
-
-.nav-links a.nav-orders-link.nav-link.is-active {
-  border-color: #0d9488;
-  background: #d9f0e7;
-}
+/* «طلباتي» يستخدم نفس مؤشر الروابط النشطة دون أي تخصيص */
 
 /* الوضع الليلي: خط بلون مرجاني متوهج */
 [data-theme="dark"] .nav-links a.nav-link::after {
@@ -153,11 +144,6 @@ a { color: inherit; text-decoration: none; }
 
 [data-theme="dark"] .nav-links a.nav-link.is-active {
   color: var(--acid-mint) !important;
-}
-
-[data-theme="dark"] .nav-links a.nav-orders-link.nav-link.is-active {
-  border-color: rgba(255, 90, 78, 0.55) !important;
-  background: rgba(255, 90, 78, 0.2) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -301,7 +287,68 @@ a { color: inherit; text-decoration: none; }
   margin: 28px auto 0;
   position: relative;
   z-index: 3;
-  padding-bottom: 40px;
+  padding-bottom: 0;
+}
+
+/* =========================================================
+   الجملة التنظيمية أسفل شريط البحث في الهيرو
+   شارة هادئة بأيقونة درع تحقق، متوازنة في الوضعين النهاري والليلي
+   ========================================================= */
+.hero-compliance {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 760px;
+  /* 12px فعلية أعلى / 8px أسفل مباشرة تحت شريط البحث */
+  margin: 12px auto 8px;
+  padding: 7px 15px;
+  border: 1px solid #cdeae0;
+  border-radius: 999px;
+  background: rgba(234, 246, 241, 0.78);
+  color: #2c5c53;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.65;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 14px rgba(6, 72, 63, 0.05);
+}
+
+.hero-compliance svg {
+  flex: 0 0 auto;
+  color: #0d9488;
+}
+
+.hero-compliance span {
+  min-width: 0;
+}
+
+[data-theme="dark"] .hero-compliance {
+  border-color: rgba(255, 90, 78, 0.28);
+  background: rgba(33, 44, 70, 0.72);
+  color: rgba(244, 241, 234, 0.82);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .hero-compliance svg {
+  color: #FF5A4E;
+}
+
+@media (max-width: 560px) {
+  .hero-compliance {
+    align-items: flex-start;
+    border-radius: 16px;
+    padding: 8px 12px;
+    font-size: 12px;
+    text-align: start;
+  }
+  .hero-compliance svg {
+    margin-top: 2px;
+  }
 }
 
 /* قسم الكارتين أسفل الهيرو متساويين ومتناسقين مع حاوية الناف بار */
