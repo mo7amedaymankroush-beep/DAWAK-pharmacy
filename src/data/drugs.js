@@ -1,6 +1,7 @@
 // كتالوج منتجات دوّاك — 11 قسمًا، 12 منتجًا في كل قسم (132 منتجًا إجمالًا).
 // المعرّفات 1–50 محفوظة كما هي حتى تبقى متوافقة مع بيانات المخزون في pharmacyInventory.js،
 // والمنتجات المضافة حديثًا تبدأ من المعرّف 51.
+import { getIndication } from "../utils/productIndication";
 
 export const coreCategories = [
   "الأدوية",
@@ -1324,5 +1325,7 @@ const outOfStockIds = new Set(outOfStockProductIds);
 
 export const drugs = catalog.map((product) => ({
   ...product,
+  // حقل دواعي الاستعمال (Usage / Indication) — يُعرض كشارة واضحة في بطاقة المنتج
+  indication: getIndication(product),
   inStock: !outOfStockIds.has(product.id),
 }));

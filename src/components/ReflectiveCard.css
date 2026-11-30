@@ -34,6 +34,11 @@
   height: 100%;
 }
 
+/* ارتفاع تلقائي: البطاقة تنمو مع المحتوى (نوافذ بنماذج متغيرة الطول) */
+.reflective-card__body.is-auto-height {
+  height: auto;
+}
+
 .reflective-card__content {
   position: relative;
   z-index: 1;

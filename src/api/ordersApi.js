@@ -2,6 +2,7 @@ import { drugs } from "../data/drugs";
 import { pharmacies } from "../data/pharmacies";
 import { consumePharmacyInventory, getCheckoutPharmacies, restorePharmacyInventory } from "./pharmaciesApi";
 import { getDemoOrders } from "./mockApi";
+import { readSession as readCustomerSession } from "./customerApi";
 
 const ORDER_STORAGE_KEY = "dawak-orders";
 const DEMO_DISCOUNT_PERCENT = 0;
@@ -102,6 +103,14 @@ async function createOrder(orderRequest) {
   const order = {
     id,
     orderId: id,
+    // معرّف حساب العميل — يربط الطلب بملفه في صفحة الحساب
+    customerId: (() => {
+      try {
+        return readCustomerSession()?.customerId || null;
+      } catch {
+        return null;
+      }
+    })(),
     customer: {
       name: customer.name.trim(),
       phone: customer.phone.trim(),

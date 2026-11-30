@@ -49,16 +49,31 @@ export default function CartPage({
   orderSource = "cart",
   initialPharmacyId = null,
   customerPhone = "",
+  customerName = "",
+  customerAddress = "",
   onBack,
   onTrackOrder,
   onContinueShopping,
 }) {
-  const [customer, setCustomer] = useState({ name: "", phone: customerPhone, address: "" });
+  const [customer, setCustomer] = useState({
+    name: customerName,
+    phone: customerPhone,
+    address: customerAddress,
+  });
   const [monthlyRepeat, setMonthlyRepeat] = useState(false);
   const [pharmacyOptions, setPharmacyOptions] = useState([]);
   const [pharmacyLoading, setPharmacyLoading] = useState(false);
   const [selectedPharmacyId, setSelectedPharmacyId] = useState(initialPharmacyId ? Number(initialPharmacyId) : null);
   const [pharmacyError, setPharmacyError] = useState("");
+
+  // بيانات الحساب المسجّل تملأ نموذج التوصيل تلقائيًا (دون الكتابة فوق ما كتبه العميل)
+  useEffect(() => {
+    setCustomer((current) => ({
+      name: current.name || customerName,
+      phone: current.phone || customerPhone,
+      address: current.address || customerAddress,
+    }));
+  }, [customerName, customerPhone, customerAddress]);
 
   useEffect(() => {
     let active = true;

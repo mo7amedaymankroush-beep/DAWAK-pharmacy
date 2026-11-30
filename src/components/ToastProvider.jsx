@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 /**
  * ToastProvider — يوفر دالة showToast لأي مكوّن داخل التطبيق،
@@ -20,14 +20,17 @@ export const TOAST_DURATION = 2500;
 
 export function ToastProvider({ children }) {
   const [message, setMessage] = useState(null);
+  const [tone, setTone] = useState("success");
   // نعطي كل إشعار مفتاحًا جديدًا لتُعاد حركة الظهور حتى لو تكرر نفس النص
   const [toastKey, setToastKey] = useState(0);
   const timer = useRef(0);
 
-  const showToast = useCallback((msg) => {
+  // tone اختياري: "success" (الافتراضي) أو "error" لأخطاء التحقق
+  const showToast = useCallback((msg, options = {}) => {
     if (!msg) return;
     window.clearTimeout(timer.current);
     setMessage(String(msg));
+    setTone(options?.tone === "error" ? "error" : "success");
     setToastKey((key) => key + 1);
     timer.current = window.setTimeout(() => setMessage(null), TOAST_DURATION);
   }, []);
@@ -53,11 +56,15 @@ export function ToastProvider({ children }) {
           role="status"
           aria-live="polite"
           dir="rtl"
-          data-tone="success"
+          data-tone={tone}
         >
           <div className="toast-card">
             <span className="toast-check" aria-hidden="true">
-              <CheckCircle2 size={30} strokeWidth={2.4} />
+              {tone === "error" ? (
+                <AlertCircle size={30} strokeWidth={2.4} />
+              ) : (
+                <CheckCircle2 size={30} strokeWidth={2.4} />
+              )}
             </span>
             <p className="toast-message">{message}</p>
           </div>
@@ -70,12 +77,12 @@ export function ToastProvider({ children }) {
 /** يرجّع showToast من المزوّد، وإلا دالة آمنة تعتمد على window.showToast. */
 export function useToast() {
   const context = useContext(ToastContext);
-  const fallback = useCallback((message) => {
+  const fallback = useCallback((message, options) => {
     if (
       typeof window !== "undefined" &&
       typeof window.showToast === "function"
     ) {
-      window.showToast(message);
+      window.showToast(message, options);
     }
   }, []);
   if (!context) return fallback;

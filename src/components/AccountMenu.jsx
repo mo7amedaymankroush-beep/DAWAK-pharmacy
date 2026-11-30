@@ -1,77 +1,89 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ClipboardList, LogOut, UserRound } from "lucide-react";
+import {
+  ChevronDown,
+  ClipboardList,
+  FileText,
+  LogOut,
+  MapPin,
+  Settings2,
+  UserRound,
+} from "lucide-react";
 import { formatPhone } from "../api/sessionApi";
+import { shortName } from "../api/customerApi";
 import "./account-menu.css";
 
-// زر الحساب بعد تسجيل الدخول: يعرض الرقم، ويفتح لوحة صغيرة فيها الحجوزات وتسجيل الخروج
-export default function AccountMenu({ phone, onOpenBookings, onLogout }) {
-  const [open, setOpen] = useState(false);
-  const wrapperRef = useRef(null);
+// زر الحساب بعد تسجيل الدخول: يعرض اسم العميل ويفتح صفحة الحساب مباشرة
+export default function AccountMenu({
+  customer = null,
+  phone = "",
+  name = "",
+  onOpenProfile,
+  onOpenSection,
+  onLogout,
+}) {
+  const displayName = name || customer?.fullName || "";
+  const label = shortName(displayName) || formatPhone(phone) || "حسابي";
+  const initial = (displayName || label || "د").trim().charAt(0);
 
-  useEffect(() => {
-    if (!open) return undefined;
-
-    const closeOnOutsideClick = (event) => {
-      if (!wrapperRef.current?.contains(event.target)) setOpen(false);
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-
-    window.addEventListener("pointerdown", closeOnOutsideClick);
-    window.addEventListener("keydown", closeOnEscape);
-
-    return () => {
-      window.removeEventListener("pointerdown", closeOnOutsideClick);
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
+  function go(section) {
+    if (onOpenSection) onOpenSection(section);
+    else onOpenProfile?.();
+  }
 
   return (
-    <div className="account-menu" ref={wrapperRef}>
+    <div className="account-menu">
       <button
         type="button"
         className="account-button dynamic-btn account-button--signed"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`حسابك ${formatPhone(phone)}`}
-        onClick={() => setOpen((current) => !current)}
+        aria-label={`فتح صفحة حساب ${displayName || formatPhone(phone) || "العميل"}`}
+        title="صفحة حسابي"
+        onClick={() => onOpenProfile?.()}
       >
-        <UserRound size={17} />
-        <span className="account-label">مسجّل</span>
-        <ChevronDown size={14} className={`account-caret${open ? " is-open" : ""}`} aria-hidden="true" />
+        <span className="account-avatar" aria-hidden="true">
+          {initial}
+          <UserRound size={12} className="account-avatar-icon" />
+        </span>
+        <span className="account-label" title={displayName || undefined}>
+          {label}
+        </span>
+        <ChevronDown size={14} className="account-caret" aria-hidden="true" />
       </button>
 
-      {open && (
-        <div className="account-menu-panel" role="menu" aria-label="حسابك">
-          <p className="account-menu-number" dir="ltr">{formatPhone(phone)}</p>
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              onOpenBookings();
-            }}
-          >
-            حجوزاتي
-            <ClipboardList size={15} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            role="menuitem"
-            className="account-menu-logout"
-            onClick={() => {
-              setOpen(false);
-              onLogout();
-            }}
-          >
-            تسجيل الخروج
-            <LogOut size={15} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      {/* قائمة مختصرة للوصول السريع لأقسام الحساب */}
+      <div className="account-quick" role="menu" aria-label="أقسام الحساب">
+        <button type="button" role="menuitem" onClick={() => go("personal")}>
+          <UserRound size={14} aria-hidden="true" />
+          حسابي
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => go("prescriptions")}
+        >
+          <FileText size={14} aria-hidden="true" />
+          روشتاتي
+        </button>
+        <button type="button" role="menuitem" onClick={() => go("orders")}>
+          <ClipboardList size={14} aria-hidden="true" />
+          طلباتي
+        </button>
+        <button type="button" role="menuitem" onClick={() => go("addresses")}>
+          <MapPin size={14} aria-hidden="true" />
+          عناويني
+        </button>
+        <button type="button" role="menuitem" onClick={() => go("personal")}>
+          <Settings2 size={14} aria-hidden="true" />
+          تعديل البيانات
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          className="account-menu-logout"
+          onClick={onLogout}
+        >
+          <LogOut size={14} aria-hidden="true" />
+          تسجيل الخروج
+        </button>
+      </div>
     </div>
   );
 }

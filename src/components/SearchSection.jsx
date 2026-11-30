@@ -252,10 +252,10 @@ export default function SearchSection({ query = "", onQueryChange, onAddToCart, 
     });
   }
 
-  // أول 5 اقتراحات
+  // أول 7 اقتراحات
   const visibleSuggestions = showAll
     ? suggestions
-    : suggestions.slice(0, 5);
+    : suggestions.slice(0, 7);
 
   return (
     <div className="dw-search">
@@ -285,6 +285,7 @@ export default function SearchSection({ query = "", onQueryChange, onAddToCart, 
 
         <button
           type="button"
+          className="dw-search-submit"
           onClick={handleSearch}
           disabled={loading || searching || !q.trim()}
         >
@@ -325,7 +326,7 @@ export default function SearchSection({ query = "", onQueryChange, onAddToCart, 
           </ul>
 
           {/* Show More */}
-          {suggestions.length > 5 && (
+          {suggestions.length > 7 && (
 
             <button
               type="button"

@@ -1,8 +1,21 @@
-import { useState } from "react";
-import { CalendarPlus, Plus, Lightbulb, BellRing } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  CalendarPlus,
+  Plus,
+  Lightbulb,
+  Bell,
+  BellRing,
+  Stethoscope,
+} from "lucide-react";
 import { drugs } from "../data/drugs";
 import { useToast } from "./ToastProvider";
-import { isAlertActive } from "../utils/stockAlerts";
+import {
+  isAlertActive,
+  saveStockAlert,
+  removeStockAlert,
+  subscribeStockAlerts,
+} from "../utils/stockAlerts";
+import { getIndication } from "../utils/productIndication";
 import money from "../utils/money";
 
 // بدائل متوفرة بنفس المادة الفعالة
@@ -36,6 +49,15 @@ export default function ProductCard({
   );
   const toast = useToast();
 
+  // مزامنة حالة الجرس مع أي تغيير (من بطاقة أخرى أو من صفحة «حجوزاتي»)
+  useEffect(() => {
+    setAlertActive(isAlertActive(product.id));
+    return subscribeStockAlerts(() => setAlertActive(isAlertActive(product.id)));
+  }, [product.id]);
+
+  // دواعي الاستعمال / الاستخدام الطبي — تُعرض كشارة واضحة
+  const indication = product.indication || getIndication(product);
+
   const alternatives = isOutOfStock ? findAvailableAlternatives(product) : [];
 
   const discountBadge = originalPrice && priceAfterDiscount
@@ -60,6 +82,20 @@ export default function ProductCard({
     <span className="product-price">{money(product.price)}</span>
   );
 
+  // تفعيل/إلغاء إشعار التوفر من زر الجرس
+  function toggleAlert(event) {
+    event.stopPropagation();
+    if (alertActive) {
+      removeStockAlert(product.id);
+      setAlertActive(false);
+      toast("تم إلغاء تنبيه توفر المنتج 🔕");
+      return;
+    }
+    saveStockAlert({ drug: product });
+    setAlertActive(true);
+    toast("تم تفعيل إشعارات للمنتج، حين توفره ستتلقى رسالة 🔔");
+  }
+
   return (
     <article className="product-card">
       <div
@@ -75,26 +111,10 @@ export default function ProductCard({
           }
         }}
       >
-        <div
-          className="product-image-wrapper"
-          style={{
-            width: "100%",
-            height: "140px",
-            minHeight: "140px",
-            flexShrink: 0,
-            marginBottom: "10px",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            overflow: "hidden",
-            borderRadius: "8px",
-            backgroundColor: "#f8fafc",
-          }}
-        >
+        <div className="product-image-wrapper">
           <img
             src={imageSrc}
             alt={product.name}
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = "/dawak-logo.jpg";
@@ -105,8 +125,18 @@ export default function ProductCard({
         <span className="product-info">
           {product.isOffer && <span className="product-offer-tag">عرض</span>}
 
+          {/* 1) اسم المنتج */}
           <strong>{product.name}</strong>
           <span>{product.brand}</span>
+
+          {/* 2) الاستخدام الطبي / دواعي الاستعمال */}
+          {indication && (
+            <span className="product-indication" title="دواعي الاستعمال">
+              <Stethoscope size={12} aria-hidden="true" />
+              {indication}
+            </span>
+          )}
+
           <span>{spec}</span>
 
           {/* شارة المادة الفعالة */}
@@ -122,11 +152,22 @@ export default function ProductCard({
           )}
 
           {discountBadge}
-        </span>
 
-        <div className="product-actions">
-          {priceDisplay}
-          {product.inStock ? (
+          {/* وهمي: يحتفظ بمساحة شارة التوفر حتى يتساوى ارتفاع البطاقتين */}
+          {!isOutOfStock && !discountBadge && (
+            <span className="product-stock-tag-placeholder" aria-hidden="true">
+              &nbsp;
+            </span>
+          )}
+        </span>
+      </div>
+
+      {/* منطقة الأزرار السفلية: ثابتة في الأسفل وبنفس الارتفاع في كل البطاقات */}
+      <div className="product-footer">
+        <div className="product-footer-price">{priceDisplay}</div>
+
+        {product.inStock ? (
+          <div className="product-footer-actions">
             <button
               className="product-add-button"
               type="button"
@@ -138,54 +179,60 @@ export default function ProductCard({
             >
               <Plus size={16} /> إضافة للعربة
             </button>
-          ) : (
-            <span className="product-stock-tag">غير متوفر</span>
-          )}
-        </div>
-      </div>
-
-      {isOutOfStock && (
-        <div className="product-outofstock-actions">
-          {alternatives.length > 0 && (
+          </div>
+        ) : (
+          <div className="product-footer-actions product-book-row">
             <button
-              className="product-alternatives-button"
+              className="product-book-button"
               type="button"
-              aria-label={`عرض البدائل المتاحة لـ ${product.name}`}
-              onClick={() => onShowAlternatives?.(product, alternatives)}
+              aria-label={`احجز ${product.name}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onBook?.(product);
+              }}
             >
-              <Lightbulb size={16} />
-              💡 عرض البدائل المتاحة ({alternatives.length})
+              <CalendarPlus size={16} /> احجز
             </button>
-          )}
 
+            <button
+              className={`product-bell-button${alertActive ? " is-active" : ""}`}
+              type="button"
+              aria-pressed={alertActive}
+              aria-label={
+                alertActive
+                  ? `إلغاء تنبيه التوفر لـ ${product.name}`
+                  : `تفعيل إشعار التوفر لـ ${product.name}`
+              }
+              title={alertActive ? "إشعار التوفر مفعّل" : "بلغني عند التوفر"}
+              onClick={toggleAlert}
+            >
+              {alertActive ? <BellRing size={17} /> : <Bell size={17} />}
+              <span className="product-bell-label">
+                {alertActive ? "مفعّل" : "تنبيه"}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {isOutOfStock && (
           <button
-            className={`product-book-button${alertActive ? " is-alert-active" : ""}`}
+            className="product-alternatives-button"
             type="button"
-            aria-label={
-              alertActive
-                ? `تنبيه التوفر مفعّل لـ ${product.name}`
-                : `احجز ${product.name}`
-            }
-            onClick={(event) => {
-              event.stopPropagation();
-              if (alertActive) return;
-              Promise.resolve(onBook?.(product))?.finally?.(() => {
-                setAlertActive(isAlertActive(product.id));
-              });
-            }}
+            disabled={alternatives.length === 0}
+            aria-hidden={alternatives.length === 0}
+            tabIndex={alternatives.length === 0 ? -1 : 0}
+            aria-label={`عرض البدائل المتاحة لـ ${product.name}`}
+            onClick={() => onShowAlternatives?.(product, alternatives)}
           >
-            {alertActive ? (
+            {alternatives.length > 0 && (
               <>
-                <BellRing size={16} /> 🔔 تم تفعيل التنبيه
-              </>
-            ) : (
-              <>
-                <CalendarPlus size={16} /> احجز
+                <Lightbulb size={16} />
+                💡 عرض البدائل المتاحة ({alternatives.length})
               </>
             )}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }

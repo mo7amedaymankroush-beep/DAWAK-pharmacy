@@ -241,3 +241,389 @@
     animation: none;
   }
 }
+
+/* ============================================================
+   إضافات نظام المصادقة الجديد: تبويبات الوضع، الحقول الذكية،
+   قوة كلمة المرور، رمز التحقق ذو 6 خانات، والرمز التجريبي
+   ============================================================ */
+
+/* البطاقة تنمو مع المحتوى بدل قصه */
+.phone-login-card {
+  height: auto !important;
+  min-height: 0;
+  max-height: calc(100vh - 24px);
+}
+
+.phone-login-card .reflective-card__body {
+  overflow: visible;
+  max-height: calc(100vh - 24px);
+}
+
+.phone-login-card .reflective-card__content {
+  overflow-y: auto;
+  max-height: calc(100vh - 24px);
+  scrollbar-width: thin;
+}
+
+.phone-login-card .reflective-card__content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.phone-login-card .reflective-card__content::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.45);
+}
+
+.phone-login {
+  height: auto !important;
+  overflow: visible;
+  padding-bottom: 18px;
+}
+
+/* تبويب «دخول / إنشاء حساب» */
+.phone-login-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.phone-login-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 9px;
+  color: rgba(244, 244, 245, 0.72);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.phone-login-mode-btn:hover {
+  color: #ffffff;
+}
+
+.phone-login-mode-btn.is-active {
+  color: #ffffff;
+  background: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+}
+
+.phone-login-form {
+  display: grid;
+  gap: 11px;
+}
+
+.phone-login-group {
+  display: grid;
+  gap: 6px;
+}
+
+/* شارة الكشف التلقائي لنوع الإدخال */
+.phone-login-detect {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.phone-login-detect--phone {
+  color: #d1fae5;
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.phone-login-detect--email {
+  color: #bfdbfe;
+  background: rgba(59, 130, 246, 0.28);
+}
+
+/* زر إظهار/إخفاء كلمة المرور */
+.phone-login-eye {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  color: rgba(244, 244, 245, 0.75);
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.phone-login-eye:hover {
+  color: #ffffff;
+  background: rgba(16, 185, 129, 0.32);
+}
+
+/* شريط قوة كلمة المرور */
+.phone-login-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -2px;
+}
+
+.phone-login-strength-bars {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.phone-login-strength-bars i {
+  width: 30px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.2s ease;
+}
+
+.phone-login-strength-bars i.is-on.s1 { background: #f87171; }
+.phone-login-strength-bars i.is-on.s2 { background: #fbbf24; }
+.phone-login-strength-bars i.is-on.s3 { background: #34d399; }
+.phone-login-strength-bars i.is-on.s4 { background: #10b981; }
+
+.phone-login-strength small {
+  color: rgba(244, 244, 245, 0.72);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.phone-login-switch {
+  justify-self: center;
+  margin-top: 2px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: #a7f3d0;
+  background: transparent;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+.phone-login-switch:hover {
+  color: #ffffff;
+}
+
+/* زر العودة لتعديل البيانات داخل خطوة الرمز */
+.phone-login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  color: #d1fae5;
+  background: rgba(255, 255, 255, 0.07);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 0.18s ease;
+}
+
+.phone-login-back:hover {
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.phone-login h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-login-sub strong {
+  color: #a7f3d0;
+  font-weight: 800;
+  word-break: break-word;
+}
+
+/* صندوق الرمز التجريبي */
+.phone-login-demo {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px dashed rgba(52, 211, 153, 0.55);
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.phone-login-demo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-login-demo-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #04322b;
+  background: #34d399;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.phone-login-demo-head strong {
+  color: #ecfdf5;
+  font-size: 12px;
+}
+
+.phone-login-demo-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.phone-login-demo-code {
+  color: #ffffff;
+  font: 800 24px/1 Inter, sans-serif;
+  letter-spacing: 7px;
+}
+
+.phone-login-demo-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  color: #ecfdf5;
+  background: rgba(255, 255, 255, 0.1);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.phone-login-demo-copy:hover {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+.phone-login-demo small {
+  color: rgba(236, 253, 245, 0.7);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* خانات رمز التحقق الستة */
+.phone-login-otp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.phone-login-otp-box {
+  width: 100%;
+  height: 54px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 11px;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  font: 800 22px/1 Inter, sans-serif;
+  text-align: center;
+  outline: 0;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.phone-login-otp-box:focus {
+  border-color: #10b981;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+}
+
+.phone-login-otp-box.is-filled {
+  border-color: #34d399;
+  color: #ecfdf5;
+  background: rgba(16, 185, 129, 0.26);
+}
+
+.phone-login-otp.is-invalid .phone-login-otp-box {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+/* إعادة الإرسال والعدّاد */
+.phone-login-resend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.phone-login-resend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #a7f3d0;
+  background: rgba(255, 255, 255, 0.07);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 0.18s ease, opacity 0.18s ease;
+}
+
+.phone-login-resend-btn:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.phone-login-resend-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.phone-login-timer {
+  color: rgba(244, 244, 245, 0.66);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 420px) {
+  .phone-login-otp {
+    gap: 6px;
+  }
+  .phone-login-otp-box {
+    height: 46px;
+    font-size: 19px;
+  }
+  .phone-login-demo-code {
+    font-size: 21px;
+    letter-spacing: 5px;
+  }
+}
+
+/* رسالة الخطأ الداخلية في خطوة الرمز — واضحة وملونة */
+.phone-login-error--boxed {
+  margin: 2px 0 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.7;
+}

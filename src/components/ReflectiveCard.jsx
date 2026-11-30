@@ -991,11 +991,28 @@ const ReflectiveCard = ({
     };
   }, [webcam]);
 
+  const fitsViewport = height === 'auto';
+
+  // مقاس البطاقة: ارتفاع تلقائي لمحتوى متغير (مثل نموذج تسجيل الدخول)، وإلا نستخدم قياسًا ثابتًا
+  useEffect(() => {
+    const root = rootRef.current;
+    const body = bodyRef.current;
+    if (!root || !body || !fitsViewport) return undefined;
+    const apply = () => {
+      const target = Math.ceil(body.offsetHeight);
+      if (target > 0) root.style.setProperty('--rc-height', `${target}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [fitsViewport, generation]);
+
   const corner = Math.max(0, radius);
   const cardStyle = {
     ...THEMES[palette],
     '--rc-width': toPx(width),
-    '--rc-height': toPx(height),
+    '--rc-height': fitsViewport ? 'auto' : toPx(height),
     '--rc-radius': `${corner}px`,
     '--rc-pad': `${Math.round(clamp(corner * 0.8, 16, 22))}px`,
     '--rc-tile-radius': `${Math.round(clamp(corner * 0.5, 8, 14))}px`,
@@ -1004,7 +1021,7 @@ const ReflectiveCard = ({
 
   return (
     <div ref={rootRef} className={`reflective-card ${className}`.trim()} style={{ ...cardStyle, ...style }}>
-      <div ref={bodyRef} className="reflective-card__body">
+      <div ref={bodyRef} className={`reflective-card__body${fitsViewport ? ' is-auto-height' : ''}`}>
         <canvas ref={canvasRef} className="reflective-card__canvas" aria-hidden="true" />
         <div className="reflective-card__content">
           {children ?? (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from "react";
 import {
   ShoppingCart,
+  CalendarDays,
   CalendarCheck,
   UserRound,
   ArrowRight,
@@ -46,6 +47,16 @@ import { ToastProvider } from "./components/ToastProvider";
 import { runInkTransition } from "./utils/inkTransition";
 import { supportWhatsAppNumber, openWhatsAppMessage } from "./components/WhatsAppSupport";
 import PharmacyRegister from "./components/PharmacyRegister";
+import {
+  readSession as readCustomerSession,
+  logout as logoutCustomer,
+  getCustomerById,
+  subscribeCustomerSession,
+  displayNameOf,
+  getAddresses,
+  addAddress,
+} from "./api/customerApi";
+import { saveUploadedPrescription } from "./api/prescriptionsApi";
 
 import ProductsPage from "./pages/ProductsPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
@@ -56,6 +67,7 @@ import * as InfoPages from "./pages/InfoPages";
 import MyBookings from "./pages/MyBookings";
 import MyReservations from "./pages/MyReservations";
 import PharmacistOrders from "./pages/PharmacistOrders";
+import CustomerProfilePage from "./pages/CustomerProfilePage";
 
 const initialArea = { governorate: "", city: "", area: "" };
 
@@ -104,7 +116,14 @@ export default function App() {
   const [showScanner, setShowScanner] = useState(false);
   const [locationChoice, setLocationChoice] = useState(readLocationChoice);
   const [userPhone, setUserPhone] = useState(() => localStorage.getItem("dawak_phone") || "");
-  const isLoggedIn = Boolean(userPhone);
+  // حساب العميل المسجّل — المفتاح الأساسي الآن بدل الرقم فقط
+  const [customerId, setCustomerId] = useState(() => readCustomerSession()?.customerId || "");
+  const [customer, setCustomer] = useState(() => {
+    const session = readCustomerSession();
+    return session ? getCustomerById(session.customerId) : null;
+  });
+  const [profileTab, setProfileTab] = useState("personal");
+  const isLoggedIn = Boolean(userPhone || customerId);
   // حالة صفحة المنتجات: القسم النشط عند فتحها، وعدّاد لإعادة التركيز على البحث
   const [catalogKey, setCatalogKey] = useState(0);
   const [catalogCategories, setCatalogCategories] = useState([]);
@@ -158,9 +177,21 @@ export default function App() {
       showToast("من فضلك اختر صورة الروشتة أو ملف PDF فقط");
       return;
     }
+    // في النسخة المحلية: تُحفظ صورة الروشتة تلقائيًا في ملف العميل المسجّل
+    if (isLoggedIn) {
+      saveUploadedPrescription(file, { scope: customerId || "guest" })
+        .then(() => {
+          window.dispatchEvent(new CustomEvent("dawak:prescriptions-updated"));
+        })
+        .catch(() => {
+          /* الحفظ المحلي اختياري */
+        });
+    }
     setPrescriptionFile(file);
     showToast(
-      `تم استلام صورة الروشتة بنجاح! سيقوم الصيدلي بمراجعتها خلال دقائق`,
+      isLoggedIn
+        ? "تم استلام صورة الروشتة وحفظها في حسابك ✅"
+        : "تم استلام صورة الروشتة بنجاح! سيقوم الصيدلي بمراجعتها خلال دقائق",
     );
   };
 
@@ -170,7 +201,9 @@ export default function App() {
       const existing = current.find((item) => String(item.id) === String(product.id));
       if (existing) {
         return current.map((item) =>
-          item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === existing.id
+            ? { ...item, quantity: item.quantity + (Number(product.quantity) || 1) }
+            : item,
         );
       }
       return [
@@ -179,7 +212,7 @@ export default function App() {
           id: product.id,
           name: product.name,
           price: Number(product.price) || 0,
-          quantity: 1,
+          quantity: Number(product.quantity) || 1,
           image: product.image || "",
           detail: product.detail || `${product.strength || ""} ${product.form || ""}`.trim(),
           strength: product.strength,
@@ -267,6 +300,25 @@ export default function App() {
         pharmacyId: options.pharmacyId ?? null,
         orderSource: options.orderSource || "cart",
       });
+      // الطلب يُربط بحساب العميل؛ ونحفظ عنوان التوصيل تلقائيًا في ملفه
+      if (customerId && customer?.address?.trim()) {
+        try {
+          const saved = getAddresses(customerId);
+          const duplicated = saved.some((item) => item.details?.trim() === customer.address.trim());
+          if (!duplicated) {
+            addAddress(customerId, {
+              label: "عنوان الطلب الأخير",
+              details: customer.address.trim(),
+              latitude: locationChoice?.latitude ?? null,
+              longitude: locationChoice?.longitude ?? null,
+              mode: "checkout",
+            });
+            refreshCustomer();
+          }
+        } catch {
+          /* حفظ العنوان اختياري */
+        }
+      }
       // createOrder ترجع { order } — نطبّع الشكل لأي استجابة
       const confirmation = order?.order && order.order.id ? order.order : order;
       setCart([]);
@@ -329,34 +381,69 @@ export default function App() {
     navigate("products", q);
   };
 
-  const handleLoginSuccess = (phone) => {
-    const cleanPhone = String(phone || "").trim();
-    if (!cleanPhone) return;
-    localStorage.setItem("dawak_phone", cleanPhone);
-    setUserPhone(cleanPhone);
+  const handleLoginSuccess = (session) => {
+    const nextCustomerId = session?.customerId || readCustomerSession()?.customerId || "";
+    const cleanPhone = String(session?.phone || "").trim();
+
+    if (cleanPhone) {
+      localStorage.setItem("dawak_phone", cleanPhone);
+      setUserPhone(cleanPhone);
+    }
+
+    if (nextCustomerId) {
+      setCustomerId(nextCustomerId);
+      setCustomer(getCustomerById(nextCustomerId));
+    }
+
     setShowLogin(false);
 
     // ربط الحجوزات التي تمت كزائر بنفس الرقم بحساب المستخدم
-    const linked = linkGuestReservations(cleanPhone);
+    if (cleanPhone) linkGuestReservations(cleanPhone);
 
-    showToast(
-      linked
-        ? `تم تسجيل الدخول وربط ${linked} حجز بحسابك — تابعها من «حجوزاتي»`
-        : "تم تسجيل الدخول بنجاح"
-    );
+    // نفتح صفحة العميل الخاصة مباشرة بعد نجاح الدخول
+    navigate("profile");
   };
 
-  // مزامنة مفتاح التخزين وعدّاد الروشتات مع رقم الهاتف (زائر => guest)
+  // مزامنة حالة الحساب عند تسجيل الدخول/الخروج من أي مكان في التطبيق
   useEffect(() => {
-    setMonthlyRxStorageKey(userPhone);
-    setMonthlyRxCount(readMonthlyRxList(userPhone).length);
-  }, [userPhone]);
+    const sync = () => {
+      const session = readCustomerSession();
+      setCustomerId(session?.customerId || "");
+      setCustomer(session ? getCustomerById(session.customerId) : null);
+      setUserPhone(localStorage.getItem("dawak_phone") || "");
+    };
+    const unsubscribe = subscribeCustomerSession(sync);
+    return unsubscribe;
+  }, []);
+
+  // مزامنة مفتاح التخزين وعدّاد الروشتات مع ملف العميل (حساب => معرّف الحساب، زائر => guest)
+  useEffect(() => {
+    const scope = customerId || "guest";
+    setMonthlyRxStorageKey(scope);
+    setMonthlyRxCount(readMonthlyRxList(scope).length);
+  }, [customerId]);
 
   const handleLogout = () => {
+    logoutCustomer();
     localStorage.removeItem("dawak_phone");
     setUserPhone("");
+    setCustomerId("");
+    setCustomer(null);
     navigate("home");
     showToast("تم تسجيل الخروج");
+  };
+
+  const openProfile = (section = "personal") => {
+    if (!isLoggedIn) {
+      setShowLogin(true);
+      return;
+    }
+    setProfileTab(section);
+    navigate("profile");
+  };
+
+  const refreshCustomer = () => {
+    if (customerId) setCustomer(getCustomerById(customerId));
   };
 
   const renderContent = () => {
@@ -404,6 +491,14 @@ export default function App() {
           checkoutError={checkoutState.error}
           orderConfirmation={checkoutState.confirmation}
           customerPhone={userPhone}
+          customerName={customer?.fullName || ""}
+          customerAddress={(() => {
+            const saved = customerId ? getAddresses(customerId) : [];
+            const preferred = saved.find((item) => item.isDefault) || saved[0];
+            if (!preferred) return "";
+            const area = [preferred.governorate, preferred.city, preferred.area].filter(Boolean).join(" - ");
+            return area ? `${area} - ${preferred.details}` : preferred.details;
+          })()}
           onBack={() => navigate("home")}
           onContinueShopping={() => navigate("products")}
           onTrackOrder={() => navigate("orders")}
@@ -416,7 +511,34 @@ export default function App() {
     if (view === "terms") return <InfoPages.TermsPage />;
     if (view === "contact") return <InfoPages.ContactPage />;
     if (view === "bookings") return <MyBookings onBack={() => navigate("home")} />;
-    if (view === "reservations") return <MyReservations onBack={() => navigate("home")} />;
+    if (view === "reservations") {
+      return (
+        <MyReservations
+          onAddToCart={addToCart}
+          onGoCart={() => navigate("cart")}
+          onLogin={() => setShowLogin(true)}
+          onOpenProfile={() => openProfile("orders")}
+          onBrowse={() => navigate("products")}
+        />
+      );
+    }
+    if (view === "profile") {
+      return (
+        <CustomerProfilePage
+          key={customerId || "guest-profile"}
+          customer={customer}
+          initialTab={profileTab}
+          onBack={() => navigate("products")}
+          onLogout={handleLogout}
+          onRequireLogin={() => setShowLogin(true)}
+          onAddToCart={addToCart}
+          onGoCart={() => navigate("cart")}
+          onGoOrders={() => navigate("orders")}
+          onOpenMonthlyRx={() => setShowMonthlyRx(true)}
+          onRefreshCustomer={refreshCustomer}
+        />
+      );
+    }
     if (view === "orders") {
       // صفحة «طلباتي» الحقيقية تقرأ الطلبات من التخزين وتتحدث فور تأكيد أي طلب
       return (
@@ -475,42 +597,16 @@ export default function App() {
               />
             </div>
           </div>
-          <div className="hero-cards">
-            <article className="prescription-card">
-              <div className="rx-tabs" role="tablist" aria-label="روشتتك">
-                <button
-                  type="button"
-                  role="tab"
-                  id="rx-tab-upload"
-                  aria-selected={rxTab === "upload"}
-                  aria-controls="rx-panel-upload"
-                  className={`rx-tab${rxTab === "upload" ? " is-active" : ""}`}
-                  onClick={() => setRxTab("upload")}
-                >
-                  <FileUp size={15} />
-                  عندك روشتة؟
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="rx-tab-monthly"
-                  aria-selected={rxTab === "monthly"}
-                  aria-controls="rx-panel-monthly"
-                  className={`rx-tab${rxTab === "monthly" ? " is-active" : ""}`}
-                  onClick={() => setRxTab("monthly")}
-                >
-                  <CalendarCheck size={15} />
-                  روشتتك الشهرية
-                </button>
-              </div>
+        </section>
 
-              <div className="rx-panels" data-tab={rxTab}>
-                {rxTab === "upload" ? (
+        <section className="hero-cards-section">
+          <div className="hero-cards-container">
+            <article className="prescription-card">
+              <div className="rx-panels" data-tab="upload">
                   <div
                     className="rx-panel"
                     role="tabpanel"
                     id="rx-panel-upload"
-                    aria-labelledby="rx-tab-upload"
                   >
                     <h2>عندك روشتة؟</h2>
                     <p>صوّرها وارفعها والصيدلي يراجعها</p>
@@ -530,47 +626,20 @@ export default function App() {
                         {prescriptionFile ? prescriptionFile.name : "اضغط لاختيار صورة الروشتة أو PDF"}
                       </span>
                     </label>
+                    {prescriptionFile && (
+                      <button
+                        className="remove-prescription-btn"
+                        onClick={() => setPrescriptionFile(null)}
+                        aria-label="حذف الملف"
+                      >
+                        حذف الملف ✕
+                      </button>
+                    )}
                     <button className="submit-prescription" onClick={() => setShowMonthlyRx(true)}>
                       <Send size={16} />
                       أرسل الروشتة
                     </button>
                   </div>
-                ) : (
-                  <div
-                    className="rx-panel rx-panel--monthly"
-                    role="tabpanel"
-                    id="rx-panel-monthly"
-                    aria-labelledby="rx-tab-monthly"
-                  >
-                    <h2>روشتتك الشهرية</h2>
-                    <p>توصلك قبل ما تخلص بخصم 5% تلقائي وتذكير قبل يومين</p>
-                    {monthlyRxCount > 0 && (
-                      <span className="rx-monthly-count">محفوظ لديك: {monthlyRxCount} {monthlyRxCount === 1 ? "روشتة" : "روشتات"}</span>
-                    )}
-                    <ul className="rx-monthly-list">
-                      <li>
-                        <Pill size={14} />
-                        أدوية الضغط والسكر
-                      </li>
-                      <li>
-                        <BadgePercent size={14} />
-                        خصم 5% تلقائي على كل شهر
-                      </li>
-                      <li>
-                        <Bell size={14} />
-                        تذكير قبل يومين من موعد الاستلام
-                      </li>
-                      <li>
-                        <CalendarCheck size={14} />
-                        يوم 15 من كل شهر
-                      </li>
-                    </ul>
-                    <button className="submit-prescription" onClick={() => setShowMonthlyRx(true)}>
-                      <CalendarCheck size={16} />
-                      ابدأ جدولتك الآن
-                    </button>
-                  </div>
-                )}
               </div>
             </article>
             <InsuranceCard />
@@ -751,31 +820,9 @@ export default function App() {
     );
   };
 
-  // البحث الفوري من الهيرو: أول حرف ينقل لصفحة المنتجات، ومسح النص يعيد للرئيسية
+  // البحث الفوري من الهيرو: تحديث النص فقط، لا تنقل للصفحات تلقائياً
   const handleHeroSearchChange = (value) => {
     setSearchQuery(value);
-    const el = typeof document !== "undefined" ? document.activeElement : null;
-    const keepFocus = el instanceof HTMLElement && el.closest(".hero") !== null;
-    const caret = el instanceof HTMLInputElement ? el.selectionStart : null;
-    const isEmpty = value.trim().length === 0;
-
-    if (!isEmpty) {
-      heroSearchRef.current = { active: true, queryLength: value.length };
-      if (view !== "products") {
-        setInitialProductQuery(value);
-        setCatalogCategories([]);
-        navigate("products", null, { focusSearch: true });
-      }
-    } else if (heroSearchRef.current.active && view === "products") {
-      heroSearchRef.current = { active: false, queryLength: 0 };
-      setInitialProductQuery("");
-      setCatalogCategories([]);
-      navigate("home");
-      focusHeroInputLater();
-      return;
-    }
-
-    if (keepFocus) focusQueryInputLater(caret);
   };
 
   // إعادة التركيز لحقل بحث صفحة المنتجات (بعد أن يعيد React تركيبها)
@@ -853,7 +900,7 @@ export default function App() {
         <nav className="navbar">
           <div className="brand" onClick={() => navigate("home")} style={{ cursor: "pointer" }}>
             <img src="/dawak-logo.jpg" alt="Logo" />
-            <span>DAWAK</span>
+            <span style={{ fontWeight: 800 }}>دواك - DAWAK</span>
           </div>
 
           <div className="nav-links">
@@ -864,7 +911,8 @@ export default function App() {
                 setSearchQuery("");
                 navigate("home");
               }}
-              style={{ cursor: "pointer" }}
+              className={`nav-link${view === "home" ? " is-active" : ""}`}
+              aria-current={view === "home" ? "page" : undefined}
             >
               الرئيسية
             </a>
@@ -875,7 +923,8 @@ export default function App() {
                 setSearchQuery("");
                 navigate("products");
               }}
-              style={{ cursor: "pointer" }}
+              className={`nav-link${["products", "product-details"].includes(view) ? " is-active" : ""}`}
+              aria-current={["products", "product-details"].includes(view) ? "page" : undefined}
             >
               المنتجات
             </a>
@@ -918,8 +967,8 @@ export default function App() {
                 e.preventDefault();
                 navigate("consultation");
               }}
-              style={{ cursor: "pointer" }}
-              className="nav-consult-link"
+              className={`nav-consult-link nav-link${view === "consultation" ? " is-active" : ""}`}
+              aria-current={view === "consultation" ? "page" : undefined}
             >
               <Stethoscope size={15} />
               استشارة صيدلي
@@ -932,7 +981,8 @@ export default function App() {
                   e.preventDefault();
                   navigate("reservations");
                 }}
-                style={{ cursor: "pointer" }}
+                className={`nav-link${view === "reservations" ? " is-active" : ""}`}
+                aria-current={view === "reservations" ? "page" : undefined}
               >
                 حجوزاتي
               </a>
@@ -943,8 +993,8 @@ export default function App() {
                 e.preventDefault();
                 navigate("orders");
               }}
-              style={{ cursor: "pointer" }}
-              className="nav-orders-link"
+              className={`nav-orders-link nav-link${view === "orders" ? " is-active" : ""}`}
+              aria-current={view === "orders" ? "page" : undefined}
             >
               <Receipt size={15} />
               طلباتي
@@ -953,7 +1003,7 @@ export default function App() {
 
           <div className="nav-actions">
             <button className="monthly-rx-button" onClick={() => setShowMonthlyRx(true)} data-count={monthlyRxCount}>
-              <CalendarCheck size={18} />
+              <CalendarDays size={18} />
               <span>روشتتي الشهرية{monthlyRxCount > 0 ? ` (${monthlyRxCount})` : ""}</span>
             </button>
             <button
@@ -965,9 +1015,8 @@ export default function App() {
             >
               <ScanBarcode size={18} />
             </button>
-            <button className="cart-button" onClick={() => navigate("cart")} data-count={cartCount}>
+            <button className="cart-button" onClick={() => navigate("cart")} data-count={cartCount} aria-label="العربة">
               <ShoppingCart size={18} />
-              <span>العربة ({cartCount})</span>
             </button>
             {/* زر الوضع الليلي/النهاري قبل زر «مسجّل» مباشرة */}
             <button
@@ -982,8 +1031,11 @@ export default function App() {
             </button>
             {isLoggedIn ? (
               <AccountMenu
+                customer={customer}
                 phone={userPhone}
-                onOpenBookings={() => navigate("reservations")}
+                name={customer ? displayNameOf(customer) : ""}
+                onOpenProfile={() => openProfile("personal")}
+                onOpenSection={(section) => openProfile(section)}
                 onLogout={handleLogout}
               />
             ) : (
@@ -1036,6 +1088,7 @@ export default function App() {
         {showMonthlyRx && (
           <MonthlyPrescriptionModal
             phone={userPhone}
+            scope={customerId || "guest"}
             onClose={() => setShowMonthlyRx(false)}
             onNotice={showToast}
             onRxCountChange={setMonthlyRxCount}
@@ -1068,6 +1121,32 @@ export default function App() {
             onChoose={(choice) => {
               // الإشعار يُعرض من داخل LocationPickerModal عند نجاح التحديد
               setLocationChoice(choice);
+              // للحساب المسجّل: الموقع المحدد يتحفظ تلقائيًا في ملف العميل
+              if (customerId && choice?.mode && choice.mode !== "all" && choice.governorate) {
+                try {
+                  const saved = getAddresses(customerId);
+                  const fingerprint = [choice.governorate, choice.city, choice.area, choice.address].filter(Boolean).join("-");
+                  const duplicated = saved.some((item) =>
+                    [item.governorate, item.city, item.area, item.details].filter(Boolean).join("-") === fingerprint,
+                  );
+                  if (!duplicated) {
+                    addAddress(customerId, {
+                      label: choice.mode === "gps" ? "موقعي الحالي" : "موقع التوصيل",
+                      details: choice.address || [choice.area, choice.city].filter(Boolean).join(" - "),
+                      governorate: choice.governorate || "",
+                      city: choice.city || "",
+                      area: choice.area || "",
+                      latitude: choice.latitude ?? null,
+                      longitude: choice.longitude ?? null,
+                      mode: choice.mode,
+                    });
+                    refreshCustomer();
+                    showToast("تم حفظ الموقع في عناوين حسابك 📍");
+                  }
+                } catch {
+                  /* حفظ العنوان اختياري */
+                }
+              }
             }}
           />
         )}

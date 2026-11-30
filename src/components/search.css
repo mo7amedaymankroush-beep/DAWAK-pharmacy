@@ -25,10 +25,9 @@
   box-shadow: 0 0 0 3px rgba(7,94,80,0.1);
 }
 
-.dw-search button,
-.dw-modal button {
-  background: #075e50;
-  color: #222222;
+.dw-search button:not(.dw-scan-btn) {
+  background: linear-gradient(135deg, #0B5E4E 0%, #148A72 100%);
+  color: white;
   border: 0;
   border-radius: 10px;
   padding: 10px 18px;
@@ -37,10 +36,116 @@
   transition: 0.2s;
 }
 
-.dw-search button:hover,
-.dw-modal button:hover {
-  opacity: 0.9;
-  background: #0a7a68;
+.dw-search button:not(.dw-scan-btn):hover {
+  filter: brightness(1.1);
+}
+
+/* =========================================================
+   زر «ابحث» الرئيسي: تدرج حيوي + توهج ناعم يزداد عند التحويم
+   ========================================================= */
+.dw-search button.dw-search-submit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  min-width: 96px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0D7A65 0%, #16B898 100%) !important;
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  text-shadow: 0 1px 2px rgba(3, 40, 33, 0.22);
+  box-shadow: 0 4px 18px rgba(22, 184, 152, 0.45) !important;
+  filter: none !important;
+  transition:
+    box-shadow .28s ease,
+    transform .22s ease,
+    background .28s ease;
+  overflow: hidden;
+}
+
+/* لمعة خفيفة تعبر الزر عند التحويم */
+.dw-search button.dw-search-submit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.32) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .55s ease;
+  pointer-events: none;
+}
+
+.dw-search button.dw-search-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0A6B59 0%, #1FD1AE 100%) !important;
+  box-shadow: 0 6px 26px rgba(22, 184, 152, 0.7), 0 2px 8px rgba(22, 184, 152, 0.35) !important;
+  transform: translateY(-2px);
+  filter: none !important;
+}
+
+.dw-search button.dw-search-submit:hover:not(:disabled)::before {
+  transform: translateX(120%);
+}
+
+.dw-search button.dw-search-submit:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 3px 12px rgba(22, 184, 152, 0.5) !important;
+}
+
+.dw-search button.dw-search-submit:focus-visible {
+  outline: 3px solid #16b898;
+  outline-offset: 3px;
+}
+
+/* على شاشات كبيرة داخل الهيرو: ارتفاع مطابق لزر «صوّر العلبة» */
+@media (min-width: 768px) {
+  .hero-copy .dw-input-row button.dw-search-submit {
+    height: 52px;
+    min-width: 108px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+}
+
+/* الزر معطّل (لا نص) — رمادي محايد بدون توهج */
+.dw-search button.dw-search-submit:disabled {
+  background: #9db8b1 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: none !important;
+  text-shadow: none;
+}
+
+/* الوضع الليلي: توهج مرجاني متناسق مع هوية الليل */
+[data-theme="dark"] .dw-search button.dw-search-submit {
+  background: linear-gradient(135deg, #E84D41 0%, #FF8078 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(255, 90, 78, 0.42) !important;
+}
+
+[data-theme="dark"] .dw-search button.dw-search-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FF5A4E 0%, #FFA199 100%) !important;
+  box-shadow: 0 6px 26px rgba(255, 90, 78, 0.65), 0 2px 8px rgba(255, 90, 78, 0.32) !important;
+}
+
+[data-theme="dark"] .dw-search button.dw-search-submit:focus-visible {
+  outline-color: #FF5A4E;
+}
+
+[data-theme="dark"] .dw-search button.dw-search-submit:disabled {
+  background: #3a4457 !important;
+  color: rgba(244, 241, 234, 0.65) !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-search button.dw-search-submit,
+  .dw-search button.dw-search-submit::before {
+    transition: none;
+  }
 }
 
 .dw-search button:disabled,
@@ -122,17 +227,17 @@
 /* الاقتراحات */
 
 .dw-suggest {
-  position: absolute;
+  position: relative;
   inset-inline: 0;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   list-style: none;
-  margin: 6px 0 0;
+  margin: 12px 0 24px;
   padding: 6px;
-  z-index: 20;
-  max-height: 300px;
-  overflow-y: auto;
+  z-index: 10;
+  max-height: none;
+  overflow-y: visible;
 }
 
 .dw-suggest li {

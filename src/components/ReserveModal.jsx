@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { createProductReservation } from "../api/mockApi";
 import { getSessionPhone } from "../api/sessionApi";
+import { readSession as readCustomerSession } from "../api/customerApi";
 import { useToast } from "./ToastProvider";
 import money from "../utils/money";
 import "./ReserveModal.css";
@@ -22,7 +23,9 @@ export default function ReserveModal({
   onBooked,
 }) {
   const toast = useToast();
-  const loggedInPhone = getSessionPhone() || customerPhone || "";
+  // نستخدم رقم الحساب المسجّل أولًا ثم الجلسة القديمة ثم الرقم الممرّر
+  const loggedInPhone =
+    readCustomerSession()?.phone || getSessionPhone() || customerPhone || "";
 
   // البدائل المتوفرة فعليًا — القسم يظهر فقط عند وجود بدائل حقيقية
   const availableAlternatives = (alternatives || []).filter(

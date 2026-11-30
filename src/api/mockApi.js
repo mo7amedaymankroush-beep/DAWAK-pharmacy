@@ -2,6 +2,8 @@ import { drugs } from "../data/drugs";
 import { pharmacies } from "../data/pharmacies";
 import { getPharmaciesForProduct } from "./pharmaciesApi";
 import { getSessionPhone, normalizePhone } from "./sessionApi";
+import { readSession as readCustomerSession } from "./customerApi";
+import { getIndication } from "../utils/productIndication";
 
 const delay = (ms = 300) =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -47,6 +49,26 @@ function saveReservations() {
   } catch {
     // Keep the mock API usable if browser storage is unavailable.
   }
+}
+
+// معرّف الحساب المسجّل — يربط السجلات بملف العميل حتى لو لم يكن لديه رقم موبايل
+function sessionCustomerId() {
+  try {
+    return readCustomerSession()?.customerId || null;
+  } catch {
+    return null;
+  }
+}
+
+// رقم الحساب المسجّل — يعتمد على الجلسة الجديدة أولًا ثم الجلسة القديمة
+function sessionPhone() {
+  try {
+    const customer = readCustomerSession();
+    if (customer?.phone) return customer.phone;
+  } catch {
+    /* تجاهل */
+  }
+  return getSessionPhone() || "";
 }
 
 // البحث عن بيانات المخزون والصيدليات
@@ -200,7 +222,8 @@ export async function createReservation({
     drugId,
     drugName: drug.name,
     // رقم الجلسة يربط الحجز بصفحة "حجوزاتي" الخاصة بالعميل
-    customerPhone: getSessionPhone() || null,
+    customerPhone: sessionPhone() || null,
+    customerId: sessionCustomerId(),
     pharmacyId: pharmacyId || null,
     product: {
       name: drug.name,
@@ -209,6 +232,9 @@ export async function createReservation({
       activeIngredient: drug.activeIngredient,
       strength: drug.strength,
       form: drug.form,
+      size: drug.size,
+      price: drug.price,
+      indication: drug.indication || getIndication(drug),
       description: drug.description,
     },
     pharmacy: pharmacy ? {
@@ -251,7 +277,7 @@ export async function createProductBooking(product) {
     throw new Error("المنتج غير موجود.");
   }
 
-  const customerPhone = getSessionPhone();
+  const customerPhone = sessionPhone();
 
   if (!customerPhone) {
     throw new Error("سجّل دخولك برقم الموبايل الأول.");
@@ -275,6 +301,7 @@ export async function createProductBooking(product) {
     drugId: drug.id,
     drugName: drug.name,
     customerPhone,
+    customerId: sessionCustomerId(),
     pharmacyId: null,
     product: {
       name: drug.name,
@@ -283,6 +310,9 @@ export async function createProductBooking(product) {
       activeIngredient: drug.activeIngredient,
       strength: drug.strength,
       form: drug.form,
+      size: drug.size,
+      price: drug.price,
+      indication: drug.indication || getIndication(drug),
       description: drug.description,
     },
     pharmacy: null,
@@ -326,8 +356,10 @@ export async function createProductReservation({
     drugId: drug.id,
     drugName: drug.name,
     // رقم الجلسة إن كان مسجّلًا، وإلا يبقى الحجز زائرًا ويُربط عند تسجيل الدخول
-    customerPhone: getSessionPhone() || null,
-    guestPhone: getSessionPhone() ? null : normalizedPhone,
+    customerPhone: sessionPhone() || null,
+    // الحساب المسجّل يدخل رقمه الخاص => يُربط بالملف فورًا؛ غير ذلك يبقى زائرًا
+    customerId: sessionPhone() ? sessionCustomerId() : null,
+    guestPhone: sessionPhone() ? null : normalizedPhone,
     alertPhone: normalizedPhone,
     alertMethod,
     pharmacyId: null,
@@ -338,6 +370,9 @@ export async function createProductReservation({
       activeIngredient: drug.activeIngredient,
       strength: drug.strength,
       form: drug.form,
+      size: drug.size,
+      price: drug.price,
+      indication: drug.indication || getIndication(drug),
       description: drug.description,
     },
     pharmacy: null,
@@ -368,6 +403,7 @@ export async function createProductReservation({
 export function linkGuestReservations(phone) {
   const targetPhone = normalizePhone(phone);
   if (!targetPhone) return 0;
+  const targetCustomerId = sessionCustomerId();
 
   let linkedCount = 0;
 
@@ -384,6 +420,7 @@ export function linkGuestReservations(phone) {
     return {
       ...reservation,
       customerPhone: targetPhone,
+      customerId: targetCustomerId || reservation.customerId || null,
       guestPhone: null,
       updatedAt: Date.now(),
     };

@@ -18,33 +18,32 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { drugs } from "../data/drugs";
+import { currentCustomerScope } from "../api/customerApi";
 import "./MonthlyPrescriptionModal.css";
 
-// Use phone-dependent storage key to isolate data per customer
-// Key format: dawak_monthly_${phone} - will be set dynamically
+// Use customer-dependent storage key to isolate data per customer
+// Key format: dawak-monthly-${scope} — scope هو معرّف الحساب أو guest
 let STORAGE_KEY = "dawak-monthly-rx";
 
 // نسبة خصم الروشتة الشهرية وأيام التوصيل المتاحة
 const MONTHLY_DISCOUNT = 0.05;
 const DELIVERY_DAYS = [5, 10, 15, 20, 25, 30];
 
-export function setMonthlyRxStorageKey(phone) {
-  // Create isolated key per phone number
-  STORAGE_KEY = `dawak-monthly-${phone || "guest"}`;
+export function setMonthlyRxStorageKey(scope) {
+  STORAGE_KEY = `dawak-monthly-${scope || currentCustomerScope()}`;
 }
 
-/** مفتاح التخزين المعتمد على رقم الهاتف */
-function storageKeyFor(phone) {
-  return `dawak-monthly-${phone || "guest"}`;
+/** مفتاح التخزين المعتمد على ملف العميل (حساب مسجّل أو زائر) */
+function storageKeyFor(scope) {
+  return `dawak-monthly-${scope || currentCustomerScope()}`;
 }
 
 /** قراءة روشتة واحدة محفوظة (الشكل القديم) — للأوافقية فقط */
-export function readMonthlyRx(phone) {
-  // If no phone (user logged out), return null to reset count to 0
-  if (!phone) return null;
+export function readMonthlyRx(scope) {
+  // بدون حساب => لا نعرض بيانات الزائر على الحساب
+  if (!scope || scope === "guest") return null;
   try {
-    const key = `dawak-monthly-${phone}`;
-    const parsed = JSON.parse(localStorage.getItem(key) || "null");
+    const parsed = JSON.parse(localStorage.getItem(`dawak-monthly-${scope}`) || "null");
     if (!parsed || !Array.isArray(parsed.items)) return null;
     return parsed;
   } catch {
@@ -52,11 +51,11 @@ export function readMonthlyRx(phone) {
   }
 }
 
-/** قراءة سجل الروشتات الشهرية المحفوظة (قائمة) — يعمل للزائر أيضًا بمفتاح guest */
-export function readMonthlyRxList(phone) {
+/** قراءة سجل الروشتات الشهرية المحفوظة (قائمة) — يعمل للزائر أيضًا */
+export function readMonthlyRxList(scope) {
   try {
     const parsed = JSON.parse(
-      localStorage.getItem(storageKeyFor(phone)) || "[]",
+      localStorage.getItem(storageKeyFor(scope)) || "[]",
     );
     if (Array.isArray(parsed)) return parsed;
     // الشكل القديم: روشتة واحدة ككائن
@@ -68,17 +67,22 @@ export function readMonthlyRxList(phone) {
 }
 
 /** حفظ قائمة السجل كاملة */
-function saveMonthlyRxList(list, phone) {
+function saveMonthlyRxList(list, scope) {
   try {
-    localStorage.setItem(storageKeyFor(phone), JSON.stringify(list));
+    localStorage.setItem(storageKeyFor(scope), JSON.stringify(list));
   } catch {
     /* التخزين غير متاح */
+  }
+  try {
+    window.dispatchEvent(new CustomEvent("dawak:prescriptions-updated"));
+  } catch {
+    /* تجاهل */
   }
 }
 
 /** إضافة/تحديث روشتة في السجل (بنفس اليوم والأدوية تستبدل القديمة) */
-export function upsertMonthlyRx(rx, phone) {
-  const list = readMonthlyRxList(phone);
+export function upsertMonthlyRx(rx, scope) {
+  const list = readMonthlyRxList(scope);
   const stamp = Date.now();
   const entry = {
     ...rx,
@@ -93,15 +97,15 @@ export function upsertMonthlyRx(rx, phone) {
   );
   if (index >= 0) list[index] = { ...list[index], ...entry };
   else list.unshift(entry);
-  saveMonthlyRxList(list, phone);
+  saveMonthlyRxList(list, scope);
   return entry;
 }
 
 /** حذف روشتة من السجل */
-export function deleteMonthlyRx(id, phone) {
+export function deleteMonthlyRx(id, scope) {
   saveMonthlyRxList(
-    readMonthlyRxList(phone).filter((item) => item.id !== id),
-    phone,
+    readMonthlyRxList(scope).filter((item) => item.id !== id),
+    scope,
   );
 }
 
@@ -111,11 +115,14 @@ export default function MonthlyPrescriptionModal({
   onAddMonthlyToCart,
   onRxCountChange,
   phone = "",
+  scope = "",
 }) {
-  const [history, setHistory] = useState(() => readMonthlyRxList(phone));
+  // ملف العميل: معرّف الحساب المسجّل، وإلا مفتاح الزائر
+  const customerScope = scope || phone || "guest";
+  const [history, setHistory] = useState(() => readMonthlyRxList(customerScope));
   // التبويب النشط: السجل افتراضيًا عند وجود روشتات محفوظة، وإلا نموذج الإضافة
   const [tab, setTab] = useState(() =>
-    readMonthlyRxList(phone).length ? "history" : "new",
+    readMonthlyRxList(customerScope).length ? "history" : "new",
   );
   const [items, setItems] = useState([]);
   const [deliveryDay, setDeliveryDay] = useState(15);
@@ -219,7 +226,7 @@ export default function MonthlyPrescriptionModal({
 
   /** تحديث السجل + إبلاغ التطبيق بعدد الروشتات المحفوظة */
   function commitHistory(nextList) {
-    saveMonthlyRxList(nextList, phone);
+    saveMonthlyRxList(nextList, customerScope);
     setHistory(nextList);
     onRxCountChange?.(nextList.length);
   }
@@ -230,8 +237,8 @@ export default function MonthlyPrescriptionModal({
       return;
     }
 
-    upsertMonthlyRx({ items, deliveryDay, remindBefore, paused }, phone);
-    const nextList = readMonthlyRxList(phone);
+    upsertMonthlyRx({ items, deliveryDay, remindBefore, paused }, customerScope);
+    const nextList = readMonthlyRxList(customerScope);
     commitHistory(nextList);
     setItems([]);
     setSearch("");
@@ -249,8 +256,8 @@ export default function MonthlyPrescriptionModal({
   }
 
   function handleDelete(id) {
-    deleteMonthlyRx(id, phone);
-    const nextList = readMonthlyRxList(phone);
+    deleteMonthlyRx(id, customerScope);
+    const nextList = readMonthlyRxList(customerScope);
     commitHistory(nextList);
     onNotice?.("تم حذف الروشتة من السجل");
   }

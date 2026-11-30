@@ -586,6 +586,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 20px;
+  /* تمدد البطاقات لتأخذ ارتفاع الصف بالكامل => كل بطاقات الصف بنفس الطول */
+  align-items: stretch;
+}
+
+.shop-grid > .product-card {
+  height: 100%;
 }
 
 .shop-empty {
