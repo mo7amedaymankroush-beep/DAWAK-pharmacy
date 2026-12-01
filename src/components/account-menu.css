@@ -119,46 +119,6 @@
   outline-offset: 2px;
 }
 
-/* الوضع الليلي */
-[data-theme="dark"] .account-quick {
-  border-color: rgba(244, 241, 234, 0.14);
-  background: #1b243b;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
-}
-
-[data-theme="dark"] .account-quick button {
-  color: var(--text-primary);
-}
-
-[data-theme="dark"] .account-quick button svg {
-  color: #ff5a4e;
-}
-
-[data-theme="dark"] .account-quick button:hover {
-  background: rgba(255, 90, 78, 0.14);
-}
-
-[data-theme="dark"] .account-quick .account-menu-logout {
-  border-top-color: rgba(244, 241, 234, 0.12);
-  color: #ff8b81;
-}
-
-[data-theme="dark"] .account-quick .account-menu-logout svg {
-  color: #ff8b81;
-}
-
-[data-theme="dark"] .account-quick .account-menu-logout:hover {
-  background: rgba(255, 90, 78, 0.18);
-}
-
-[data-theme="dark"] .account-button--signed {
-  color: #ffffff;
-  background: #ff5a4e;
-}
-
-[data-theme="dark"] .account-avatar {
-  background: rgba(0, 0, 0, 0.22);
-}
 
 @media (max-width: 900px) {
   .account-button--signed .account-label {

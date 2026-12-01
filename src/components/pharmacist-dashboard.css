@@ -599,320 +599,127 @@
   }
 }
 
-/* ===========================================================================
-   Dark Mode — لوحة #18251D / #1F2F25 / #F2F8F4 / #B7FF72
-   =========================================================================== */
 
-/* =======================================================================
-   Dark Mode — Midnight Navy #141B2D · Card #1B243B · Coral #FF5A4E · نص #F4F1EA
-   ======================================================================= */
 
-[data-theme="dark"] .pharmacist-tabs {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.2) !important;
-}
 
-[data-theme="dark"] .pharmacist-tab {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-tab:hover {
-  background: rgba(244, 241, 234, 0.08) !important;
-}
 
-[data-theme="dark"] .pharmacist-tab.is-active {
-  background: #FF5A4E !important;
-  color: #ffffff !important;
-  box-shadow: 0 8px 20px rgba(255, 90, 78, 0.3) !important;
-}
 
-[data-theme="dark"] .pharmacist-tab-count {
-  background: #FF5A4E !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .pharmacist-tab.is-active .pharmacist-tab-count {
-  background: rgba(255, 255, 255, 0.26) !important;
-}
 
-[data-theme="dark"] .admin-login-hint {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
+
+
+
+
+
 
 /* الطلبات */
-[data-theme="dark"] .pharmacist-order {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.22) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-order-heading h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-demo-tag {
-  background: rgba(255, 90, 78, 0.24) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .pharmacist-customer strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-customer span,
-[data-theme="dark"] .pharmacist-address {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .pharmacist-order-items > div {
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-order-items strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-total strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-prescription {
-  background: rgba(255, 90, 78, 0.12) !important;
-  border-color: rgba(255, 90, 78, 0.4) !important;
-}
 
-[data-theme="dark"] .pharmacist-prescription span {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-prescription button {
-  background: #FF5A4E !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .pharmacist-prescription button:hover {
-  background: #E84D41 !important;
-}
 
-[data-theme="dark"] .pharmacist-actions {
-  border-top-color: rgba(244, 241, 234, 0.18) !important;
-}
 
-[data-theme="dark"] .pharmacist-action {
-  background: rgba(244, 241, 234, 0.06) !important;
-  border-color: rgba(244, 241, 234, 0.22) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-action:hover:not(:disabled) {
-  background: #FF5A4E !important;
-  border-color: #FF5A4E !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .pharmacist-action.is-danger {
-  border-color: rgba(255, 138, 128, 0.4) !important;
-  color: #ff8a80 !important;
-}
 
-[data-theme="dark"] .pharmacist-action.is-danger:hover:not(:disabled) {
-  background: #e84d41 !important;
-  border-color: #e84d41 !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .pharmacist-action.is-current {
-  background: rgba(255, 90, 78, 0.24) !important;
-  border-color: #FF5A4E !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .pharmacist-closed {
-  color: rgba(244, 241, 234, 0.6) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* شارات الحالة */
-[data-theme="dark"] .pharmacist-status {
-  background: rgba(244, 241, 234, 0.1) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-status--pending {
-  background: rgba(245, 161, 42, 0.18) !important;
-  color: #ffd08a !important;
-}
-[data-theme="dark"] .pharmacist-status--pharmacy_accepted {
-  background: rgba(134, 239, 172, 0.16) !important;
-  color: #86efac !important;
-}
-[data-theme="dark"] .pharmacist-status--preparing {
-  background: rgba(125, 211, 252, 0.16) !important;
-  color: #9bd9f8 !important;
-}
-[data-theme="dark"] .pharmacist-status--ready_for_pickup,
-[data-theme="dark"] .pharmacist-status--picked_up {
-  background: rgba(255, 90, 78, 0.24) !important;
-  color: #FF5A4E !important;
-}
-[data-theme="dark"] .pharmacist-status--out_for_delivery {
-  background: rgba(129, 180, 255, 0.18) !important;
-  color: #a9cbff !important;
-}
-[data-theme="dark"] .pharmacist-status--delivered {
-  background: rgba(134, 239, 172, 0.2) !important;
-  color: #86efac !important;
-}
-[data-theme="dark"] .pharmacist-status--rejected,
-[data-theme="dark"] .pharmacist-status--cancelled,
-[data-theme="dark"] .pharmacist-status--unavailable {
-  background: rgba(255, 138, 128, 0.18) !important;
-  color: #ff8a80 !important;
-}
+
+
+
+
+
+
+
+
 
 /* إدارة الأدوية */
-[data-theme="dark"] .pharmacist-add-drug {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.22) !important;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3) !important;
-}
 
-[data-theme="dark"] .pharmacist-add-drug h2,
-[data-theme="dark"] .pharmacist-drug-tools h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-add-grid label,
-[data-theme="dark"] .pharmacist-drug-price,
-[data-theme="dark"] .pharmacist-drug-qty {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .pharmacist-add-grid input,
-[data-theme="dark"] .pharmacist-drug-price input,
-[data-theme="dark"] .pharmacist-drug-qty input {
-  background: #141B2D !important;
-  border-color: rgba(244, 241, 234, 0.22) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-add-grid input::placeholder {
-  color: rgba(244, 241, 234, 0.42) !important;
-}
 
-[data-theme="dark"] .pharmacist-add-grid input:focus,
-[data-theme="dark"] .pharmacist-drug-price input:focus,
-[data-theme="dark"] .pharmacist-drug-qty input:focus {
-  border-color: #FF5A4E !important;
-  box-shadow: 0 0 0 3px rgba(255, 90, 78, 0.24) !important;
-}
 
-[data-theme="dark"] .pharmacist-add-submit {
-  background: #FF5A4E !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  box-shadow: 0 8px 20px rgba(255, 90, 78, 0.3) !important;
-}
 
-[data-theme="dark"] .pharmacist-add-submit:hover {
-  background: #E84D41 !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-search {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.22) !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-search svg {
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-search input {
-  background: transparent !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-search input::placeholder {
-  color: rgba(244, 241, 234, 0.45) !important;
-}
 
-[data-theme="dark"] .pharmacist-notice {
-  background: rgba(255, 90, 78, 0.16) !important;
-  border-color: rgba(255, 90, 78, 0.42) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .pharmacist-drug {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.2) !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-main strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-main span {
-  color: rgba(244, 241, 234, 0.65) !important;
-}
 
-[data-theme="dark"] .pharmacist-stock.is-on {
-  background: rgba(134, 239, 172, 0.18) !important;
-  color: #86efac !important;
-}
 
-[data-theme="dark"] .pharmacist-stock.is-off {
-  background: rgba(255, 138, 128, 0.18) !important;
-  color: #ff8a80 !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-save {
-  background: rgba(244, 241, 234, 0.08) !important;
-  border-color: rgba(244, 241, 234, 0.2) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-save:hover {
-  background: #FF5A4E !important;
-  border-color: #FF5A4E !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-empty {
-  border-color: rgba(244, 241, 234, 0.2) !important;
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .pharmacist-drug-note {
-  color: rgba(244, 241, 234, 0.65) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* معاينة الروشتة */
-[data-theme="dark"] .rx-preview-overlay {
-  background: rgba(8, 18, 12, 0.78) !important;
-}
 
-[data-theme="dark"] .rx-preview {
-  background: #1B243B !important;
-  border: 1.5px solid rgba(244, 241, 234, 0.35) !important;
-}
 
-[data-theme="dark"] .rx-preview header strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .rx-preview header button {
-  background: rgba(244, 241, 234, 0.1) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .rx-preview header button:hover {
-  background: #FF5A4E !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .rx-preview img {
-  border-color: rgba(244, 241, 234, 0.22) !important;
-}
+
+
+
+
+
+
 
 /* ===== استشارات المساعد الصيدلي الذكي ===== */
 
@@ -1047,49 +854,22 @@
   }
 }
 
-[data-theme="dark"] .pharmacist-consult-alert {
-  background: rgba(225, 29, 72, 0.16) !important;
-  border-color: rgba(248, 113, 113, 0.4) !important;
-  color: #fecdd3 !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-alert:hover {
-  background: rgba(225, 29, 72, 0.26) !important;
-}
 
-[data-theme="dark"] .pharmacist-consult.is-new {
-  border-color: rgba(248, 113, 113, 0.42) !important;
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18) !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-grid {
-  background: #1B243B !important;
-  border-color: rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-grid span {
-  color: rgba(244, 241, 234, 0.6) !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-grid strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-grid strong.is-warn {
-  color: #fbbf24 !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-status--new {
-  background: rgba(248, 113, 113, 0.18) !important;
-  color: #fecdd3 !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-status--seen {
-  background: rgba(56, 189, 248, 0.18) !important;
-  color: #bae6fd !important;
-}
 
-[data-theme="dark"] .pharmacist-consult-status--answered {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: #D9FFAD !important;
-}
+
+
+
+
+
+
+
+
+
+

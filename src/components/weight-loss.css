@@ -284,132 +284,47 @@
   .wl-card { transition: none; }
 }
 
-/* =======================================================================
-   Dark Mode — قسم "كل اللي محتاجه لرحلة خسارة الوزن"
-   Ink Navy #18251D · Navy Card #1F2F25 · Cream #F2F8F4 · Coral #B08D56
-   ======================================================================= */
 
-[data-theme="dark"] .wl-banner {
-  background:
-    radial-gradient(circle at 10% 30%, rgba(255, 90, 78, 0.24) 0%, transparent 52%),
-    radial-gradient(circle at 92% 88%, rgba(244, 241, 234, 0.06) 0%, transparent 46%),
-    linear-gradient(135deg, #1B243B 0%, #272244 100%) !important;
-  border: 1.5px solid rgba(244, 241, 234, 0.35) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35) !important;
-  color: #F4F1EA !important;
-  overflow: hidden !important;
-}
 
 /* احتواء صور البانر داخل الإطار (كانت تقطع الحدود) */
-[data-theme="dark"] .wl-banner-images {
-  overflow: hidden;
-}
 
-[data-theme="dark"] .wl-banner-img {
-  width: 96px !important;
-  height: 96px !important;
-  margin-inline-end: -20px !important;
-}
 
-[data-theme="dark"] .wl-banner::before {
-  background-image:
-    radial-gradient(70% 150% at 8% 40%, rgba(255, 90, 78, 0.18), transparent 58%),
-    radial-gradient(55% 90% at 92% 12%, rgba(244, 241, 234, 0.05), transparent 48%) !important;
-}
 
-[data-theme="dark"] .wl-banner-copy h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .wl-banner-copy p {
-  color: rgba(244, 241, 234, 0.9) !important;
-}
 
-[data-theme="dark"] .wl-banner-icon {
-  background: #B08D56 !important;
-  color: #FFFFFF !important;
-}
 
-[data-theme="dark"] .wl-banner-img,
-[data-theme="dark"] .wl-card-img {
-  /* بدون مزج حتى لا تبدو الصور باهتة فوق الخلفيات الملونة */
-  mix-blend-mode: normal !important;
-  opacity: 1 !important;
-  filter: none !important;
-  background: #FFFFFF !important;
-  border-color: rgba(244, 241, 234, 0.3) !important;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34) !important;
-}
 
-[data-theme="dark"] .wl-view-all {
-  background: #B08D56 !important;
-  border: 1px solid rgba(255, 90, 78, 0.6) !important;
-  color: #FFFFFF !important;
-  opacity: 1 !important;
-  box-shadow: 0 8px 20px rgba(255, 90, 78, 0.32) !important;
-}
 
-[data-theme="dark"] .wl-view-all:hover {
-  background: #E84D41 !important;
-  color: #FFFFFF !important;
-}
+
+
+
+
+
+
+
+
+
 
 /* أسهم التنقل — إطار Sand واضح لتبزز فوق خلفية القسم */
-[data-theme="dark"] .wl-arrows button {
-  background: #1B243B !important;
-  border: 1.5px solid rgba(244, 241, 234, 0.45) !important;
-  color: #F4F1EA !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
-}
 
-[data-theme="dark"] .wl-arrows button:hover:not(:disabled) {
-  background: #B08D56 !important;
-  border-color: #B08D56 !important;
-  color: #FFFFFF !important;
-}
 
-[data-theme="dark"] .wl-arrows button:disabled {
-  opacity: 0.45 !important;
-}
+
+
+
 
 /* بطاقات المنتجات داخل القسم */
-[data-theme="dark"] .wl-card {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .wl-card:hover {
-  border-color: rgba(255, 90, 78, 0.5) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42) !important;
-}
 
-[data-theme="dark"] .wl-card-image {
-  background: rgba(244, 241, 234, 0.05) !important;
-  border-bottom-color: rgba(244, 241, 234, 0.1) !important;
-}
 
-[data-theme="dark"] .wl-card-name {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .wl-card-size {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .wl-card-price {
-  color: #B08D56 !important;
-}
 
-[data-theme="dark"] .wl-card-add {
-  background: #B08D56 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 6px 16px rgba(255, 90, 78, 0.3) !important;
-}
 
-[data-theme="dark"] .wl-card-add:hover {
-  background: #E84D41 !important;
-  color: #FFFFFF !important;
-}
+
+
+
+
+
+
+
+

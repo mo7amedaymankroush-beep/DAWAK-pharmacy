@@ -497,198 +497,84 @@
   }
 }
 
-/* ===========================================================================
-   Dark Mode — لوحة #18251D / #1F2F25 / #F2F8F4 / #B08D56
-   =========================================================================== */
 
-[data-theme="dark"] .preg-page {
-  background: transparent !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-head-copy h1 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-head-copy p {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .preg-kicker {
-  background: rgba(255, 90, 78, 0.16) !important;
-  border-color: rgba(255, 90, 78, 0.4) !important;
-  color: #ff8a80 !important;
-}
 
-[data-theme="dark"] .preg-login-link {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.18) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-login-link:hover {
-  background: #B08D56 !important;
-  border-color: #B08D56 !important;
-  color: #ffffff !important;
-}
+
+
+
+
+
 
 /* — البطاقات — */
-[data-theme="dark"] .preg-card,
-[data-theme="dark"] .preg-success {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32) !important;
-}
 
-[data-theme="dark"] .preg-card legend {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-card legend svg {
-  color: #B08D56 !important;
-}
+
+
+
 
 /* — الحقول — */
-[data-theme="dark"] .preg-field {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .preg-field input,
-[data-theme="dark"] .preg-field select {
-  background: #141B2D !important;
-  border-color: rgba(244, 241, 234, 0.22) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-field input::placeholder {
-  color: rgba(244, 241, 234, 0.42) !important;
-}
 
-[data-theme="dark"] .preg-field input:focus,
-[data-theme="dark"] .preg-field select:focus {
-  border-color: #B08D56 !important;
-  background: #141B2D !important;
-  box-shadow: 0 0 0 3px rgba(255, 90, 78, 0.24) !important;
-}
 
-[data-theme="dark"] .preg-field select option {
-  background: #1B243B !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-field input[aria-invalid="true"] {
-  border-color: #ff8a80 !important;
-  background: rgba(255, 90, 78, 0.12) !important;
-}
+
+
+
+
+
+
 
 /* — أزرار المواعيد — */
-[data-theme="dark"] .preg-choice {
-  background: rgba(244, 241, 234, 0.06) !important;
-  border-color: rgba(244, 241, 234, 0.2) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-choice:hover {
-  border-color: #B08D56 !important;
-}
 
-[data-theme="dark"] .preg-choice.is-active {
-  background: #B08D56 !important;
-  border-color: #B08D56 !important;
-  color: #ffffff !important;
-  box-shadow: 0 8px 20px rgba(255, 90, 78, 0.3) !important;
-}
+
+
+
 
 /* — مفتاح التوصيل — */
-[data-theme="dark"] .preg-switch {
-  background: rgba(244, 241, 234, 0.05) !important;
-  border-color: rgba(244, 241, 234, 0.18) !important;
-}
 
-[data-theme="dark"] .preg-switch-track {
-  background: rgba(244, 241, 234, 0.22) !important;
-}
 
-[data-theme="dark"] .preg-switch input:checked + .preg-switch-track {
-  background: #B08D56 !important;
-}
 
-[data-theme="dark"] .preg-switch-text {
-  color: #F4F1EA !important;
-}
+
+
+
+
 
 /* — الأزرار الرئيسية — */
-[data-theme="dark"] .preg-foot p {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .preg-btn--primary {
-  background: #B08D56 !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  box-shadow: 0 10px 24px rgba(255, 90, 78, 0.3) !important;
-}
 
-[data-theme="dark"] .preg-btn--primary:hover:not(:disabled) {
-  background: #e84d41 !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .preg-btn--ghost {
-  background: rgba(244, 241, 234, 0.08) !important;
-  border-color: rgba(244, 241, 234, 0.2) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-btn--ghost:hover {
-  background: #B08D56 !important;
-  color: #ffffff !important;
-}
 
-[data-theme="dark"] .preg-login-foot {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .preg-login-foot strong {
-  color: #ff8a80 !important;
-}
 
-[data-theme="dark"] .preg-error-box {
-  background: rgba(255, 90, 78, 0.12) !important;
-  border-color: rgba(255, 90, 78, 0.42) !important;
-  color: #ffb3ad !important;
-}
+
+
+
+
+
+
+
+
 
 /* — شاشة النجاح — */
-[data-theme="dark"] .preg-success h1 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-success > p {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .preg-success > p strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .preg-success-icon {
-  background: rgba(255, 90, 78, 0.18) !important;
-  color: #B08D56 !important;
-}
 
-[data-theme="dark"] .preg-success-facts {
-  background: rgba(244, 241, 234, 0.05) !important;
-}
 
-[data-theme="dark"] .preg-success-facts > div {
-  background: #141B2D !important;
-}
 
-[data-theme="dark"] .preg-success-facts span {
-  color: rgba(244, 241, 234, 0.65) !important;
-}
 
-[data-theme="dark"] .preg-success-facts strong {
-  color: #F4F1EA !important;
-}
+
+
+
+
+
+
+
+

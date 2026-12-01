@@ -38,6 +38,7 @@ import AccountMenu from "./components/AccountMenu";
 import ReserveModal from "./components/ReserveModal";
 import ScannerModal from "./components/ScannerModal";
 import AdvertiseBanner, { AdvertiseModal } from "./components/AdvertiseBanner";
+import HeroLeaves from "./components/HeroLeaves";
 import LocationPickerModal from "./components/LocationPickerModal";
 import {
   readMonthlyRxList,
@@ -588,6 +589,7 @@ export default function App() {
     return (
       <>
         <section className="hero">
+          <HeroLeaves />
           <div className="hero-copy">
             <div className="eyebrow">
               <span className="eyebrow-dot"></span>

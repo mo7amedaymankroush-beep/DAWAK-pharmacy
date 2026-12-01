@@ -14,17 +14,7 @@
   text-align: right;
 }
 
-[data-theme="dark"] .dawak-footer {
-  --footer-bg: #141B2D;
-  --footer-ink: #F5F5F5;
-  --footer-muted: rgba(153, 153, 153, 0.8);
-  --footer-accent: #FF5A4E;
-  background: #141B2D !important;
-  background-image: none !important;
-  border-top: 1px solid rgba(176, 141, 86, 0.12) !important;
-  box-shadow: none !important;
-  color: #F5F5F5 !important;
-}
+
 
 .dawak-footer-main {
   display: grid;
@@ -328,118 +318,43 @@
   }
 }
 
-[data-theme="dark"] .dawak-footer-support {
-  border-color: rgba(255, 90, 78, 0.18) !important;
-  background: rgba(255, 90, 78, .05) !important;
-}
 
-[data-theme="dark"] .dawak-footer-support h2 {
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dawak-footer-support p {
-  color: rgba(244, 241, 234, 0.85) !important;
-}
 
-[data-theme="dark"] .dawak-footer-support-icon {
-  color: #FFFFFF !important;
-  background: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dawak-footer-support-btn {
-  border-color: #FF5A4E !important;
-  color: #FFFFFF !important;
-  background: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dawak-footer-support-btn:hover,
-[data-theme="dark"] .dawak-footer-support-btn:focus-visible {
-  background: #E84D41 !important;
-  border-color: #E84D41 !important;
-}
 
-[data-theme="dark"] .dawak-footer-support-btn--ghost {
-  border-color: rgba(255, 90, 78, .32) !important;
-  color: #f5f5f5 !important;
-  background: rgba(245, 245, 245, .06) !important;
-}
 
-[data-theme="dark"] .dawak-footer-support-btn--ghost:hover,
-[data-theme="dark"] .dawak-footer-support-btn--ghost:focus-visible {
-  color: #FFFFFF !important;
-  background: #FF5A4E !important;
-  border-color: #FF5A4E !important;
-}
-/* =======================================================================
-   Dark Mode — الفوتر
-   Forest Deep #0F1812 + حد علوي rgba(183,255,114,0.12) + بارز Acid Mint #B7FF72
-   ======================================================================= */
 
-[data-theme="dark"] .dawak-footer {
-  --footer-bg: #2a2a2a;
-  --footer-ink: #F5F5F5;
-  --footer-muted: #a5c4b3;
-  --footer-accent: #FF5A4E;
-  background: #2a2a2a !important;
-  background-image: none !important;
-  border-top: 1px solid #666666 !important;
-  box-shadow: none !important;
-  color: #F5F5F5 !important;
-}
 
-[data-theme="dark"] .dawak-footer h2,
-[data-theme="dark"] .dawak-footer-brand-name,
-[data-theme="dark"] .dawak-footer-brand-name strong {
-  color: #F5F5F5 !important;
-}
 
-[data-theme="dark"] .dawak-footer-brand h2 {
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dawak-footer-brand p,
-[data-theme="dark"] .dawak-footer-social p {
-  color: rgba(153, 153, 153, 0.8) !important;
-}
 
-[data-theme="dark"] .dawak-footer-brand-link img {
-  background: #1B243B !important;
-}
 
-[data-theme="dark"] .dawak-footer-column a {
-  color: rgba(153, 153, 153, 0.8) !important;
-}
 
-[data-theme="dark"] .dawak-footer-column a:hover,
-[data-theme="dark"] .dawak-footer-column a:focus-visible {
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dawak-footer-unavailable {
-  color: rgba(153, 153, 153, 0.45) !important;
-}
 
-[data-theme="dark"] .dawak-footer-social-links a {
-  background: rgba(176, 141, 86, 0.06) !important;
-  border-color: rgba(176, 141, 86, 0.16) !important;
-  color: #F5F5F5 !important;
-}
 
-[data-theme="dark"] .dawak-footer-social-links a:hover,
-[data-theme="dark"] .dawak-footer-social-links a:focus-visible {
-  background: #FF5A4E !important;
-  border-color: #FF5A4E !important;
-  color: #222222 !important;
-}
 
-[data-theme="dark"] .dawak-footer a:focus-visible {
-  outline-color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dawak-footer-bottom {
-  border-top-color: rgba(255, 90, 78, 0.12) !important;
-}
 
-[data-theme="dark"] .dawak-footer-bottom p {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -69,21 +69,11 @@ a { color: inherit; text-decoration: none; }
 .nav-links a.nav-orders-link:hover { border-color: transparent; color: var(--accent); background: transparent; }
 .nav-links a.nav-orders-link:hover svg { color: var(--accent); }
 
-[data-theme="dark"] .nav-links a.nav-orders-link {
-  border: 0 !important;
-  color: #A3B8AC !important;
-  background: transparent !important;
-}
-[data-theme="dark"] .nav-links a.nav-orders-link svg { color: #FF5A4E !important; }
-[data-theme="dark"] .nav-links a.nav-orders-link:hover {
-  color: var(--acid-mint) !important;
-  background: transparent !important;
-}
-[data-theme="dark"] .nav-links a.nav-orders-link:hover svg { color: var(--acid-mint) !important; }
-[data-theme="dark"] .nav-links a.nav-orders-link.is-active {
-  color: var(--acid-mint) !important;
-  background: transparent !important;
-}
+
+
+
+
+
 .nav-links a:hover, .nav-links a.active { color: var(--accent); }
 .nav-links a.active::after { content: ""; position: absolute; bottom: 3px; right: 0; width: 100%; height: 3px; border-radius: 4px; background: var(--accent); }
 
@@ -133,18 +123,11 @@ a { color: inherit; text-decoration: none; }
 
 /* «طلباتي» يستخدم نفس مؤشر الروابط النشطة دون أي تخصيص */
 
-/* الوضع الليلي: خط بلون مرجاني متوهج */
-[data-theme="dark"] .nav-links a.nav-link::after {
-  background: linear-gradient(90deg, #FF5A4E 0%, #ff8b81 100%);
-}
 
-[data-theme="dark"] .nav-links a.nav-link.is-active::after {
-  box-shadow: 0 2px 10px rgba(255, 90, 78, .6);
-}
 
-[data-theme="dark"] .nav-links a.nav-link.is-active {
-  color: var(--acid-mint) !important;
-}
+
+
+
 
 @media (prefers-reduced-motion: reduce) {
   .nav-links a.nav-link::after {
@@ -210,12 +193,7 @@ a { color: inherit; text-decoration: none; }
   z-index: 2;
 }
 
-[data-theme="dark"] .cart-button .cart-badge {
-  border-color: #1B243B;
-  background: #FF5A4E;
-  color: #ffffff;
-  box-shadow: 0 3px 10px rgba(255, 90, 78, 0.5);
-}
+
 .account-button { color: white; background: #075e50; }
 .icon-button { border: 0; width: 40px; height: 40px; border-radius: 12px; display: inline-grid; place-items: center; background: #eaf6f1; color: var(--green); }
 
@@ -256,29 +234,13 @@ a { color: inherit; text-decoration: none; }
   outline-offset: 2px;
 }
 
-/* حالة الوضع الليلي — ألوان المرجاني داخل [data-theme="dark"] فقط */
-[data-theme="dark"] .nav-theme-toggle.is-dark,
-[data-theme="dark"] .nav-theme-toggle.is-dark:hover {
-  border-color: var(--accent-coral) !important;
-  color: var(--on-accent) !important;
-  background: var(--accent-coral) !important;
-}
 
-[data-theme="dark"] .nav-theme-toggle {
-  border-color: rgba(244, 241, 234, 0.16) !important;
-  color: var(--accent-coral) !important;
-  background: rgba(255, 90, 78, 0.12) !important;
-}
 
-[data-theme="dark"] .nav-theme-toggle:hover {
-  background: rgba(255, 90, 78, 0.2) !important;
-}
 
-[data-theme="dark"] .nav-theme-toggle.is-dark {
-  border-color: var(--accent-coral) !important;
-  color: var(--on-accent) !important;
-  background: var(--accent-coral) !important;
-}
+
+
+
+
 /* زر «صوّر العلبة / الباركود» في الهيدر — للموبايل فقط (تحت 768px) */
 .nav-scan-button {
   display: none;
@@ -304,16 +266,9 @@ a { color: inherit; text-decoration: none; }
   .nav-scan-button { display: inline-grid; }
 }
 
-[data-theme="dark"] .nav-scan-button {
-  border-color: rgba(255, 90, 78, 0.3) !important;
-  color: #FF5A4E !important;
-  background: rgba(255, 90, 78, 0.12) !important;
-}
 
-[data-theme="dark"] .nav-scan-button:hover {
-  background: rgba(255, 90, 78, 0.22) !important;
-  color: #FFFFFF !important;
-}
+
+
 
 @media (max-width: 480px) {
   .nav-scan-button { width: 38px; height: 38px; }
@@ -379,16 +334,9 @@ a { color: inherit; text-decoration: none; }
   min-width: 0;
 }
 
-[data-theme="dark"] .hero-compliance {
-  border-color: rgba(255, 90, 78, 0.28);
-  background: rgba(33, 44, 70, 0.72);
-  color: rgba(244, 241, 234, 0.82);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-}
 
-[data-theme="dark"] .hero-compliance svg {
-  color: #FF5A4E;
-}
+
+
 
 @media (max-width: 560px) {
   .hero-compliance {
@@ -457,8 +405,8 @@ a { color: inherit; text-decoration: none; }
 .rx-tabs .rx-tab.is-active { color: #075e50 !important; }
 .rx-tabs .rx-tab.is-active svg { color: #0d9488 !important; stroke: #0d9488 !important; }
 .prescription-card svg { stroke: currentColor !important; }
-[data-theme="dark"] .rx-tabs .rx-tab.is-active { color: #FFFFFF !important; }
-[data-theme="dark"] .rx-tabs .rx-tab.is-active svg { color: #FFFFFF !important; stroke: #FFFFFF !important; }
+
+
 .prescription-card .upload-area { border-color: rgba(255,255,255,.8) !important; color: #ffffff !important; }
 .prescription-icon { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: rgba(255,255,255,.13); color: #b5f0d9; margin-bottom: 12px; }
 .prescription-card h2 { font-size: 21px; margin: 0 0 4px; font-weight: 800; }
@@ -922,16 +870,9 @@ a { color: inherit; text-decoration: none; }
   color: #ffffff;
 }
 
-[data-theme="dark"] .show-more-btn--primary {
-  background: var(--acid-mint) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .show-more-btn--primary:hover {
-  background: #E84D41 !important;
-  color: var(--on-acid) !important;
-}
+
+
 /* الأقسام الإضافية المتتالية وزر عرض المزيد */
 .section-kicker { display: inline-flex; align-items: center; gap: 6px; }
 .section-kicker svg { color: var(--green-bright); }
@@ -1568,16 +1509,13 @@ a { color: inherit; text-decoration: none; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-[data-theme="dark"] .rx-tabs {
-  background: rgba(255, 90, 78, 0.1) !important;
-  border-color: rgba(255, 90, 78, 0.18) !important;
-}
 
-[data-theme="dark"] .rx-tab { color: rgba(242, 251, 246, .78); }
-[data-theme="dark"] .rx-tab:hover { background: rgba(255, 90, 78, 0.12); color: #F5F5F5; }
-[data-theme="dark"] .rx-tab.is-active { background: #FF5A4E; color: #FFFFFF; }
-[data-theme="dark"] .rx-tab.is-active svg { color: #FFFFFF !important; stroke: #FFFFFF !important; }
-[data-theme="dark"] .rx-monthly-list li { background: rgba(255, 90, 78, 0.12); }
+
+
+
+
+
+
 
 /* شارة المادة الفعالة */
 .product-ingredient-tag {
@@ -1636,9 +1574,7 @@ a { color: inherit; text-decoration: none; }
   border-top: 1px dashed #e1f0ea;
 }
 
-[data-theme="dark"] .product-actions {
-  border-top-color: rgba(244, 241, 234, 0.12);
-}
+
 
 .product-indication {
   align-self: stretch;
@@ -1708,17 +1644,11 @@ a { color: inherit; text-decoration: none; }
   display: none;
 }
 
-[data-theme="dark"] .product-footer {
-  border-top-color: rgba(244, 241, 234, 0.12);
-}
 
-[data-theme="dark"] .product-footer-price .product-price {
-  color: #F4F1EA;
-}
 
-[data-theme="dark"] .product-card .product-image-wrapper {
-  background: linear-gradient(180deg, #26314D 0%, #212C46 100%);
-}
+
+
+
 
 .product-bell-button:hover {
   background: #fff3d6;
@@ -1762,40 +1692,17 @@ a { color: inherit; text-decoration: none; }
   94% { transform: rotate(5deg); }
 }
 
-/* الوضع الليلي */
-[data-theme="dark"] .product-indication {
-  border-color: rgba(255, 90, 78, 0.3);
-  background: rgba(255, 90, 78, 0.1);
-  color: #ffb3ad;
-}
 
-[data-theme="dark"] .product-indication svg {
-  color: #FF5A4E;
-}
 
-[data-theme="dark"] .product-bell-button {
-  border-color: rgba(255, 90, 78, 0.32);
-  background: rgba(255, 90, 78, 0.12);
-  color: #FF5A4E;
-}
 
-[data-theme="dark"] .product-bell-button:hover {
-  border-color: rgba(255, 90, 78, 0.5);
-  background: rgba(255, 90, 78, 0.22);
-  color: #ffffff;
-}
 
-[data-theme="dark"] .product-bell-button.is-active {
-  border-color: #FF5A4E;
-  background: #FF5A4E;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(255, 90, 78, 0.38);
-}
 
-[data-theme="dark"] .product-bell-button.is-active:hover {
-  background: #E84D41;
-  border-color: #E84D41;
-}
+
+
+
+
+
+
 
 @media (max-width: 420px) {
   .product-bell-button {
@@ -1813,466 +1720,148 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-/* =========================
-   دعم الوضع الليلي (Dark Mode) — Forest Graphite & Acid Mint
-   الأسطح: #18251D · #1f3026 · #22352a | بارز: #B7FF72 | نص: #f2fbf6 / #a5c4b3
-   ========================= */
-[data-theme="dark"] {
-  /* 1) Midnight Navy — الأساس والبطاقات */
-  --forest-main: #141B2D;
-  --forest-deep: #1B243B;
-  --forest-card: #1B243B;
-  --forest-card-raised: #212C46;
-  --forest-soft: #26314D;
-  /* 2) Coral Accent — اللون المميز للأزرار والروابط النشطة */
-  --accent-coral: #FF5A4E;
-  --accent-coral-hover: #E84D41;
-  --accent-coral-soft: rgba(255, 90, 78, 0.16);
-  --accent-coral-border: rgba(255, 90, 78, 0.34);
-  --on-accent: #FFFFFF;
-  /* 2b) أسماء قديمة (Mint) محوّلة إلى المرجاني — ملفات CSS الأخرى تعتمد عليها */
-  --accent-mint: #FF5A4E;
-  --accent-mint-hover: #E84D41;
-  --accent-mint-soft: rgba(255, 90, 78, 0.16);
-  --accent-mint-border: rgba(255, 90, 78, 0.34);
-  --acid-mint: #FF5A4E;
-  --on-acid: #FFFFFF;
-  --coral: #FF5A4E;
-  --coral-strong: #E84D41;
-  /* 3) النصوص والحدود */
-  --text-primary: #F4F1EA;
-  --text-secondary: rgba(244, 241, 234, 0.72);
-  --text-muted: rgba(244, 241, 234, 0.55);
 
-  /* متغيرات مشتركة مع ملفات CSS الأخرى */
-  --ink: #F4F1EA;
-  --muted: rgba(244, 241, 234, 0.72);
-  --main-bg: #141B2D;
-  --card-bg: #1B243B;
-  --input-bg: #1B243B;
-  --border: rgba(244, 241, 234, 0.12);
-  --card-border: rgba(244, 241, 234, 0.12);
-  --accent: #FF5A4E;
-  --accent-hover: #E84D41;
-  --danger: #FF5A4E;
-  --dark-bg: #141B2D;
-  --dark-card: #1B243B;
-  --dark-card-raised: #212C46;
-  --dark-header: #1B243B;
-  --dark-on-header: #F4F1EA;
-  --dark-text: #F4F1EA;
-  --dark-text-muted: rgba(244, 241, 234, 0.72);
-  --dark-border: rgba(244, 241, 234, 0.12);
-  --bronze: #B08D56;
-  --bronze-strong: #9a7a48;
-}
 
-[data-theme="dark"] body {
-  background: var(--dark-bg) !important;
-  background-color: var(--dark-bg) !important;
-  color: var(--dark-text);
-  transition: background-color 0.4s ease, color 0.4s ease;
-}
 
-/* ---------- الهيدر: كحلي ليلي زجاجي مع حد سفلي مرجاني خفيف ---------- */
-[data-theme="dark"] .navbar {
-  background: rgba(27, 36, 59, 0.92) !important;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(244, 241, 234, 0.12) !important;
-  border-bottom: 1px solid rgba(244, 241, 234, 0.12) !important;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4) !important;
-}
 
-[data-theme="dark"] .navbar .brand-name,
-[data-theme="dark"] .navbar .brand-name strong,
-[data-theme="dark"] .navbar .brand-name span {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .navbar .brand img {
-  mix-blend-mode: multiply;
-}
 
-[data-theme="dark"] .nav-links a {
-  color: #A3B8AC;
-}
 
-[data-theme="dark"] .nav-links a:hover,
-[data-theme="dark"] .nav-links a.active {
-  color: var(--acid-mint);
-}
 
-[data-theme="dark"] .nav-links a.active::after {
-  background: var(--acid-mint);
-}
 
-[data-theme="dark"] .nav-search {
-  background: var(--dark-card) !important;
-  border-color: rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .nav-search input {
-  background: transparent !important;
-  border-color: transparent !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .nav-search input::placeholder {
-  color: rgba(244, 241, 234, 0.65) !important;
-}
 
-[data-theme="dark"] .nav-search > svg {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .nav-search .nav-search-submit {
-  background: transparent !important;
-  color: rgba(255, 90, 78, 0.85) !important;
-  box-shadow: none !important;
-}
 
-[data-theme="dark"] .nav-search .nav-search-submit:hover {
-  background: rgba(255, 90, 78, 0.14) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .nav-search:focus-within {
-  border-color: var(--acid-mint) !important;
-  box-shadow: 0 0 0 3px rgba(255, 90, 78, 0.18) !important;
-}
 
-[data-theme="dark"] .mobile-toggle {
-  background: rgba(255, 90, 78, 0.12) !important;
-  color: var(--acid-mint) !important;
-  border-color: transparent !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* أزرار الهيدر (الروشتة الشهرية / العربة / الحساب) فوق خلفية Forest Graphite */
-[data-theme="dark"] .nav-actions > .dynamic-btn {
-  background: rgba(255, 90, 78, 0.1) !important;
-  color: var(--dark-on-header) !important;
-  border: 1px solid rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .nav-actions > .cart-button {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  border-color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .nav-actions > .monthly-rx-button {
-  background: var(--acid-mint-soft) !important;
-  color: var(--acid-mint) !important;
-  border-color: var(--acid-mint-border) !important;
-}
 
-[data-theme="dark"] .nav-actions > .monthly-rx-button svg,
-[data-theme="dark"] .navbar .nav-actions > .monthly-rx-button,
-[data-theme="dark"] .navbar .monthly-rx-button,
-[data-theme="dark"] .navbar .monthly-rx-button span {
-  color: var(--acid-mint) !important;
-  fill: currentColor;
-}
 
-[data-theme="dark"] .nav-actions > .monthly-rx-button:hover {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .nav-actions > .account-button {
-  background: rgba(255, 90, 78, 0.12) !important;
-  color: var(--acid-mint) !important;
-  border: 1px solid rgba(255, 90, 78, 0.3) !important;
-}
 
-[data-theme="dark"] .nav-actions > .account-button svg,
-[data-theme="dark"] .nav-actions > .account-button span {
-  color: var(--acid-mint) !important;
-  stroke: var(--acid-mint);
-}
 
-[data-theme="dark"] .nav-actions > .account-button:hover {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  border-color: var(--acid-mint) !important;
-}
+
+
+
+
+
+
+
+
 
 /* ---------- الصفحات والحاويات ---------- */
-[data-theme="dark"] .info-page,
-[data-theme="dark"] .cart-page,
-[data-theme="dark"] .pharmacist-page,
-[data-theme="dark"] .my-bookings-page {
-  background: var(--dark-bg) !important;
-}
 
-[data-theme="dark"] .info-page .consultation-split-card,
-[data-theme="dark"] .info-page .info-form,
-[data-theme="dark"] .info-page .legal-content,
-[data-theme="dark"] .info-page .consultation-centered,
-[data-theme="dark"] .cart-page .orders-main-area,
-[data-theme="dark"] .cart-page .orders-sidebar,
-[data-theme="dark"] .cart-page .tracking-card,
-[data-theme="dark"] .pharmacist-page .pharmacist-order,
-[data-theme="dark"] .pharmacist-page .admin-login,
-[data-theme="dark"] .my-bookings-page .booking-ticket,
-[data-theme="dark"] .my-bookings-page .bookings-tally,
-[data-theme="dark"] .my-bookings-page .bookings-empty,
-[data-theme="dark"] .my-bookings-page .bookings-ledger {
-  background: var(--dark-card) !important;
-  border: 1px solid var(--dark-border) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .product-ingredient-tag {
-  background: rgba(255, 90, 78, 0.12);
-  border-color: var(--dark-border);
-  color: var(--dark-text);
-}
 
-[data-theme="dark"] .product-alternatives-button {
-  border-color: var(--acid-mint-border);
-  background: var(--acid-mint-soft);
-  color: var(--acid-mint);
-}
 
-[data-theme="dark"] .product-alternatives-button:hover {
-  background: var(--acid-mint);
-  color: var(--on-acid);
-}
+
+
+
+
+
 
 /* الحقول: خلفية كحلية بدل الأبيض الصمّاء */
-[data-theme="dark"] .app-shell input,
-[data-theme="dark"] .app-shell textarea,
-[data-theme="dark"] .app-shell select {
-  background: var(--dark-card) !important;
-  color: var(--dark-text) !important;
-  border-color: var(--dark-border) !important;
-}
 
-[data-theme="dark"] .app-shell input::placeholder,
-[data-theme="dark"] .app-shell textarea::placeholder {
-  color: rgba(244, 241, 234, 0.6) !important;
-}
 
-[data-theme="dark"] .app-shell {
-  background-color: var(--dark-bg) !important;
-}
 
-[data-theme="dark"] .product-card,
-[data-theme="dark"] .product-details-card,
-[data-theme="dark"] .pharmacist-order,
-[data-theme="dark"] .account-menu-panel,
-[data-theme="dark"] .modal-backdrop,
-[data-theme="dark"] .modal-section,
-[data-theme="dark"] .phone-login,
-[data-theme="dark"] .reflective-card__body {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-}
+
+
+
+
 
 /* أزرار الدعوة لاتخاذ إجراء والشارات البارزة => Acid Mint + نص داكن */
-[data-theme="dark"] .btn-primary,
-[data-theme="dark"] .btn-secondary,
-[data-theme="dark"] .badge,
-[data-theme="dark"] .alert,
-[data-theme="dark"] .product-add-button,
-[data-theme="dark"] .add-button,
-[data-theme="dark"] .product-book-button {
-  background: var(--coral) !important;
-  border-color: var(--coral) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .btn-primary:hover,
-[data-theme="dark"] .btn-secondary:hover,
-[data-theme="dark"] .product-add-button:hover,
-[data-theme="dark"] .add-button:hover,
-[data-theme="dark"] .product-book-button:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .tracking-page-date,
-[data-theme="dark"] .tracking-hero-side,
-[data-theme="dark"] .tracking-side-card,
-[data-theme="dark"] .tracking-page-hero {
-  background: var(--dark-card) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .pharmacist-order {
-  border-color: var(--dark-border) !important;
-}
 
-[data-theme="dark"] .pharmacist-tools .icon-button {
-  background: rgba(255, 90, 78, 0.12) !important;
-  border: 1px solid rgba(255, 90, 78, 0.24) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-tools .icon-button:hover {
-  background: var(--acid-mint) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .pharmacist-heading h1 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-heading p {
-  color: rgba(244, 241, 234, 0.85) !important;
-}
 
-[data-theme="dark"] .pharmacist-heading .info-page-icon {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: var(--acid-mint) !important;
-}
+
+
+
+
+
+
+
+
+
 
 /* صندوق بيانات العميل — سطح Forest Graphite */
-[data-theme="dark"] .pharmacist-customer {
-  background: rgba(255, 90, 78, 0.05) !important;
-  border: 1px solid rgba(255, 90, 78, 0.14) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-customer strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacist-customer span,
-[data-theme="dark"] .pharmacist-customer div {
-  color: rgba(244, 241, 234, 0.85) !important;
-}
 
-[data-theme="dark"] .pharmacist-customer svg {
-  color: var(--acid-mint) !important;
-}
+
+
+
+
 
 /* ضمان ظهور نص واضح على الخلفيات الداكنة.
    ملاحظة: لا نستخدم محددات عامة مثل .app-shell p/small لأنها تُغلّب على
    نصوص الكروت المرجانية والخضراء؛ نستهدف الحاويات الكحلية المحددة فقط. */
-[data-theme="dark"] .section-heading h2,
-[data-theme="dark"] .product-name,
-[data-theme="dark"] .product-price,
-[data-theme="dark"] .hero h1,
-[data-theme="dark"] .search-hero h1,
-[data-theme="dark"] .wl-head h2,
-[data-theme="dark"] .shop-header-title-group h1 {
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .product-info > span,
-[data-theme="dark"] .product-price span {
-  color: var(--dark-text-muted) !important;
-}
+
+
 
 /* لا نسمح للنصوص داخل الهيدر بالوراثة من القواعد العامة */
 /* خصوصية 0,2,1 أعلى من قاعدة .nav-links a (0,1,1) لضمان الظهور فوق خلفية Cream */
-[data-theme="dark"] .navbar.navbar h1,
-[data-theme="dark"] .navbar.navbar h2,
-[data-theme="dark"] .navbar.navbar h3,
-[data-theme="dark"] .navbar.navbar a,
-[data-theme="dark"] .navbar.navbar span,
-[data-theme="dark"] .navbar.navbar p {
-  color: var(--dark-on-header) !important;
-}
+
 
 /* الروابط النشطة داخل الهيدر تستثنى لتأخذ اللون البارز Acid Mint */
-[data-theme="dark"] .navbar.navbar .nav-links a:hover,
-[data-theme="dark"] .navbar.navbar .nav-links a.active,
-[data-theme="dark"] .navbar.navbar .nav-links a.is-active {
-  color: var(--acid-mint) !important;
-}
+
 
 /* زر السمة داخل الهيدر: قرص Mint على خلفية Forest Graphite */
-[data-theme="dark"] .navbar .nav-actions .theme-ink-btn {
-  background: rgba(255, 90, 78, 0.12) !important;
-  color: var(--acid-mint) !important;
-  border: 1.5px solid rgba(255, 90, 78, 0.34) !important;
-}
 
-[data-theme="dark"] .navbar .nav-actions .theme-ink-btn:hover {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  border-color: var(--acid-mint) !important;
-}
+
+
 
 /* شريط البحث داخل الهيدر: سطح Forest Card بحد Mint */
-[data-theme="dark"] .navbar .nav-search {
-  background: rgba(31, 47, 37, 0.85) !important;
-  border: 1px solid rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .navbar .nav-search input {
-  background: transparent !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .navbar .nav-search input::placeholder {
-  color: rgba(244, 241, 234, 0.6) !important;
-}
 
-[data-theme="dark"] .navbar .nav-search > svg {
-  color: rgba(244, 241, 234, 0.85) !important;
-}
 
-[data-theme="dark"] .navbar .nav-search .nav-search-submit {
-  background: transparent !important;
-  color: rgba(255, 90, 78, 0.85) !important;
-  box-shadow: none !important;
-}
 
-[data-theme="dark"] .navbar .nav-search .nav-search-submit:hover {
-  background: rgba(255, 90, 78, 0.14) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .navbar .nav-search span {
-  color: var(--dark-text) !important;
-}
+
+
+
+
+
+
+
 
 /* عناصر الهيدر الداخلية (عنوان الحساب / عدّاد العربة / التلميحات) */
-[data-theme="dark"] .navbar .account-menu .account-label,
-[data-theme="dark"] .navbar .account-menu .account-menu-number,
-[data-theme="dark"] .navbar .account-menu button {
-  color: var(--dark-on-header) !important;
-}
+
 
 /* زر العربة وزر الحساب: على خلفية Forest Graphite ⇒ سطح بارز Mint بحدود واضحة */
-[data-theme="dark"] .navbar .account-button--signed,
-[data-theme="dark"] .navbar .cart-button {
-  background: rgba(255, 90, 78, 0.12) !important;
-  color: var(--acid-mint) !important;
-  border: 1px solid rgba(255, 90, 78, 0.3) !important;
-  box-shadow: none !important;
-}
 
-[data-theme="dark"] .navbar .account-button--signed span,
-[data-theme="dark"] .navbar .account-button--signed svg,
-[data-theme="dark"] .navbar .cart-button span,
-[data-theme="dark"] .navbar .cart-button svg {
-  color: var(--acid-mint) !important;
-  stroke: var(--acid-mint);
-}
 
-[data-theme="dark"] .navbar .account-button--signed:hover,
-[data-theme="dark"] .navbar .cart-button:hover {
-  background: var(--acid-mint) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .navbar .account-button--signed:hover span,
-[data-theme="dark"] .navbar .account-button--signed:hover svg,
-[data-theme="dark"] .navbar .cart-button:hover span,
-[data-theme="dark"] .navbar .cart-button:hover svg {
-  color: var(--on-acid) !important;
-  stroke: var(--on-acid);
-}
+
+
+
+
 
 /* Theme Ink Button */
 .theme-ink-btn {
@@ -2298,16 +1887,9 @@ a { color: inherit; text-decoration: none; }
   transform: scale(1.07);
 }
 
-[data-theme="dark"] .theme-ink-btn {
-  background: var(--dark-card-raised) !important;
-  color: var(--acid-mint) !important;
-  border-color: rgba(255, 90, 78, 0.32) !important;
-}
 
-[data-theme="dark"] .theme-ink-btn:hover {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
+
+
 
 /* =======================================================================
    Dark Mode — أقسام الصفحة الرئيسية (Hero / الفئات / المنتجات / CTA)
@@ -2320,516 +1902,197 @@ a { color: inherit; text-decoration: none; }
    ======================================================================= */
 
 /* --- خلفيات الأقسام: إزالة أي تدرج فاتح --- */
-[data-theme="dark"] .categories-section,
-[data-theme="dark"] .products-section,
-[data-theme="dark"] .hero,
-[data-theme="dark"] .nearby-pharmacies-section,
-[data-theme="dark"] .pharmacy-cta,
-[data-theme="dark"] .wl-section {
-  background: var(--dark-bg) !important;
-  background-image: none !important;
-}
+
 
 /* كارت التقييم يبقى أوف وايت مطفي في الوضعين (يُدار بالكامل في RateDawakBanner.css) */
 
-[data-theme="dark"] .products-section--collection {
-  border-top-color: var(--dark-border) !important;
-}
+
 
 /* --- قسم البطل Hero --- */
-[data-theme="dark"] .hero::before {
-  background: radial-gradient(ellipse at 20% 70%, rgba(255, 90, 78, 0.1), transparent 48%),
-              radial-gradient(ellipse at 85% 25%, rgba(255, 90, 78, 0.05), transparent 40%) !important;
-}
 
-[data-theme="dark"] .hero h1 {
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .hero h1 span {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .hero-copy > p {
-  color: var(--dark-text-muted) !important;
-}
 
-[data-theme="dark"] .eyebrow {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .eyebrow-dot {
-  background: var(--acid-mint) !important;
-  box-shadow: 0 0 0 5px rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .hero-trust {
-  color: var(--dark-text-muted) !important;
-}
 
-[data-theme="dark"] .hero-trust svg {
-  color: var(--acid-mint) !important;
-}
+
+
+
+
+
+
+
+
 
 /* كروت الإعلان (روشتة / تأمين) ⇒ تدرج Forest مع لمسة بنفسجية */
-[data-theme="dark"] .prescription-card,
-[data-theme="dark"] .hero-cards .prescription-card {
-  background: linear-gradient(135deg, #1B243B 0%, #212C46 100%) !important;
-  border: 1px solid rgba(255, 90, 78, 0.16) !important;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42) !important;
-}
 
-[data-theme="dark"] .prescription-card p {
-  color: rgba(244, 241, 234, 0.9) !important;
-}
 
-[data-theme="dark"] .prescription-card small {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .prescription-icon {
-  background: var(--acid-mint-soft) !important;
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .upload-area {
-  border-color: rgba(255, 90, 78, 0.34) !important;
-  background: rgba(255, 90, 78, 0.1) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .upload-area:hover,
-[data-theme="dark"] .upload-area.has-file {
-  background: rgba(255, 90, 78, 0.14) !important;
-  border-color: var(--acid-mint) !important;
-}
+
+
+
+
+
+
 
 /* زر "أرسل الروشتة" ⇒ Acid Mint */
-[data-theme="dark"] .rx-monthly-count {
-  background: rgba(255, 90, 78, 0.14) !important;
-  border-color: rgba(255, 90, 78, 0.32) !important;
-  color: #FF8A80 !important;
-}
 
-[data-theme="dark"] .submit-prescription {
-  background: var(--acid-mint) !important;
-  background-image: none !important;
-  color: var(--on-acid) !important;
-  border: 1px solid var(--acid-mint) !important;
-  box-shadow: 0 8px 20px rgba(255, 90, 78, 0.2) !important;
-}
 
-[data-theme="dark"] .submit-prescription:hover {
-  background: var(--coral-strong) !important;
-  border-color: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
 
 /* --- بطاقات الفئات (تسوّق بسهولة) --- */
-[data-theme="dark"] .category-pill {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
-}
 
-[data-theme="dark"] .category-pill:hover {
-  border-color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .category-pill.selected {
-  background: var(--acid-mint-soft) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .category-pill.selected .category-icon {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .category-pill.is-active,
-[data-theme="dark"] .category-pill.is-active:hover {
-  background: var(--acid-mint) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  box-shadow: 0 10px 24px rgba(255, 90, 78, 0.24) !important;
-}
 
-[data-theme="dark"] .category-pill.is-active::before {
-  background: var(--on-acid);
-  color: var(--acid-mint);
-}
 
-[data-theme="dark"] .section-kicker {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .section-kicker svg {
-  color: var(--acid-mint) !important;
-}
+
+
+
+
+
+
+
+
 
 /* --- بطاقات المنتجات --- */
-[data-theme="dark"] .product-card {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26) !important;
-}
 
-[data-theme="dark"] .product-card:hover {
-  border-color: rgba(255, 90, 78, 0.32) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36) !important;
-}
 
-[data-theme="dark"] .product-card-open {
-  background: transparent !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .product-name {
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .product-price {
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .product-price span,
-[data-theme="dark"] .product-info > span {
-  color: var(--dark-text-muted) !important;
-}
 
-[data-theme="dark"] .product-add-button,
-[data-theme="dark"] .add-button {
-  background: var(--coral) !important;
-  background-image: none !important;
-  color: var(--on-acid) !important;
-  border-color: var(--acid-mint) !important;
-  box-shadow: 0 8px 18px rgba(255, 90, 78, 0.18) !important;
-}
 
-[data-theme="dark"] .product-add-button:hover,
-[data-theme="dark"] .add-button:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .show-more-btn {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .show-more-btn:hover {
-  background: var(--acid-mint) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .empty-products {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .empty-products p {
-  color: var(--dark-text-muted) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* --- قسم "عندك صيدلية؟ انضم لدواك" ⇒ Forest + Mint + إطار Mint --- */
-[data-theme="dark"] .pharmacy-cta-content {
-  background:
-    radial-gradient(circle at 88% 12%, rgba(255, 90, 78, 0.14) 0%, transparent 48%),
-    linear-gradient(135deg, #1B243B 0%, #212C46 100%) !important;
-  border: 1.5px solid rgba(255, 90, 78, 0.24) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35) !important;
-}
 
-[data-theme="dark"] .pharmacy-cta-title {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacy-cta-desc {
-  color: rgba(244, 241, 234, 0.95) !important;
-}
 
-[data-theme="dark"] .pharmacy-cta-btn {
-  background: var(--acid-mint) !important;
-  background-image: none !important;
-  color: var(--on-acid) !important;
-  border: 1px solid rgba(255, 90, 78, 0.6) !important;
-  box-shadow: 0 10px 24px rgba(255, 90, 78, 0.2) !important;
-}
 
-[data-theme="dark"] .pharmacy-cta-btn:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
+
+
 
 /* --- الفوتر --- */
-[data-theme="dark"] .dawak-footer {
-  --footer-bg: #0F1812;
-  --footer-ink: var(--dark-text);
-  --footer-muted: rgba(244, 241, 234, 0.72);
-  --footer-accent: var(--acid-mint);
-  background: #0F1812 !important;
-  background-image: none !important;
-  border-top: 1px solid rgba(255, 90, 78, 0.12) !important;
-  box-shadow: none !important;
-}
 
-[data-theme="dark"] .dawak-footer h2,
-[data-theme="dark"] .dawak-footer-brand-name {
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .dawak-footer-brand h2 {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .dawak-footer-column a,
-[data-theme="dark"] .dawak-footer-social p,
-[data-theme="dark"] .dawak-footer-brand p {
-  color: var(--dark-text-muted) !important;
-}
 
-[data-theme="dark"] .dawak-footer-column a:hover,
-[data-theme="dark"] .dawak-footer-column a:focus-visible {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .dawak-footer-social-links a {
-  background: rgba(255, 90, 78, 0.08) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .dawak-footer-social-links a:hover,
-[data-theme="dark"] .dawak-footer-social-links a:focus-visible {
-  background: var(--coral) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .dawak-footer-bottom {
-  border-top-color: rgba(255, 90, 78, 0.12) !important;
-}
 
-[data-theme="dark"] .dawak-footer-bottom p {
-  color: var(--dark-text-muted) !important;
-}
+
+
+
+
+
+
+
+
+
 
 /* --- إزالة أي خلفية بيضاء صمّاء متبقية داخل الأقسام --- */
-[data-theme="dark"] .app-shell .show-more-btn,
-[data-theme="dark"] .app-shell .pharmacy-show-all,
-[data-theme="dark"] .app-shell .pharmacy-locate-button,
-[data-theme="dark"] .app-shell .shop-clear-btn {
-  background: var(--dark-card) !important;
-  color: var(--dark-text) !important;
-  border-color: var(--dark-border) !important;
-}
 
-[data-theme="dark"] .product-image-container,
-[data-theme="dark"] .product-image-wrapper,
-[data-theme="dark"] .wl-card-image {
-  /* خلفية صور المنتجات تأخذ Sand Beige لتطابق الصور البيضاء وتتناغم مع الهيدر */
-  background-color: #E8DCC4 !important;
-  border-radius: 10px;
-}
 
-[data-theme="dark"] .product-image-container img,
-[data-theme="dark"] .product-image-wrapper img,
-[data-theme="dark"] .wl-card-img {
-  /* الصور تُعرض كما هي فوق حاوية Sand Beige بدون تفتيح أو مزج */
-  background: #E8DCC4 !important;
-  mix-blend-mode: normal !important;
-  opacity: 1 !important;
-  filter: none !important;
-}
 
-[data-theme="dark"] .product-image {
-  background: transparent !important;
-}
 
-[data-theme="dark"] .product-info strong,
-[data-theme="dark"] .product-info h3 {
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .product-info > span,
-[data-theme="dark"] .product-meta {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .product-price span {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
+
+
+
+
+
+
+
 
 /* شارة التوفّر */
-[data-theme="dark"] .product-stock-tag {
-  background: var(--acid-mint-soft) !important;
-  border-color: var(--acid-mint-border) !important;
-  color: var(--acid-mint) !important;
-}
+
 
 /* حقل البحث الكبير في الهيرو: كبسولة Acid Mint واضحة */
-[data-theme="dark"] .dw-input-row input {
-  background: #1B243B !important;
-  color: #F4F1EA !important;
-  border: 2px solid rgba(255, 90, 78, 0.32) !important;
-  box-shadow: 0 10px 26px rgba(255, 90, 78, 0.12) !important;
-}
 
-[data-theme="dark"] .dw-input-row input:focus {
-  border-color: var(--acid-mint) !important;
-  box-shadow: 0 0 0 4px rgba(255, 90, 78, 0.18) !important;
-}
 
-[data-theme="dark"] .dw-input-row button {
-  box-shadow: 0 10px 24px rgba(255, 90, 78, 0.2) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
 
 /* الزر المعطّل يبقى مقروءاً: Mint مع شفافية معقولة بدل الأبيض الباهت */
-[data-theme="dark"] .dw-input-row button:disabled,
-[data-theme="dark"] .dw-search button:disabled {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  opacity: 0.82 !important;
-  cursor: not-allowed;
-}
 
-[data-theme="dark"] .dw-input-row button:disabled svg,
-[data-theme="dark"] .dw-input-row button svg {
-  color: var(--on-acid) !important;
-  stroke: var(--on-acid) !important;
-}
+
+
 
 /* --- نصوص على الخلفية الكحلية: عناوين Cream ووصف Cream شفاف --- */
-[data-theme="dark"] .section-heading p,
-[data-theme="dark"] .wl-head p,
-[data-theme="dark"] .hero-trust span,
-[data-theme="dark"] .shop-header-title-group p,
-[data-theme="dark"] .pharmacy-cta-desc {
-  color: var(--dark-text-muted) !important;
-}
+
 
 /* --- نصوص فوق الخلفيات الداكنة القوية: تُضبط محليًا في كل ملف قسم ---
    (أُزيلت قواعد wl-banner / rate-banner / promo-slide لأنها صارت تُعرَّف
    بدقة في weight-loss.css / RateDawakBanner.css / PromoSlider.css) */
-[data-theme="dark"] .prescription-card h2,
-[data-theme="dark"] .prescription-card p,
-[data-theme="dark"] .prescription-card small,
-[data-theme="dark"] .pharmacies-hero h1,
-[data-theme="dark"] .pharmacies-hero p {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .promo-slide--pharmacies .promo-slide-copy h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .promo-slide--pharmacies .promo-slide-copy p {
-  color: rgba(244, 241, 234, 0.88) !important;
-}
+
+
+
 
 /* --- بطاقات الصيدليات القريبة (pharmacies.css) --- */
-[data-theme="dark"] .pharmacy-location-tools {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .pharmacy-location-fields label {
-  color: var(--dark-text-muted) !important;
-}
 
-[data-theme="dark"] .pharmacy-location-fields select {
-  background: var(--dark-bg) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .pharmacy-location-fields select option {
-  background: var(--dark-card) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .selected-area-indicator {
-  background: var(--acid-mint-soft) !important;
-  border-color: var(--acid-mint-border) !important;
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .pharmacy-card {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26) !important;
-}
 
-[data-theme="dark"] .pharmacy-card:hover {
-  border-color: rgba(255, 90, 78, 0.32) !important;
-}
 
-[data-theme="dark"] .pharmacy-card h3,
-[data-theme="dark"] .pharmacy-details-header h1,
-[data-theme="dark"] .pharmacy-inventory-heading h2 {
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .pharmacy-address,
-[data-theme="dark"] .pharmacy-product-count,
-[data-theme="dark"] .pharmacy-demo-label,
-[data-theme="dark"] .pharmacy-details-header p,
-[data-theme="dark"] .pharmacy-details-facts span,
-[data-theme="dark"] .pharmacy-details-facts a {
-  color: var(--dark-text-muted) !important;
-}
 
-[data-theme="dark"] .pharmacy-logo,
-[data-theme="dark"] .pharmacy-details-logo {
-  background: var(--acid-mint-soft) !important;
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .pharmacy-offer,
-[data-theme="dark"] .pharmacy-offer > span {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .pharmacy-open-button,
-[data-theme="dark"] .pharmacy-reserve-button {
-  background: var(--coral) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .pharmacy-open-button:hover,
-[data-theme="dark"] .pharmacy-reserve-button:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .pharmacy-back-button {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text) !important;
-}
 
-[data-theme="dark"] .pharmacy-state {
-  background: var(--dark-card) !important;
-  border-color: var(--dark-border) !important;
-  color: var(--dark-text-muted) !important;
-}
 
-[data-theme="dark"] .pharmacy-details-header,
-[data-theme="dark"] .pharmacy-details-facts {
-  border-color: var(--dark-border) !important;
-}
 
-[data-theme="dark"] .pharmacy-empty,
-[data-theme="dark"] .pharmacy-error {
-  color: #FFA8A1 !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* --- تجاوب شريط بحث الهيدر (بعد قواعد الوضع الليلي لتجاوزها) --- */
 @media (max-width: 1200px) { .nav-search input { width: 92px; } }
@@ -2837,7 +2100,7 @@ a { color: inherit; text-decoration: none; }
   .nav-links:not(.open) .nav-search { display: none; }
   .nav-links.open .nav-search { width: 100%; height: 42px; margin: 8px 0 4px; }
   .nav-links.open .nav-search input { flex: 1; width: auto; }
-  [data-theme="dark"] .nav-links.open .nav-search { background: var(--dark-card) !important; }
+
 }
 
 /* View Transitions — Ink Spill Animation (سكب الحبر من أعلى الزاوية اليمنى) */
@@ -2921,534 +2184,172 @@ html.theme-fading .navbar {
    ======================================================================= */
 
 /* ------------------ 1) صفحة استشارة صيدلي ------------------ */
-[data-theme="dark"] .info-page {
-  background: #141B2D !important;
-}
 
-[data-theme="dark"] .info-page .consultation-split-card,
-[data-theme="dark"] .info-page .info-form,
-[data-theme="dark"] .info-page .consultation-centered,
-[data-theme="dark"] .info-page .legal-content,
-[data-theme="dark"] .info-page .consultation-sidebar,
-[data-theme="dark"] .info-page .consultation-card,
-[data-theme="dark"] .info-page .consultation-tip {
-  background: #1B243B !important;
-  background-image: none !important;
-  border: 1.5px solid rgba(255, 90, 78, 0.16) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page h1,
-[data-theme="dark"] .info-page h2,
-[data-theme="dark"] .info-page h3,
-[data-theme="dark"] .info-page h4,
-[data-theme="dark"] .info-page strong,
-[data-theme="dark"] .info-page .consultation-sidebar h2,
-[data-theme="dark"] .info-page .consultation-sidebar h3,
-[data-theme="dark"] .info-page .info-kicker,
-[data-theme="dark"] .info-page .consultation-tip h3 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page .consultation-sidebar p,
-[data-theme="dark"] .info-page .consultation-head p,
-[data-theme="dark"] .info-page .info-hero p {
-  color: rgba(244, 241, 234, 0.9) !important;
-}
 
-[data-theme="dark"] .info-page .consultation-sidebar svg {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .info-page p,
-[data-theme="dark"] .info-page span,
-[data-theme="dark"] .info-page label,
-[data-theme="dark"] .info-page li {
-  color: rgba(244, 241, 234, 0.9) !important;
-}
 
-[data-theme="dark"] .info-page input,
-[data-theme="dark"] .info-page textarea,
-[data-theme="dark"] .info-page select {
-  background: #141B2D !important;
-  border: 1px solid rgba(255, 90, 78, 0.24) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page input::placeholder,
-[data-theme="dark"] .info-page textarea::placeholder {
-  color: rgba(244, 241, 234, 0.55) !important;
-}
 
-[data-theme="dark"] .info-page input:focus,
-[data-theme="dark"] .info-page textarea:focus,
-[data-theme="dark"] .info-page select:focus {
-  border-color: var(--acid-mint) !important;
-  box-shadow: 0 0 0 3px rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .info-page button,
-[data-theme="dark"] .info-page .btn-primary,
-[data-theme="dark"] .info-page .consultation-submit {
-  background: var(--acid-mint) !important;
-  background-image: none !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .info-page button:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .info-form-title,
-[data-theme="dark"] .consultation-form-title {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page .info-hero {
-  background: transparent !important;
-  border-bottom-color: rgba(255, 90, 78, 0.18) !important;
-}
 
-[data-theme="dark"] .info-page .info-hero h1 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page .info-hero p {
-  color: rgba(244, 241, 234, 0.88) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ------------------ 2) الصفحات والنوافذ: خلفية Forest Graphite ------------------ */
-[data-theme="dark"] .cart-page,
-[data-theme="dark"] .my-bookings-page,
-[data-theme="dark"] .pharmacist-page {
-  background: #141B2D !important;
-  border-color: rgba(255, 90, 78, 0.18) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3) !important;
-}
 
-[data-theme="dark"] .cart-page h1,
-[data-theme="dark"] .cart-page h2,
-[data-theme="dark"] .cart-page h3,
-[data-theme="dark"] .my-bookings-page h1,
-[data-theme="dark"] .my-bookings-page h2,
-[data-theme="dark"] .my-bookings-page h3,
-[data-theme="dark"] .pharmacist-page h1,
-[data-theme="dark"] .pharmacist-page h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .cart-page p,
-[data-theme="dark"] .my-bookings-page p,
-[data-theme="dark"] .cart-page small {
-  color: rgba(244, 241, 234, 0.85) !important;
-}
+
+
+
 
 /* ------------------ 3) عربة التسوق وطلباتي ------------------ */
-[data-theme="dark"] .cart-items,
-[data-theme="dark"] .cart-item,
-[data-theme="dark"] .checkout-panel,
-[data-theme="dark"] .cart-summary,
-[data-theme="dark"] .orders-main-area,
-[data-theme="dark"] .orders-sidebar,
-[data-theme="dark"] .tracking-card,
-[data-theme="dark"] .tracking-page-hero,
-[data-theme="dark"] .tracking-hero-side,
-[data-theme="dark"] .tracking-side-card,
-[data-theme="dark"] .tracking-page-date,
-[data-theme="dark"] .order-card,
-[data-theme="dark"] .orders-empty {
-  background: #1B243B !important;
-  border: 1px solid rgba(255, 90, 78, 0.16) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .cart-item-name,
-[data-theme="dark"] .cart-item-price,
-[data-theme="dark"] .cart-summary strong,
-[data-theme="dark"] .checkout-total,
-[data-theme="dark"] .order-card h3,
-[data-theme="dark"] .tracking-card h3 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .cart-summary-total,
-[data-theme="dark"] .checkout-panel h2 {
-  border-color: rgba(255, 90, 78, 0.16) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .checkout-panel label,
-[data-theme="dark"] .cart-item-meta,
-[data-theme="dark"] .order-card small {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .cart-page input,
-[data-theme="dark"] .cart-page textarea,
-[data-theme="dark"] .cart-page select,
-[data-theme="dark"] .cart-page .qty-input {
-  background: #141B2D !important;
-  border-color: rgba(255, 90, 78, 0.24) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .cart-page .checkout-submit,
-[data-theme="dark"] .cart-page .track-order-button,
-[data-theme="dark"] .cart-page .place-order-button,
-[data-theme="dark"] .cart-page button[type="submit"],
-[data-theme="dark"] .cart-page .btn-primary {
-  background: var(--acid-mint) !important;
-  background-image: none !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  box-shadow: 0 8px 20px rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .cart-page .checkout-submit:hover,
-[data-theme="dark"] .cart-page .track-order-button:hover,
-[data-theme="dark"] .cart-page .place-order-button:hover,
-[data-theme="dark"] .cart-page button[type="submit"]:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .cart-page .badge,
-[data-theme="dark"] .order-status,
-[data-theme="dark"] .tracking-step.is-active {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
+
+
+
+
+
 
 /* ------------------ 4) صفحة حجوزاتي ------------------ */
-[data-theme="dark"] .my-bookings-page .bookings-tally,
-[data-theme="dark"] .my-bookings-page .bookings-ledger,
-[data-theme="dark"] .my-bookings-page .bookings-empty,
-[data-theme="dark"] .my-bookings-page .booking-ticket {
-  background: #1B243B !important;
-  border: 1px solid rgba(255, 90, 78, 0.16) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .my-bookings-page .bookings-ledger-head h2,
-[data-theme="dark"] .my-bookings-page .bookings-pending-head h2,
-[data-theme="dark"] .my-bookings-page .booking-ticket h3,
-[data-theme="dark"] .my-bookings-page .bookings-tally dd,
-[data-theme="dark"] .my-bookings-page .booking-ticket-facts strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .my-bookings-page .bookings-tally dt,
-[data-theme="dark"] .my-bookings-page .booking-ticket-facts span,
-[data-theme="dark"] .my-bookings-page .booking-ticket-type {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .my-bookings-page button,
-[data-theme="dark"] .my-bookings-page .bookings-count,
-[data-theme="dark"] .my-bookings-page .booking-chip {
-  background: var(--acid-mint) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .my-bookings-page button:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
+
+
 
 /* ------------------ 5) نافذة تحديد الموقع ------------------ */
-[data-theme="dark"] .location-modal,
-[data-theme="dark"] .dw-modal.location-modal {
-  background: #1B243B !important;
-  border: 1.5px solid rgba(255, 90, 78, 0.2) !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .location-modal-title {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .location-modal-sub {
-  color: rgba(244, 241, 234, 0.85) !important;
-}
 
-[data-theme="dark"] .location-modal-icon {
-  background: rgba(255, 90, 78, 0.14) !important;
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .location-modal-close {
-  background: rgba(255, 90, 78, 0.12) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .location-modal-close:hover {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .location-modal .primary,
-[data-theme="dark"] .location-modal button.primary {
-  background: var(--acid-mint) !important;
-  background-image: none !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .location-modal .secondary,
-[data-theme="dark"] .location-modal button.secondary {
-  background: #212C46 !important;
-  background-image: none !important;
-  border-color: rgba(255, 90, 78, 0.3) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .location-modal .secondary:hover,
-[data-theme="dark"] .location-modal button.secondary:hover {
-  background: #2C4132 !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .location-modal input,
-[data-theme="dark"] .location-modal select {
-  background: #141B2D !important;
-  border-color: rgba(255, 90, 78, 0.24) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .location-modal select option {
-  background: #1B243B !important;
-  color: #F4F1EA !important;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /* ------------------ 6) صفحة الصيدليات المسجلة ------------------ */
-[data-theme="dark"] .pharmacies-page {
-  background: #141B2D !important;
-}
 
-[data-theme="dark"] .pharmacies-hero {
-  background:
-    radial-gradient(circle at 90% 20%, rgba(255, 90, 78, 0.12) 0%, transparent 48%),
-    radial-gradient(circle at 10% 90%, rgba(255, 90, 78, 0.08) 0%, transparent 44%),
-    linear-gradient(135deg, #1B243B 0%, #212C46 100%) !important;
-  border: 1px solid rgba(255, 90, 78, 0.2) !important;
-  color: #F4F1EA !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35) !important;
-}
 
-[data-theme="dark"] .pharmacies-hero h1 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacies-hero p {
-  color: rgba(244, 241, 234, 0.9) !important;
-}
 
-[data-theme="dark"] .pharmacies-kicker {
-  background: rgba(255, 90, 78, 0.14) !important;
-  border-color: rgba(255, 90, 78, 0.3) !important;
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .pharmacies-search,
-[data-theme="dark"] .pharmacies-area-filter,
-[data-theme="dark"] .pharmacy-tile {
-  background: #1B243B !important;
-  border: 1px solid rgba(255, 90, 78, 0.16) !important;
-  color: #F4F1EA !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
-}
 
-[data-theme="dark"] .pharmacies-search input,
-[data-theme="dark"] .pharmacies-area-filter select {
-  background: transparent !important;
-  border: 0 !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacies-search input::placeholder {
-  color: rgba(244, 241, 234, 0.6) !important;
-}
 
-[data-theme="dark"] .pharmacies-area-filter select option {
-  background: #1B243B !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacies-search svg,
-[data-theme="dark"] .pharmacy-tile-address svg {
-  color: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .pharmacy-tile h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacy-tile-address {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .pharmacy-tile-logo {
-  background: rgba(255, 90, 78, 0.14) !important;
-  color: var(--acid-mint) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* شارات التوثيق: أخضر فاتح / رملي */
-[data-theme="dark"] .pharmacy-tile-verified {
-  background: rgba(134, 239, 172, 0.14) !important;
-  border: 1px solid rgba(134, 239, 172, 0.32) !important;
-  color: #86EFAC !important;
-}
 
-[data-theme="dark"] .pharmacy-tile-rating {
-  background: rgba(255, 90, 78, 0.12) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacy-tile-rating svg {
-  color: var(--acid-mint) !important;
-  fill: var(--acid-mint) !important;
-}
 
-[data-theme="dark"] .pharmacy-tile-delivery {
-  background: rgba(255, 90, 78, 0.1) !important;
-  color: rgba(244, 241, 234, 0.95) !important;
-}
 
-[data-theme="dark"] .pharmacy-tile-button {
-  background: var(--acid-mint) !important;
-  border: 1px solid var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  box-shadow: 0 8px 20px rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .pharmacy-tile-button:hover {
-  background: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
 
-[data-theme="dark"] .pharmacies-empty {
-  background: #1B243B !important;
-  border-color: rgba(255, 90, 78, 0.16) !important;
-  color: rgba(244, 241, 234, 0.85) !important;
-}
 
-[data-theme="dark"] .pharmacies-empty h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacies-back {
-  background: rgba(255, 90, 78, 0.12) !important;
-  border-color: rgba(255, 90, 78, 0.26) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .pharmacies-back:hover {
-  background: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* ===================== استشارة صيدلي — ضبط نهائي ===================== */
-[data-theme="dark"] .info-page .consultation-sidebar {
-  background: #1B243B !important;
-  background-image: none !important;
-  border: 1.5px solid rgba(255, 90, 78, 0.16) !important;
-  color: #F4F1EA !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3) !important;
-}
 
-[data-theme="dark"] .info-page .consultation-sidebar h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page .consultation-sidebar p {
-  color: rgba(244, 241, 234, 0.9) !important;
-}
 
-[data-theme="dark"] .info-page .consultation-sidebar svg {
-  color: var(--acid-mint) !important;
-}
+
+
+
+
 
 /* نموذج الاستشارة */
-[data-theme="dark"] .info-page .consultation-split-card,
-[data-theme="dark"] .info-page .info-form,
-[data-theme="dark"] .info-page .consultation-centered {
-  background: #1B243B !important;
-  background-image: none !important;
-  border: 1.5px solid rgba(255, 90, 78, 0.16) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page .info-form label {
-  color: #F4F1EA !important;
-  font-weight: 700;
-}
 
-[data-theme="dark"] .info-page .info-form input,
-[data-theme="dark"] .info-page .info-form textarea,
-[data-theme="dark"] .info-page .info-form select {
-  background: #141B2D !important;
-  border: 1px solid rgba(255, 90, 78, 0.24) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page .info-form input::placeholder,
-[data-theme="dark"] .info-page .info-form textarea::placeholder {
-  color: rgba(244, 241, 234, 0.55) !important;
-}
 
-[data-theme="dark"] .info-page .info-form select option {
-  background: #141B2D !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .info-page .info-form button,
-[data-theme="dark"] .info-page .consultation-submit {
-  background: var(--acid-mint) !important;
-  background-image: none !important;
-  border: 1px solid var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-  box-shadow: 0 10px 24px rgba(255, 90, 78, 0.18) !important;
-}
 
-[data-theme="dark"] .info-page .info-form button:hover,
-[data-theme="dark"] .info-page .consultation-submit:hover {
-  background: var(--coral-strong) !important;
-  border-color: var(--coral-strong) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
+
+
+
+
 
 /* زر الحساب/العربة في الهيدر على خلفية Forest Graphite */
-[data-theme="dark"] .navbar .account-button,
-[data-theme="dark"] .navbar .cart-button,
-[data-theme="dark"] .navbar .monthly-rx-button {
-  background: rgba(255, 90, 78, 0.12) !important;
-  color: var(--acid-mint) !important;
-  border: 1px solid rgba(255, 90, 78, 0.3) !important;
-}
 
-[data-theme="dark"] .navbar .account-button svg,
-[data-theme="dark"] .navbar .account-button span,
-[data-theme="dark"] .navbar .cart-button svg,
-[data-theme="dark"] .navbar .cart-button span,
-[data-theme="dark"] .navbar .monthly-rx-button svg,
-[data-theme="dark"] .navbar .monthly-rx-button span {
-  color: var(--acid-mint) !important;
-  stroke: var(--acid-mint);
-}
 
-[data-theme="dark"] .navbar .account-button:hover,
-[data-theme="dark"] .navbar .cart-button:hover,
-[data-theme="dark"] .navbar .monthly-rx-button:hover {
-  background: var(--acid-mint) !important;
-  border-color: var(--acid-mint) !important;
-  color: var(--on-acid) !important;
-}
+
+
+
 
 /* =========================================================
    Toast — إشعار في منتصف الشاشة داخل بطاقة بيضاء أنيقة
@@ -3525,9 +2426,7 @@ html.theme-fading .navbar {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-[data-theme="dark"] .toast[data-tone="error"] .toast-card {
-  border-color: rgba(239, 68, 68, 0.4);
-}
+
 
 @keyframes dawak-toast-overlay-in {
   from { opacity: 0; }
@@ -3539,11 +2438,7 @@ html.theme-fading .navbar {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-[data-theme="dark"] .toast-card {
-  border-color: rgba(16, 185, 129, 0.28);
-  background: #ffffff;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-}
+
 
 @media (max-width: 480px) {
   .toast-card {
@@ -3580,8 +2475,7 @@ html.theme-fading .navbar {
   position: relative;
 }
 
-.navbar .cart-button .cart-badge,
-[data-theme="dark"] .navbar .cart-button .cart-badge {
+.navbar .cart-button .cart-badge {
   position: absolute;
   top: -7px;
   inset-inline-end: -7px;
@@ -3601,15 +2495,8 @@ html.theme-fading .navbar {
   z-index: 3;
 }
 
-[data-theme="dark"] .navbar .cart-button .cart-badge {
-  border-color: #1B243B;
-  box-shadow: 0 3px 10px rgba(255, 90, 78, 0.55);
-}
 
-/* 3) زر البحث في النافبار مضيء ومتوهج */
-.navbar .nav-search .nav-search-submit,
-[data-theme="dark"] .navbar .nav-search .nav-search-submit,
-[data-theme="dark"] .nav-search .nav-search-submit {
+.navbar .nav-search .nav-search-submit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3628,15 +2515,13 @@ html.theme-fading .navbar {
   transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 
-.navbar .nav-search .nav-search-submit svg,
-[data-theme="dark"] .navbar .nav-search .nav-search-submit svg {
+.navbar .nav-search .nav-search-submit svg {
   color: #ffffff !important;
   stroke: #ffffff !important;
   flex-shrink: 0;
 }
 
-.navbar .nav-search .nav-search-submit:hover,
-[data-theme="dark"] .navbar .nav-search .nav-search-submit:hover {
+.navbar .nav-search .nav-search-submit:hover {
   background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
   color: #ffffff !important;
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.52) !important;
@@ -3660,12 +2545,7 @@ html.theme-fading .navbar {
 }
 
 /* شارة السلة فوق أي قاعدة لونية أخرى (الرقم يبقى واضحًا مهما كان لون السلّة) */
-[data-theme="dark"] .navbar .cart-button span.cart-badge,
-[data-theme="dark"] .navbar .cart-button .cart-badge {
-  color: #ffffff !important;
-  background: #FF5A4E !important;
-  stroke: none !important;
-}
+
 
 /* الموبايل: نُلغي شارة ::after القديمة (data-count) حتى لا تتكرر مع الشارة الجديدة */
 @media (max-width: 480px) {

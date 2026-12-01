@@ -319,66 +319,23 @@
   cursor: default;
 }
 
-/* ============ Dark Mode ============ */
 
-[data-theme="dark"] .ad-banner {
-  background:
-    radial-gradient(
-      ellipse at 88% 14%,
-      rgba(212, 175, 55, 0.26),
-      transparent 44%
-    ),
-    radial-gradient(
-      ellipse at 6% 96%,
-      rgba(163, 230, 205, 0.08),
-      transparent 48%
-    ),
-    linear-gradient(135deg, #04231f 0%, #06332c 50%, #0c1f2c 100%);
-  border-color: rgba(212, 175, 55, 0.5);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-}
 
-[data-theme="dark"] .ad-banner:hover {
-  border-color: rgba(212, 175, 55, 0.85);
-  box-shadow:
-    0 30px 72px rgba(0, 0, 0, 0.58),
-    0 0 26px rgba(212, 175, 55, 0.3);
-}
 
-[data-theme="dark"] .ad-modal {
-  background: var(--dark-card, #10201c);
-  border-color: rgba(176, 141, 86, 0.25);
-}
 
-[data-theme="dark"] .ad-modal-close {
-  background: rgba(255, 255, 255, 0.06);
-  color: #b9d9d0;
-  border-color: rgba(255, 255, 255, 0.14);
-}
 
-[data-theme="dark"] .ad-modal-head h3 {
-  color: #F4F1EA;
-}
 
-[data-theme="dark"] .ad-modal-head p {
-  color: rgba(244, 241, 234, 0.85);
-}
 
-[data-theme="dark"] .ad-modal-icon {
-  background: linear-gradient(135deg, #b08d56, #d8b878);
-  color: #10201c;
-}
 
-[data-theme="dark"] .ad-form label {
-  color: rgba(244, 241, 234, 0.9);
-}
 
-[data-theme="dark"] .ad-form input,
-[data-theme="dark"] .ad-form select {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #F4F1EA;
-}
+
+
+
+
+
+
+
+
 
 /* ============ التجاوب ============ */
 

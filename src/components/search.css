@@ -117,26 +117,13 @@
   cursor: wait !important;
 }
 
-/* الوضع الليلي: توهج مرجاني متناسق مع هوية الليل */
-[data-theme="dark"] .dw-search button.dw-search-submit {
-  background: linear-gradient(135deg, #E84D41 0%, #FF8078 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 18px rgba(255, 90, 78, 0.42) !important;
-}
 
-[data-theme="dark"] .dw-search button.dw-search-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #FF5A4E 0%, #FFA199 100%) !important;
-  box-shadow: 0 6px 26px rgba(255, 90, 78, 0.65), 0 2px 8px rgba(255, 90, 78, 0.32) !important;
-}
 
-[data-theme="dark"] .dw-search button.dw-search-submit:focus-visible {
-  outline-color: #FF5A4E;
-}
 
-[data-theme="dark"] .dw-search button.dw-search-submit:disabled {
-  opacity: 0.75 !important;
-  cursor: wait !important;
-}
+
+
+
+
 
 @media (prefers-reduced-motion: reduce) {
   .dw-search button.dw-search-submit,
@@ -683,301 +670,118 @@
    ======================================================================= */
 
 /* --- حقل البحث الكبير في قسم البطل --- */
-[data-theme="dark"] .dw-input-row input {
-  background: #1B243B !important;
-  color: #F4F1EA !important;
-  border-color: rgba(255, 90, 78, 0.45) !important;
-}
 
-[data-theme="dark"] .dw-input-row input::placeholder {
-  color: rgba(244, 241, 234, 0.5) !important;
-}
 
-[data-theme="dark"] .dw-input-row input:focus {
-  border-color: #FF5A4E !important;
-  box-shadow: 0 0 0 3px rgba(255, 90, 78, 0.24) !important;
-}
+
+
+
 
 /* زر البحث الكهربائي — مرجاني ونص أبيض */
-[data-theme="dark"] .dw-search button:disabled,
-[data-theme="dark"] .dw-modal button:disabled,
-[data-theme="dark"] .dw-input-row button:disabled {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-  opacity: 0.82 !important;
-  cursor: not-allowed;
-}
 
-[data-theme="dark"] .dw-search button:hover,
-[data-theme="dark"] .dw-modal button:hover {
-  background: #E84D41 !important;
-  opacity: 1;
-}
 
-[data-theme="dark"] .dw-search button.dw-ghost,
-[data-theme="dark"] .dw-modal button.dw-ghost {
-  background: rgba(244, 241, 234, 0.1) !important;
-  color: #F4F1EA !important;
-}
 
-/* "صوّر العلبة" — مرجاني في الوضع الليلي */
-[data-theme="dark"] .hero-copy .dw-input-row .dw-scan-btn,
-[data-theme="dark"] .dw-input-row .dw-scan-btn {
-  background: rgba(255, 90, 78, 0.14) !important;
-  border-color: rgba(255, 90, 78, 0.34) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .hero-copy .dw-input-row .dw-scan-btn svg,
-[data-theme="dark"] .dw-input-row .dw-scan-btn svg {
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .hero-copy .dw-input-row .dw-scan-btn:hover,
-[data-theme="dark"] .dw-input-row .dw-scan-btn:hover {
-  background: rgba(255, 90, 78, 0.26) !important;
-  color: #FFFFFF !important;
-}
 
-[data-theme="dark"] .hero-copy .dw-input-row .dw-scan-btn:hover svg,
-[data-theme="dark"] .dw-input-row .dw-scan-btn:hover svg {
-  color: #FFFFFF !important;
-}
+
+
+
+
+
+
+
 
 /* --- الاقتراحات --- */
-[data-theme="dark"] .dw-suggest {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-suggest li {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-suggest li:hover {
-  background: rgba(255, 90, 78, 0.16) !important;
-}
 
-[data-theme="dark"] .dw-suggest span,
-[data-theme="dark"] .dw-sub,
-[data-theme="dark"] .dw-row small {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .dw-show-more {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dw-error,
-[data-theme="dark"] .dw-unavailable p {
-  color: #FF8A80 !important;
-}
+
+
+
+
+
+
 
 /* --- نتيجة الدواء --- */
-[data-theme="dark"] .dw-result {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-product-info h3 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-price {
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dw-product-image {
-  background: rgba(244, 241, 234, 0.08) !important;
-}
 
-[data-theme="dark"] .dw-info-section,
-[data-theme="dark"] .dw-usage-section {
-  background: rgba(244, 241, 234, 0.06) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-info-section h4,
-[data-theme="dark"] .dw-usage-section h4,
-[data-theme="dark"] .dw-available-label {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-info-section p,
-[data-theme="dark"] .dw-usage-section p {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .dw-warning,
-[data-theme="dark"] .dw-note {
-  background: rgba(245, 161, 42, 0.14) !important;
-  color: #FFD08A !important;
-  border: 1px solid rgba(245, 161, 42, 0.28);
-}
+
+
+
+
+
+
+
+
 
 /* --- صفوف الصيدليات والمخزون --- */
-[data-theme="dark"] .dw-row {
-  border-top-color: rgba(244, 241, 234, 0.1) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-unavailable button {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-}
 
-[data-theme="dark"] .dw-pharmacy-action button {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-}
+
+
+
 
 /* --- البدائل والشارات --- */
-[data-theme="dark"] .dw-alt {
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  background: rgba(244, 241, 234, 0.04) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-badge {
-  background: rgba(255, 90, 78, 0.18) !important;
-  color: #FFC2BC !important;
-}
+
+
 
 /* --- نافذة الحجز --- */
-[data-theme="dark"] .dw-overlay {
-  background: rgba(8, 12, 22, 0.72) !important;
-}
 
-[data-theme="dark"] .dw-modal {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12);
-  color: #F4F1EA !important;
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5) !important;
-}
 
-[data-theme="dark"] .dw-modal h3 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-file {
-  background: rgba(244, 241, 234, 0.06) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-file small {
-  color: rgba(244, 241, 234, 0.65) !important;
-}
+
+
+
+
+
 
 /* ===== صفحة حجوزاتي (dw-reservations) ===== */
-[data-theme="dark"] .dw-res-head {
-  border-bottom-color: rgba(244, 241, 234, 0.12) !important;
-}
 
-[data-theme="dark"] .dw-res-head h2,
-[data-theme="dark"] .dw-res-title-line > b,
-[data-theme="dark"] .dw-reservation-details h2 {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-res-card {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-res-card small,
-[data-theme="dark"] .dw-reservations > .dw-sub,
-[data-theme="dark"] .dw-reservation-facts span {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
 
-[data-theme="dark"] .dw-res-head button,
-[data-theme="dark"] .dw-res-card button,
-[data-theme="dark"] .dw-res-card .dw-res-details-button,
-[data-theme="dark"] .dw-reservation-modal-actions .dw-res-details-button {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dw-res-head button:hover,
-[data-theme="dark"] .dw-res-card button:hover {
-  background: rgba(255, 90, 78, 0.3) !important;
-  color: #FFFFFF !important;
-}
 
-[data-theme="dark"] .dw-res-card .dw-res-cancel-button,
-[data-theme="dark"] .dw-reservation-modal-actions .dw-res-cancel-button {
-  background: rgba(255, 138, 128, 0.14) !important;
-  color: #FF8A80 !important;
-}
 
-[data-theme="dark"] .dw-res-card .dw-res-cancel-button:hover,
-[data-theme="dark"] .dw-reservation-modal-actions .dw-res-cancel-button:hover {
-  background: rgba(255, 138, 128, 0.26) !important;
-}
 
-[data-theme="dark"] .dw-reservation-details {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12);
-}
 
-[data-theme="dark"] .dw-reservation-close {
-  background: rgba(244, 241, 234, 0.1) !important;
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-reservation-details-icon {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dw-reservation-product-name {
-  color: #FF5A4E !important;
-}
 
-[data-theme="dark"] .dw-reservation-facts,
-[data-theme="dark"] .dw-reservation-facts > div {
-  border-color: rgba(244, 241, 234, 0.1) !important;
-}
 
-[data-theme="dark"] .dw-reservation-facts strong {
-  color: #F4F1EA !important;
-}
 
-[data-theme="dark"] .dw-reservation-delivery-note {
-  background: rgba(245, 161, 42, 0.14) !important;
-  color: #FFD08A !important;
-}
 
-[data-theme="dark"] .dw-reservation-note {
-  background: rgba(244, 241, 234, 0.06) !important;
-  color: rgba(244, 241, 234, 0.72) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* --- شارات الحالة --- */
-[data-theme="dark"] .dw-status-pending {
-  background: rgba(245, 161, 42, 0.18) !important;
-  color: #FFD08A !important;
-}
 
-[data-theme="dark"] .dw-status-confirmed {
-  background: rgba(255, 90, 78, 0.18) !important;
-  color: #FFB3AD !important;
-}
 
-[data-theme="dark"] .dw-status-collected {
-  background: rgba(56, 189, 248, 0.18) !important;
-  color: #9BD9F8 !important;
-}
 
-[data-theme="dark"] .dw-status-cancelled,
-[data-theme="dark"] .dw-status-expired {
-  background: rgba(244, 241, 234, 0.1) !important;
-  color: rgba(244, 241, 234, 0.6) !important;
-}
+
+
+
+
