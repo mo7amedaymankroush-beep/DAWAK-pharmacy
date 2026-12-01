@@ -15,11 +15,10 @@
 
 /* ===== الشريط الجانبي (Sidebar) ===== */
 .shop-sidebar {
-  position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  scrollbar-width: thin;
+  position: static;
+  max-height: none;
+  overflow: visible;
+  overflow-y: visible;
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -168,9 +167,9 @@
 .shop-dashboard-categories {
   display: grid;
   gap: 4px;
-  max-height: 240px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  max-height: none;
+  overflow: visible;
+  overflow-y: visible;
 }
 
 .shop-sidebar-section {
@@ -181,9 +180,9 @@
 }
 
 .shop-dashboard-list {
-  max-height: 200px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  max-height: none;
+  overflow: visible;
+  overflow-y: visible;
 }
 
 .shop-dashboard-price-box {
@@ -682,6 +681,7 @@
     z-index: 110;
     width: min(88vw, 340px);
     max-height: none;
+    overflow-y: auto;
     border-radius: 18px 0 0 18px;
     background: #fff;
     transform: translateX(105%);
@@ -749,231 +749,6 @@
   }
 }
 
-/* =======================================================================
-   Dark Mode — صفحة المنتجات / المتجر
-   Ink Navy #18251D · Navy Card #1F2F25 · Cream #F2F8F4 · Coral #B08D56
-   ======================================================================= */
-
-[data-theme="dark"] .shop-dashboard-layout {
-  background: transparent !important;
-}
-
-/* --- الشريط الجانبي --- */
-[data-theme="dark"] .shop-sidebar,
-[data-theme="dark"] .shop-main-area {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-sidebar-brand {
-  border-bottom-color: rgba(244, 241, 234, 0.12) !important;
-}
-
-[data-theme="dark"] .shop-sidebar-brand-icon {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: #FF5A4E !important;
-}
-
-[data-theme="dark"] .shop-sidebar-brand strong,
-[data-theme="dark"] .shop-sidebar-subtitle {
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-sidebar-brand span {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-drawer-close {
-  background: rgba(244, 241, 234, 0.08) !important;
-  color: #F4F1EA !important;
-}
-
-/* الفلاتر السريعة */
-[data-theme="dark"] .shop-quick-btn {
-  background: rgba(244, 241, 234, 0.06) !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-quick-btn:hover {
-  background: rgba(255, 90, 78, 0.14) !important;
-  border-color: rgba(255, 90, 78, 0.4) !important;
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-quick-btn.active {
-  background: #FF5A4E !important;
-  border-color: #FF5A4E !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 4px 14px rgba(255, 90, 78, 0.3) !important;
-}
-
-[data-theme="dark"] .shop-clear-btn {
-  background: rgba(244, 241, 234, 0.08) !important;
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-clear-btn:hover {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: #FF5A4E !important;
-}
-
-[data-theme="dark"] .shop-sidebar-section {
-  border-top-color: rgba(244, 241, 234, 0.12) !important;
-}
-
-/* عناصر الأقسام */
-[data-theme="dark"] .shop-category-item {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-category-item:hover {
-  background: rgba(244, 241, 234, 0.06) !important;
-}
-
-[data-theme="dark"] .shop-category-item.active {
-  background: rgba(255, 90, 78, 0.16) !important;
-  color: #FFFFFF !important;
-}
-
-[data-theme="dark"] .shop-category-icon {
-  background: rgba(244, 241, 234, 0.08) !important;
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-category-item.active .shop-category-icon {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-}
-
-[data-theme="dark"] .shop-category-count,
-[data-theme="dark"] .shop-option-count {
-  background: rgba(244, 241, 234, 0.1) !important;
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-category-item.active .shop-category-count,
-[data-theme="dark"] .shop-option.is-checked .shop-option-count {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-}
-
-[data-theme="dark"] .shop-option {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-option:hover {
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-option-mark {
-  border-color: rgba(244, 241, 234, 0.28) !important;
-}
-
-[data-theme="dark"] .shop-option.is-checked .shop-option-mark {
-  border-color: #FF5A4E !important;
-  background: #FF5A4E !important;
-}
-
-[data-theme="dark"] .shop-price-values {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-range-track {
-  background: rgba(244, 241, 234, 0.12) !important;
-}
-
-[data-theme="dark"] .shop-range-fill {
-  background: #FF5A4E !important;
-}
-
-/* --- شريط رأس مساحة العرض --- */
-[data-theme="dark"] .shop-header-bar {
-  border-bottom-color: rgba(244, 241, 234, 0.12) !important;
-}
-
-[data-theme="dark"] .shop-header-title-group h1 {
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-header-title-group p {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-header-title-group strong {
-  color: #FF5A4E !important;
-}
-
-[data-theme="dark"] .shop-header-search {
-  background: rgba(244, 241, 234, 0.06) !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-}
-
-[data-theme="dark"] .shop-header-search svg {
-  color: #FF5A4E !important;
-}
-
-[data-theme="dark"] .shop-header-search input {
-  background: transparent !important;
-  color: #F4F1EA !important;
-  border: 0 !important;
-}
-
-[data-theme="dark"] .shop-header-search input::placeholder {
-  color: rgba(244, 241, 234, 0.5) !important;
-}
-
-[data-theme="dark"] .shop-header-search:focus-within {
-  border-color: #FF5A4E !important;
-  box-shadow: 0 0 0 3px rgba(255, 90, 78, 0.2) !important;
-}
-
-[data-theme="dark"] .shop-sort {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-[data-theme="dark"] .shop-sort select {
-  background: #141B2D !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-sort select option {
-  background: #1B243B !important;
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-filters-toggle {
-  background: rgba(244, 241, 234, 0.06) !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .shop-filters-toggle:hover {
-  background: rgba(255, 90, 78, 0.14) !important;
-  border-color: rgba(255, 90, 78, 0.4) !important;
-}
-
-[data-theme="dark"] .shop-filters-count {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-}
-
-/* --- Chips الفلاتر --- */
-[data-theme="dark"] .shop-chip {
-  background: rgba(255, 90, 78, 0.14) !important;
-  border-color: rgba(255, 90, 78, 0.32) !important;
-  color: #FFB3AD !important;
-}
-
-[data-theme="dark"] .shop-empty {
-  background: #1B243B !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
 /* --- أزرار إضافة للعربة (Light Mode) --- */
 .dw-add-to-cart {
   padding: 12px 24px;
@@ -991,21 +766,4 @@
 
 .dw-add-to-cart:hover {
   background: #05463c;
-}
-
-/* --- الأزرار --- */
-[data-theme="dark"] .shop-primary-btn {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-}
-
-[data-theme="dark"] .shop-primary-btn:hover {
-  background: #E84D41 !important;
-  color: #FFFFFF !important;
-}
-
-[data-theme="dark"] .shop-secondary-btn {
-  background: rgba(244, 241, 234, 0.08) !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  color: #F4F1EA !important;
 }

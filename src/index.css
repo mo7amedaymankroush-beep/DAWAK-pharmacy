@@ -1901,14 +1901,72 @@ a { color: inherit; text-decoration: none; }
    5) نصوص #F2F8F4 / #A3B8AC
    ======================================================================= */
 
-/* --- خلفيات الأقسام: إزالة أي تدرج فاتح --- */
+/* --- خلفيات الصفحة والأقسام في الوضع الليلي (الكحلي الفاتح) --- */
+[data-theme="dark"],
+[data-theme="dark"] body,
+[data-theme="dark"] .app-shell,
+[data-theme="dark"] .hero::before {
+  background: linear-gradient(135deg, #1B3A6B 0%, #234B8A 100%) !important;
+  background-attachment: fixed !important;
+}
 
+[data-theme="dark"] .hero,
+[data-theme="dark"] .categories-section,
+[data-theme="dark"] .products-section,
+[data-theme="dark"] .products-page,
+[data-theme="dark"] .shop-dashboard-layout,
+[data-theme="dark"] .info-page,
+[data-theme="dark"] .cart-page,
+[data-theme="dark"] .pharmacist-page,
+[data-theme="dark"] .my-bookings-page {
+  background: transparent !important;
+}
+
+/* --- العناوين والنصوص المباشرة على الخلفية الكحلية الفاتحة --- */
+[data-theme="dark"] .hero h1,
+[data-theme="dark"] .hero h1 span,
+[data-theme="dark"] .section-heading h2,
+[data-theme="dark"] .wl-head h2,
+[data-theme="dark"] .info-page-heading h1,
+[data-theme="dark"] .cart-page-heading h1,
+[data-theme="dark"] .pharmacist-heading h1,
+[data-theme="dark"] .cart-empty h2 {
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .hero .eyebrow,
+[data-theme="dark"] .hero-copy > p:not(.hero-compliance),
+[data-theme="dark"] .section-heading .section-kicker,
+[data-theme="dark"] .section-heading p,
+[data-theme="dark"] .section-heading .product-offer-tag,
+[data-theme="dark"] .info-page-heading .section-kicker,
+[data-theme="dark"] .info-page-heading p,
+[data-theme="dark"] .cart-page-heading p,
+[data-theme="dark"] .pharmacist-heading p,
+[data-theme="dark"] .cart-empty,
+[data-theme="dark"] .cart-empty p {
+  color: #F1F5F9 !important;
+}
+
+[data-theme="dark"] .products-section > div:not(.section-heading):not(.products-grid):not(.show-more-container) > button[style*="transparent"] {
+  color: #F1F5F9 !important;
+  border-color: rgba(241, 245, 249, 0.35) !important;
+}
+
+/* --- كارت "معلومة مهمة" في صفحة استشارة صيدلي --- */
+[data-theme="dark"] .consultation-sidebar {
+  background: linear-gradient(270deg, #0D1F3C 0%, #1B3A6B 55%, #234B8A 100%) !important;
+  border: 1px solid rgba(147, 197, 253, 0.25) !important;
+  box-shadow: 0 14px 34px rgba(7, 17, 36, 0.35) !important;
+}
+
+[data-theme="dark"] .consultation-sidebar h2,
+[data-theme="dark"] .consultation-sidebar p,
+[data-theme="dark"] .consultation-sidebar svg {
+  color: #FFFFFF !important;
+}
 
 /* كارت التقييم يبقى أوف وايت مطفي في الوضعين (يُدار بالكامل في RateDawakBanner.css) */
-
-
-
-/* --- قسم البطل Hero --- */
 
 
 
