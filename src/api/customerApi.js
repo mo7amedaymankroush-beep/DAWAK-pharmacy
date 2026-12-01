@@ -164,6 +164,15 @@ export function getCustomerById(id) {
   return readCustomers().find((item) => item.id === id) || null;
 }
 
+export function getCustomerByPhone(phone) {
+  if (!phone) return null;
+  const clean = normalizePhone(phone);
+  if (!clean) return null;
+  return (
+    readCustomers().find((item) => normalizePhone(item.phone) === clean) || null
+  );
+}
+
 function nextCustomerId(list) {
   return `cust-${Date.now().toString(36)}-${(list.length + 1).toString(36)}`;
 }

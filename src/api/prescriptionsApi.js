@@ -8,9 +8,20 @@ import {
   upsertMonthlyRx,
   deleteMonthlyRx,
 } from "../components/MonthlyPrescriptionModal";
-import { currentCustomerScope } from "./customerApi";
+import { currentCustomerScope, getCustomerByPhone } from "./customerApi";
 
-const UPLOADED_KEY = (scope) => `dawak-uploaded-rxs-${scope || "guest"}`;
+/** تحديد نطاق التخزين الموحد: يقبل id أو phone أو يرجع نطاق الجلسة الحالية */
+export function resolveCustomerScope(scopeOrPhone) {
+  if (scopeOrPhone && scopeOrPhone !== "guest") {
+    // إذا كان رقم هاتف، نحاول إيجاد معرّف حسابه إن وجد
+    const customer = getCustomerByPhone(scopeOrPhone);
+    if (customer?.id) return customer.id;
+    return scopeOrPhone;
+  }
+  return currentCustomerScope();
+}
+
+const UPLOADED_KEY = (scope) => `dawak-uploaded-rxs-${resolveCustomerScope(scope)}`;
 const SCOPE_EVENT = "dawak:prescriptions-updated";
 
 function readUploaded(scope) {
@@ -73,7 +84,7 @@ export async function saveUploadedPrescription(
   { note = "", scope } = {},
 ) {
   if (!file) throw new Error("لم يتم اختيار ملف.");
-  const customerScope = scope || currentCustomerScope();
+  const customerScope = resolveCustomerScope(scope);
   const dataUrl = await readFileAsDataUrl(file);
   const entry = {
     id: `up-${Date.now().toString(36)}`,
@@ -96,11 +107,11 @@ export async function saveUploadedPrescription(
 }
 
 export function getUploadedPrescriptions(scope) {
-  return readUploaded(scope || currentCustomerScope());
+  return readUploaded(resolveCustomerScope(scope));
 }
 
 export function deleteUploadedPrescription(id, scope) {
-  const customerScope = scope || currentCustomerScope();
+  const customerScope = resolveCustomerScope(scope);
   saveUploaded(
     customerScope,
     readUploaded(customerScope).filter((item) => item.id !== id),
@@ -109,7 +120,7 @@ export function deleteUploadedPrescription(id, scope) {
 
 /** كل الروشتات (المرفوعة + الشهرية) بصيغة موحّدة */
 export function getSavedPrescriptions(scope) {
-  const customerScope = scope || currentCustomerScope();
+  const customerScope = resolveCustomerScope(scope);
   const uploaded = readUploaded(customerScope).map((item) => ({
     kind: "uploaded",
     ...item,
@@ -126,9 +137,10 @@ export function getSavedPrescriptions(scope) {
 
 export function deleteSavedPrescription(rx, scope) {
   if (!rx) return;
+  const customerScope = resolveCustomerScope(scope);
   if (rx.kind === "monthly")
-    deleteMonthlyRx(rx.id, scope || currentCustomerScope());
-  else deleteUploadedPrescription(rx.id, scope);
+    deleteMonthlyRx(rx.id, customerScope);
+  else deleteUploadedPrescription(rx.id, customerScope);
   announce();
 }
 

@@ -155,15 +155,67 @@ a { color: inherit; text-decoration: none; }
 .nav-search { display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 3px; border: 1px solid #dcebe6; border-radius: 999px; background: #f8fbfa; transition: border-color .2s, background .2s, box-shadow .2s, width .2s; }
 .nav-search input { width: 46px; min-width: 0; padding-inline-start: 11px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 0.85rem; transition: width 0.25s ease; }
 .nav-search input::placeholder { color: #9aaca7; }
-/* الزر الوحيد داخل الكبسولة: أيقونة بحث بسيطة بلا خلفية متوهجة */
-.nav-search .nav-search-submit { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent !important; color: #6b8a82 !important; box-shadow: none !important; transition: background .18s ease, color .18s ease; }
-.nav-search .nav-search-submit:hover { background: #e6f5f0 !important; color: var(--accent) !important; }
+/* الزر الوحيد داخل الكبسولة: زر بحث مضيء ومتوهج بهوية الموقع */
+.nav-search .nav-search-submit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.38) !important;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.nav-search .nav-search-submit svg { color: #ffffff !important; flex-shrink: 0; }
+.nav-search .nav-search-submit:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.5) !important;
+  transform: translateY(-1px);
+}
+.nav-search .nav-search-submit:focus-visible { outline: 2px solid #10B981; outline-offset: 2px; }
 .nav-search:focus-within, .nav-search.is-open { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(7,94,80,.1); }
 .nav-search:focus-within input, .nav-search.is-open input { width: 108px; }
 
 .nav-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 .cart-button, .account-button { border: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 13px; border-radius: 12px; font-weight: 700; font-size: 12px; white-space: nowrap; }
-.cart-button { color: #123d38; background: #e4f4ee; }
+.cart-button { color: #123d38; background: #e4f4ee; position: relative; }
+
+/* شارة عدّاد العربة: مستقلة عن أنواع عرض السلة */
+.cart-button .cart-badge {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -7px;
+  min-width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #FF5A4E;
+  color: #ffffff;
+  font: 800 10px/1 Inter, "Cairo", sans-serif;
+  letter-spacing: -0.2px;
+  box-shadow: 0 3px 8px rgba(255, 90, 78, 0.4);
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-theme="dark"] .cart-button .cart-badge {
+  border-color: #1B243B;
+  background: #FF5A4E;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(255, 90, 78, 0.5);
+}
 .account-button { color: white; background: #075e50; }
 .icon-button { border: 0; width: 40px; height: 40px; border-radius: 12px; display: inline-grid; place-items: center; background: #eaf6f1; color: var(--green); }
 
@@ -1219,6 +1271,7 @@ a { color: inherit; text-decoration: none; }
   .nav-actions { gap: 5px; }
   .cart-button, .account-button { position: relative; width: 38px; height: 38px; padding: 0; }
   .cart-button span, .account-button span { display: none; }
+  .cart-button .cart-badge { display: grid !important; }
   .cart-button::after { content: attr(data-count); position: absolute; inset-block-start: -4px; inset-inline-end: -4px; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 3px; border: 2px solid white; border-radius: 99px; background: var(--green-bright); color: white; font: 700 9px/1 Inter, sans-serif; }
   .mobile-toggle { width: 36px; height: 36px; }
   .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3510,4 +3563,118 @@ html.theme-fading .navbar {
 @media (prefers-reduced-motion: reduce) {
   .toast,
   .toast-card { animation: none; }
+}
+
+/* =========================================================
+   تعديلات النافبار: طلباتي (بدون أيقونة) + شارة السلة + زر بحث مضيء
+   موضوعة في آخر الملف لضمان الأولوية في الوضعين النهاري والليلي
+   ========================================================= */
+
+/* 1) «طلباتي» نص فقط — بدون أيقونة */
+.nav-links a.nav-orders-link {
+  gap: 0;
+}
+
+/* 2) شارة العداد المستقلة أعلى أيقونة السلة */
+.navbar .cart-button {
+  position: relative;
+}
+
+.navbar .cart-button .cart-badge,
+[data-theme="dark"] .navbar .cart-button .cart-badge {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -7px;
+  min-width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #FF5A4E;
+  color: #ffffff;
+  font: 800 10px/1 Inter, "Cairo", sans-serif;
+  letter-spacing: -0.2px;
+  box-shadow: 0 3px 8px rgba(255, 90, 78, 0.42);
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-theme="dark"] .navbar .cart-button .cart-badge {
+  border-color: #1B243B;
+  box-shadow: 0 3px 10px rgba(255, 90, 78, 0.55);
+}
+
+/* 3) زر البحث في النافبار مضيء ومتوهج */
+.navbar .nav-search .nav-search-submit,
+[data-theme="dark"] .navbar .nav-search .nav-search-submit,
+[data-theme="dark"] .nav-search .nav-search-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.38) !important;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.navbar .nav-search .nav-search-submit svg,
+[data-theme="dark"] .navbar .nav-search .nav-search-submit svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  flex-shrink: 0;
+}
+
+.navbar .nav-search .nav-search-submit:hover,
+[data-theme="dark"] .navbar .nav-search .nav-search-submit:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.52) !important;
+  transform: translateY(-1px);
+}
+
+.navbar .nav-search .nav-search-submit:focus-visible {
+  outline: 2px solid #10B981;
+  outline-offset: 2px;
+}
+
+/* على الشاشات الصغيرة جدًا: أيقونة مضيئة فقط بدون نص */
+@media (max-width: 480px) {
+  .navbar .nav-search .nav-search-submit {
+    width: 28px;
+    padding: 0;
+  }
+  .navbar .nav-search .nav-search-submit-label {
+    display: none;
+  }
+}
+
+/* شارة السلة فوق أي قاعدة لونية أخرى (الرقم يبقى واضحًا مهما كان لون السلّة) */
+[data-theme="dark"] .navbar .cart-button span.cart-badge,
+[data-theme="dark"] .navbar .cart-button .cart-badge {
+  color: #ffffff !important;
+  background: #FF5A4E !important;
+  stroke: none !important;
+}
+
+/* الموبايل: نُلغي شارة ::after القديمة (data-count) حتى لا تتكرر مع الشارة الجديدة */
+@media (max-width: 480px) {
+  .navbar .cart-button::after {
+    content: none !important;
+    display: none !important;
+  }
+  .navbar .cart-button .cart-badge {
+    top: -6px;
+    inset-inline-end: -6px;
+  }
 }

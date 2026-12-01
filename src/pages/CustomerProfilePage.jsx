@@ -21,6 +21,7 @@ import {
   Upload,
   UserRound,
   X,
+  ListPlus,
 } from "lucide-react";
 import {
   addAddress,
@@ -99,6 +100,7 @@ export default function CustomerProfilePage({
   const [prescriptions, setPrescriptions] = useState([]);
   const [addresses, setAddresses] = useState([]);
   const [preview, setPreview] = useState(null);
+  const [viewingRx, setViewingRx] = useState(null);
 
   // نموذج البيانات الشخصية
   const [profileForm, setProfileForm] = useState({
@@ -307,6 +309,17 @@ export default function CustomerProfilePage({
     items.forEach((item) => onAddToCart?.(item));
     toast(`تمت إضافة ${items.length} دواء من الروشتة إلى العربة 🛒`);
     onGoCart?.();
+  }
+
+  function handleAddSingleItem(item) {
+    if (!item) return;
+    onAddToCart?.({
+      id: item.id,
+      name: item.name,
+      price: Number(item.price) || 0,
+      quantity: 1,
+    });
+    toast(`تمت إضافة "${item.name}" إلى السلة 🛒`);
   }
 
   function handleDeletePrescription(rx) {
@@ -726,6 +739,16 @@ export default function CustomerProfilePage({
                         استعراض
                       </button>
                     )}
+                    {rx.kind === "monthly" && (
+                      <button
+                        type="button"
+                        className="profile-action"
+                        onClick={() => setViewingRx(rx)}
+                      >
+                        <ListPlus size={14} />
+                        عرض المحتويات
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="profile-action"
@@ -1099,6 +1122,87 @@ export default function CustomerProfilePage({
               >
                 <CheckCircle2 size={15} />
                 إعادة الطلب
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* مودال عرض محتويات الروشتة في صفحة الحساب */}
+      {viewingRx && (
+        <div
+          className="profile-preview-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profile-contents-title"
+          onClick={() => setViewingRx(null)}
+        >
+          <div
+            className="profile-preview profile-contents-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="profile-preview-head">
+              <strong id="profile-contents-title">
+                محتويات الروشتة (يوم {viewingRx.deliveryDay} من كل شهر)
+              </strong>
+              <button
+                type="button"
+                onClick={() => setViewingRx(null)}
+                aria-label="إغلاق"
+              >
+                <X size={17} />
+              </button>
+            </div>
+            <div className="profile-contents-body">
+              <p className="profile-contents-subtext">
+                يمكنك طلب الروشتة بالكامل أو إضافة صنف فردي مباشرة إلى السلة:
+              </p>
+              <ul className="profile-contents-items">
+                {(viewingRx.items || []).map((item) => {
+                  const price = Number(item.price) || 0;
+                  const qty = Number(item.quantity) || 1;
+                  return (
+                    <li key={item.id} className="profile-contents-row">
+                      <div className="profile-contents-row-info">
+                        <strong>
+                          {item.name}
+                          {item.manual ? " (يدوي)" : ""}
+                        </strong>
+                        <small>
+                          {price ? `${price} ج.م` : "عند المراجعة"} × {qty}
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        className="profile-btn profile-btn-single-add"
+                        onClick={() => handleAddSingleItem(item)}
+                      >
+                        <Plus size={14} />
+                        + أضف للسلة
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div className="profile-preview-actions">
+              <button
+                type="button"
+                className="profile-btn profile-btn--primary"
+                onClick={() => {
+                  setViewingRx(null);
+                  reorderPrescription(viewingRx);
+                }}
+              >
+                <ShoppingBag size={15} />
+                طلب الروشتة بالكامل
+              </button>
+              <button
+                type="button"
+                className="profile-btn"
+                onClick={() => setViewingRx(null)}
+              >
+                إغلاق
               </button>
             </div>
           </div>

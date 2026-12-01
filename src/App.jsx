@@ -15,7 +15,6 @@ import {
   Pill,
   Bell,
   BadgePercent,
-  Receipt,
   ScanBarcode,
   ShieldCheck,
 } from "lucide-react";
@@ -57,7 +56,11 @@ import {
   getAddresses,
   addAddress,
 } from "./api/customerApi";
-import { saveUploadedPrescription } from "./api/prescriptionsApi";
+import {
+  saveUploadedPrescription,
+  getSavedPrescriptions,
+  subscribePrescriptions,
+} from "./api/prescriptionsApi";
 
 import ProductsPage from "./pages/ProductsPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
@@ -419,10 +422,16 @@ export default function App() {
 
   // مزامنة مفتاح التخزين وعدّاد الروشتات مع ملف العميل (حساب => معرّف الحساب، زائر => guest)
   useEffect(() => {
-    const scope = customerId || "guest";
+    const scope = customerId || userPhone || "guest";
     setMonthlyRxStorageKey(scope);
-    setMonthlyRxCount(readMonthlyRxList(scope).length);
-  }, [customerId]);
+    const syncRxCount = () => {
+      const allRxs = getSavedPrescriptions(scope);
+      setMonthlyRxCount(allRxs.length);
+    };
+    syncRxCount();
+    const unsub = subscribePrescriptions(() => syncRxCount());
+    return unsub;
+  }, [customerId, userPhone]);
 
   const handleLogout = () => {
     logoutCustomer();
@@ -595,6 +604,7 @@ export default function App() {
                 onAddToCart={addToCart}
                 onQuickOrder={bookProduct}
                 initialLocation={locationChoice}
+                inputRef={heroInputRef}
               />
             </div>
 
@@ -854,6 +864,10 @@ export default function App() {
     requestAnimationFrame(restore);
   };
 
+  // زر البحث في الهيدر: بعد التنقل للرئيسية نمرّر إليه ونضع المؤشر داخل حقل الهيرو
+  const heroInputRef = useRef(null);
+  const [focusHeroTicket, setFocusHeroTicket] = useState(0);
+
   // إعادة التركيز لحقل بحث الرئيسية (Hero) بعد الرجوع التلقائي
   const focusHeroInputLater = () => {
     let frames = 0;
@@ -879,6 +893,43 @@ export default function App() {
     };
     requestAnimationFrame(attempt);
   };
+
+  // زر البحث في شريط التنقل: ينتقل للرئيسية (إن لزم) ثم يمرّر لحقل البحث ويركّز عليه
+  const focusHeroSearchFromNav = () => {
+    if (view !== "home") {
+      // شاشة غير الرئيسية: ننتقل أولاً، والهيرو يلتقط التركيز بعد تركيب الصفحة
+      setFocusHeroTicket((ticket) => ticket + 1);
+      navigate("home");
+      return;
+    }
+    const input = heroInputRef.current;
+    if (input) {
+      try {
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch {
+        input.scrollIntoView();
+      }
+      input.focus({ preventScroll: true });
+      return;
+    }
+    focusHeroInputLater();
+  };
+
+  // التمرير السلس + التركيز بعد العودة للرئيسية من زر البحث
+  useEffect(() => {
+    if (!focusHeroTicket || view !== "home") return undefined;
+    const timer = setTimeout(() => {
+      const input = heroInputRef.current;
+      if (!input) return;
+      try {
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch {
+        input.scrollIntoView();
+      }
+      input.focus({ preventScroll: true });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [focusHeroTicket, view]);
 
   // البحث في صفحة المنتجات (يأتي من حقل البحث بها ومن البحث الفوري في الهيرو)
   const handleCatalogQueryChange = (value) => {
@@ -963,10 +1014,11 @@ export default function App() {
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setSearchOpen(false);
-                  handleSearchSubmit(searchQuery);
+                  focusHeroSearchFromNav();
                 }}
               >
                 <Search size={15} />
+                <span className="nav-search-submit-label">بحث</span>
               </button>
             </div>
 
@@ -1005,7 +1057,6 @@ export default function App() {
               className={`nav-orders-link nav-link${view === "orders" ? " is-active" : ""}`}
               aria-current={view === "orders" ? "page" : undefined}
             >
-              <Receipt size={15} aria-hidden="true" />
               <span>طلباتي</span>
             </a>
           </div>
@@ -1024,8 +1075,18 @@ export default function App() {
             >
               <ScanBarcode size={18} />
             </button>
-            <button className="cart-button" onClick={() => navigate("cart")} data-count={cartCount} aria-label="العربة">
+            <button
+              className="cart-button"
+              onClick={() => navigate("cart")}
+              data-count={cartCount}
+              aria-label={`العربة${cartCount > 0 ? ` (${cartCount} منتج)` : ""}`}
+            >
               <ShoppingCart size={18} />
+              {cartCount > 0 && (
+                <span className="cart-badge" aria-hidden="true">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </button>
             {/* زر الوضع الليلي/النهاري قبل زر «مسجّل» مباشرة */}
             <button
@@ -1097,10 +1158,11 @@ export default function App() {
         {showMonthlyRx && (
           <MonthlyPrescriptionModal
             phone={userPhone}
-            scope={customerId || "guest"}
+            scope={customerId || userPhone || "guest"}
             onClose={() => setShowMonthlyRx(false)}
             onNotice={showToast}
             onRxCountChange={setMonthlyRxCount}
+            onAddToCart={addToCart}
             onAddMonthlyToCart={(items) => {
               items.forEach((item) =>
                 addToCart({

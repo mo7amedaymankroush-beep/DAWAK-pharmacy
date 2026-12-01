@@ -24,8 +24,10 @@ function readLocationChoice() {
   }
 }
 
-export default function SearchSection({ query = "", onQueryChange, onAddToCart, onQuickOrder, initialLocation }) {
+export default function SearchSection({ query = "", onQueryChange, onAddToCart, onQuickOrder, initialLocation, inputRef }) {
   const [q, setQ] = useState(query);
+  const internalInputRef = useRef(null);
+  const resolvedInputRef = inputRef || internalInputRef;
 
   // النص مشترك مع شريط بحث الهيدر
   useEffect(() => {
@@ -189,7 +191,11 @@ export default function SearchSection({ query = "", onQueryChange, onAddToCart, 
   // تنفيذ البحث بزر أو Enter
   async function handleSearch() {
     const keyword = q.trim();
-    if (!keyword || loading) return;
+    if (!keyword) {
+      resolvedInputRef.current?.focus();
+      return;
+    }
+    if (loading) return;
 
     if (suggestions.length > 0) {
       pick(suggestions[0]);
@@ -264,7 +270,9 @@ export default function SearchSection({ query = "", onQueryChange, onAddToCart, 
       <div className="dw-input-row">
 
         <input
+          ref={resolvedInputRef}
           type="text"
+          className="dw-hero-search-input"
           value={q}
           onChange={onChange}
           onKeyDown={handleKeyDown}
@@ -287,7 +295,7 @@ export default function SearchSection({ query = "", onQueryChange, onAddToCart, 
           type="button"
           className="dw-search-submit"
           onClick={handleSearch}
-          disabled={loading || searching || !q.trim()}
+          disabled={loading || searching}
         >
           ابحث
         </button>

@@ -5,10 +5,13 @@
   inset: 0;
   /* أعلى من الهيدر (z-index: 10000) لضمان ظهور النافذة فوق كل شيء */
   z-index: 10050;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgba(3, 35, 30, 0.35);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 32px 18px;
+  background: rgba(3, 35, 30, 0.45);
   backdrop-filter: blur(8px);
   animation: mpxFade 0.25s ease both;
 }
@@ -24,8 +27,9 @@
 
 .mpx-modal {
   width: min(880px, calc(100% - 32px));
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
+  margin: auto 0;
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.72) !important;
   border: 2px solid rgba(7, 94, 80, 0.35) !important;
@@ -49,54 +53,54 @@
 .mpx-head {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 20px 20px 16px 20px;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
   background: linear-gradient(270deg, #06483f 0%, #0d6e5e 52%, #198c78 100%) !important;
   border-radius: 18px 18px 0 0;
   color: #ffffff !important;
 }
 
-.mpx-head-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background: var(--mint);
-  color: var(--green);
+.mpx-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .mpx-head h2 {
   margin: 0;
   color: #ffffff !important;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
+  letter-spacing: -0.2px;
 }
 
 .mpx-head p {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .mpx-close {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   margin-inline-start: auto;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
   color: #ffffff !important;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.2s;
 }
 
 .mpx-close:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
 }
 
 /* --- التبويبات: السجل / إضافة روشتة جديدة --- */
@@ -1192,4 +1196,816 @@
   background: #E84D41 !important;
   border-color: #E84D41 !important;
   color: #FFFFFF !important;
+}
+/* =======================================================================
+   التحديثات الجديدة: السجل الموحد، تمييز الروشتة الشهرية، بطاقة الملخص
+   والقائمة المنبثقة لعرض محتويات الروشتة والطلب الفردي
+   ======================================================================= */
+
+/* شارة تمييز نوع الروشتة في أعلى البطاقة */
+.mpx-card-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(7, 94, 80, 0.12);
+}
+
+.mpx-card-date {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mpx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+/* تمييز كرت الروشتة الشهرية بلون أخضر وحدود بارزة */
+.mpx-history-card--monthly {
+  border: 2px solid #10b981 !important;
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.6) 0%, #ffffff 100%) !important;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.12) !important;
+}
+
+.mpx-chip--monthly {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #10b981 !important;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15);
+}
+
+.mpx-history-card--uploaded {
+  border: 1px solid rgba(13, 92, 125, 0.22) !important;
+  background: #ffffff !important;
+}
+
+.mpx-chip--uploaded {
+  background: #e3f1fb !important;
+  color: #0d5c7d !important;
+  border: 1px solid rgba(13, 92, 125, 0.25) !important;
+}
+
+.mpx-history-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.mpx-history-title svg {
+  color: #075e50;
+  flex-shrink: 0;
+}
+
+.mpx-history-desc {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.mpx-history-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.mpx-history-meta strong {
+  color: #047857;
+  font-weight: 800;
+}
+
+.mpx-remind-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* أزرار السجل الإضافية */
+.mpx-btn-view,
+.mpx-btn-contents {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.mpx-btn-view {
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.mpx-btn-view:hover {
+  background: #dbeafe;
+  transform: translateY(-1px);
+}
+
+.mpx-btn-contents {
+  border: 1.5px solid #10b981;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.mpx-btn-contents:hover {
+  background: #d1fae5;
+  transform: translateY(-1px);
+}
+
+/* بطاقة ملخص وتأكيد الإضافة المتكاملة */
+.mpx-confirmation-card {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1.5px solid rgba(7, 94, 80, 0.25);
+  border-radius: 20px;
+  background: #f7fbf9;
+  box-shadow: 0 6px 20px rgba(6, 72, 63, 0.05);
+}
+
+.mpx-confirmation-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.mpx-btn-view-draft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  flex: 1;
+  padding: 0 16px;
+  border: 1.5px solid #10b981;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #047857;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.mpx-btn-view-draft:hover {
+  background: #ecfdf5;
+  transform: translateY(-1px);
+}
+
+.mpx-confirmation-card .mpx-save {
+  min-height: 44px;
+  flex: 1;
+}
+
+.mpx-confirmation-card .mpx-summary {
+  margin-top: 0;
+  background: #ffffff;
+  border: 1px solid #d1fae5;
+}
+
+.mpx-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.mpx-discount-badge {
+  color: #059669 !important;
+  font-weight: 800 !important;
+}
+
+.mpx-discount-value {
+  color: #059669 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+.mpx-total-highlight {
+  color: #065f46 !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
+.mpx-confirmation-card .mpx-order {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* القائمة المنبثقة: عرض المحتويات والطلب الفردي */
+.mpx-submodal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(3, 24, 20, 0.45);
+  backdrop-filter: blur(6px);
+  animation: mpxFade 0.2s ease both;
+}
+
+.mpx-submodal {
+  width: min(600px, calc(100% - 24px));
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1.5px solid rgba(7, 94, 80, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  animation: mpxPop 0.25s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.mpx-submodal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(270deg, #06483f 0%, #0d6e5e 100%);
+  color: #ffffff;
+}
+
+.mpx-submodal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mpx-submodal-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.mpx-submodal-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.mpx-submodal-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.mpx-submodal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.mpx-submodal-desc {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.mpx-contents-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mpx-contents-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f9fafb;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.mpx-contents-item:hover {
+  border-color: #10b981;
+  background: #ffffff;
+}
+
+.mpx-contents-info {
+  display: grid;
+  gap: 3px;
+}
+
+.mpx-contents-name {
+  color: #111827;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.mpx-contents-meta {
+  display: flex;
+  gap: 8px;
+  color: #6b7280;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.mpx-btn-add-single {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #10b981;
+  border-radius: 9px;
+  background: #ecfdf5;
+  color: #047857;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.mpx-btn-add-single:hover {
+  background: #10b981;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+}
+
+.mpx-submodal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.mpx-btn-order-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  flex: 1;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(270deg, #06483f 0%, #0d6e5e 100%);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(6, 72, 63, 0.2);
+  transition: transform 0.2s;
+}
+
+.mpx-btn-order-all:hover {
+  transform: translateY(-1px);
+}
+
+.mpx-btn-close-sub {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #4b5563;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* معاينة الصورة والـ PDF */
+.mpx-preview-modal {
+  width: min(720px, calc(100% - 24px));
+}
+
+.mpx-preview-body {
+  padding: 14px;
+  max-height: 65vh;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  background: #111827;
+}
+
+.mpx-preview-img {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.mpx-preview-frame {
+  width: 100%;
+  height: 60vh;
+  border: 0;
+  border-radius: 8px;
+}
+
+/* ---------------- دعم الوضع الليلي (Dark Mode) للإضافات الجديدة ---------------- */
+[data-theme="dark"] .mpx-card-badge-row {
+  border-bottom-color: rgba(244, 241, 234, 0.12);
+}
+
+[data-theme="dark"] .mpx-card-date {
+  color: rgba(244, 241, 234, 0.6);
+}
+
+[data-theme="dark"] .mpx-history-card--monthly {
+  background: rgba(16, 185, 129, 0.08) !important;
+  border: 2px solid #10b981 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .mpx-chip--monthly {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+  border-color: #10b981 !important;
+}
+
+[data-theme="dark"] .mpx-history-card--uploaded {
+  background: rgba(244, 241, 234, 0.05) !important;
+  border-color: rgba(244, 241, 234, 0.15) !important;
+}
+
+[data-theme="dark"] .mpx-chip--uploaded {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+
+[data-theme="dark"] .mpx-history-title {
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .mpx-history-title svg {
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] .mpx-history-desc {
+  color: rgba(244, 241, 234, 0.72) !important;
+}
+
+[data-theme="dark"] .mpx-history-meta {
+  color: rgba(244, 241, 234, 0.6) !important;
+}
+
+[data-theme="dark"] .mpx-history-meta strong {
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] .mpx-remind-tag {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fcd34d !important;
+}
+
+[data-theme="dark"] .mpx-btn-view {
+  background: rgba(59, 130, 246, 0.16) !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  color: #93c5fd !important;
+}
+
+[data-theme="dark"] .mpx-btn-view:hover {
+  background: rgba(59, 130, 246, 0.28) !important;
+}
+
+[data-theme="dark"] .mpx-btn-contents {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: #10b981 !important;
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] .mpx-btn-contents:hover {
+  background: rgba(16, 185, 129, 0.28) !important;
+}
+
+[data-theme="dark"] .mpx-confirmation-card {
+  background: #141B2D !important;
+  border-color: rgba(244, 241, 234, 0.16) !important;
+}
+
+[data-theme="dark"] .mpx-btn-view-draft {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: #10b981 !important;
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] .mpx-btn-view-draft:hover {
+  background: rgba(16, 185, 129, 0.25) !important;
+}
+
+[data-theme="dark"] .mpx-confirmation-card .mpx-summary {
+  background: #1B243B !important;
+  border-color: rgba(244, 241, 234, 0.12) !important;
+}
+
+[data-theme="dark"] .mpx-discount-badge,
+[data-theme="dark"] .mpx-discount-value {
+  color: #FF5A4E !important;
+}
+
+[data-theme="dark"] .mpx-total-highlight {
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .mpx-submodal {
+  background: #1B243B !important;
+  border-color: rgba(244, 241, 234, 0.2) !important;
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .mpx-submodal-head {
+  background: #141B2D !important;
+  border-bottom: 1px solid rgba(244, 241, 234, 0.14) !important;
+}
+
+[data-theme="dark"] .mpx-submodal-desc {
+  color: rgba(244, 241, 234, 0.72) !important;
+}
+
+[data-theme="dark"] .mpx-contents-item {
+  background: #141B2D !important;
+  border-color: rgba(244, 241, 234, 0.12) !important;
+}
+
+[data-theme="dark"] .mpx-contents-item:hover {
+  border-color: #10b981 !important;
+}
+
+[data-theme="dark"] .mpx-contents-name {
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .mpx-contents-meta {
+  color: rgba(244, 241, 234, 0.6) !important;
+}
+
+[data-theme="dark"] .mpx-btn-add-single {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: #10b981 !important;
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] .mpx-btn-add-single:hover {
+  background: #10b981 !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .mpx-submodal-foot {
+  background: #141B2D !important;
+  border-top-color: rgba(244, 241, 234, 0.14) !important;
+}
+
+[data-theme="dark"] .mpx-btn-order-all {
+  background: #FF5A4E !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .mpx-btn-close-sub {
+  background: rgba(244, 241, 234, 0.08) !important;
+  border-color: rgba(244, 241, 234, 0.18) !important;
+  color: #F4F1EA !important;
+}
+
+/* --- زر وتنسيقات «صوّر الروشتة» في تبويب إضافة روشتة جديدة --- */
+.mpx-section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.mpx-section-header-row h3 {
+  margin: 0 !important;
+}
+
+.mpx-upload-btn-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.mpx-file-input-hidden {
+  position: absolute;
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.mpx-camera-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1.5px solid #10b981;
+  border-radius: 11px;
+  background: #ecfdf5;
+  color: #047857;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mpx-camera-btn:hover {
+  background: #10b981;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
+.mpx-camera-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.mpx-camera-btn:hover svg {
+  transform: scale(1.1);
+}
+
+/* شريط معاينة الروشتة المصورة */
+.mpx-uploaded-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 12px;
+  background: #f0fdf4;
+  animation: mpxFade 0.2s ease both;
+}
+
+.mpx-uploaded-preview-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mpx-uploaded-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #10b981;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.mpx-uploaded-thumb-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid #10b981;
+  background: #fff;
+  color: #047857;
+  flex-shrink: 0;
+}
+
+.mpx-uploaded-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mpx-uploaded-name {
+  color: #065f46;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.mpx-uploaded-size {
+  color: #047857;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.mpx-uploaded-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(178, 70, 54, 0.3);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #b24636;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.mpx-uploaded-remove-btn:hover {
+  background: #fef2f2;
+  border-color: #b24636;
+}
+
+/* الوضع الليلي لعناصر تصوير الروشتة */
+[data-theme="dark"] .mpx-camera-btn {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10b981;
+  color: #6ee7b7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="dark"] .mpx-camera-btn:hover {
+  background: #10b981;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .mpx-uploaded-preview-bar {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="dark"] .mpx-uploaded-thumb,
+[data-theme="dark"] .mpx-uploaded-thumb-icon {
+  border-color: #10b981;
+  background: #141B2D;
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .mpx-uploaded-name {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .mpx-uploaded-size {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .mpx-uploaded-remove-btn {
+  background: rgba(255, 90, 78, 0.14);
+  color: #FF8A80;
+  border-color: rgba(255, 90, 78, 0.32);
+}
+
+[data-theme="dark"] .mpx-uploaded-remove-btn:hover {
+  background: #FF5A4E;
+  color: #ffffff;
 }

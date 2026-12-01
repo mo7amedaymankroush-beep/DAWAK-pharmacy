@@ -41,7 +41,7 @@
 }
 
 /* =========================================================
-   زر «ابحث» الرئيسي: تدرج حيوي + توهج ناعم يزداد عند التحويم
+   زر «ابحث» الرئيسي: تدرج أخضر مفعّل ومضيء + توهج
    ========================================================= */
 .dw-search button.dw-search-submit {
   position: relative;
@@ -54,13 +54,13 @@
   padding: 10px 22px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #0D7A65 0%, #16B898 100%) !important;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
   color: #ffffff !important;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: .2px;
   text-shadow: 0 1px 2px rgba(3, 40, 33, 0.22);
-  box-shadow: 0 4px 18px rgba(22, 184, 152, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4) !important;
   filter: none !important;
   transition:
     box-shadow .28s ease,
@@ -81,8 +81,8 @@
 }
 
 .dw-search button.dw-search-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #0A6B59 0%, #1FD1AE 100%) !important;
-  box-shadow: 0 6px 26px rgba(22, 184, 152, 0.7), 0 2px 8px rgba(22, 184, 152, 0.35) !important;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.55), 0 2px 8px rgba(16, 185, 129, 0.35) !important;
   transform: translateY(-2px);
   filter: none !important;
 }
@@ -93,11 +93,11 @@
 
 .dw-search button.dw-search-submit:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 3px 12px rgba(22, 184, 152, 0.5) !important;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.4) !important;
 }
 
 .dw-search button.dw-search-submit:focus-visible {
-  outline: 3px solid #16b898;
+  outline: 3px solid #10B981;
   outline-offset: 3px;
 }
 
@@ -111,12 +111,10 @@
   }
 }
 
-/* الزر معطّل (لا نص) — رمادي محايد بدون توهج */
+/* الزر معطّل أثناء المعالجة فقط */
 .dw-search button.dw-search-submit:disabled {
-  background: #9db8b1 !important;
-  color: rgba(255, 255, 255, 0.9) !important;
-  box-shadow: none !important;
-  text-shadow: none;
+  opacity: 0.75 !important;
+  cursor: wait !important;
 }
 
 /* الوضع الليلي: توهج مرجاني متناسق مع هوية الليل */
@@ -136,9 +134,8 @@
 }
 
 [data-theme="dark"] .dw-search button.dw-search-submit:disabled {
-  background: #3a4457 !important;
-  color: rgba(244, 241, 234, 0.65) !important;
-  box-shadow: none !important;
+  opacity: 0.75 !important;
+  cursor: wait !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
