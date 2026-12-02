@@ -51,6 +51,8 @@ export function ConsultationPage({
   isLoggedIn = false,
   customer = null,
   customerPhone = "",
+  initialTopic = "",
+  initialQuestion = "",
   onSubmitConsultation,
   onRequireLogin,
   onGoProfileConsultations,
@@ -58,13 +60,18 @@ export function ConsultationPage({
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState(customer?.fullName || "");
   const [phone, setPhone] = useState(customerPhone || customer?.phone || "");
-  const [topic, setTopic] = useState("");
-  const [question, setQuestion] = useState("");
+  const [topic, setTopic] = useState(initialTopic || "");
+  const [question, setQuestion] = useState(initialQuestion || "");
 
   useEffect(() => {
     if (customer?.fullName) setName(customer.fullName);
     if (customerPhone || customer?.phone) setPhone(customerPhone || customer?.phone);
   }, [customer, customerPhone]);
+
+  useEffect(() => {
+    if (initialTopic) setTopic(initialTopic);
+    if (initialQuestion) setQuestion(initialQuestion);
+  }, [initialTopic, initialQuestion]);
 
   function handleSubmit(event) {
     event.preventDefault();

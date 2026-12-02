@@ -608,3 +608,143 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   بطاقات الأدوية المقترحة داخل الشات بوت (Symptom Matcher)
+   ========================================================================== */
+.chatbot-suggestions {
+  margin-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+
+.chatbot-suggestions-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green-dark, #06483f);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.chatbot-suggestions-title svg {
+  color: var(--green-bright, #16a783);
+}
+
+.chatbot-suggestions-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chatbot-suggest-card {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid #cfe6de;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.chatbot-suggest-info {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.chatbot-suggest-info strong {
+  color: var(--ink, #123d38);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.chatbot-suggest-info small {
+  color: var(--muted, #708783);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.chatbot-suggest-price {
+  color: #B08D56;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.chatbot-suggest-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.chatbot-suggest-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.chatbot-suggest-btn--ghost {
+  border: 1px solid #cfe6de;
+  background: #f8fbfa;
+  color: var(--green-dark, #06483f);
+}
+
+.chatbot-suggest-btn--ghost:hover {
+  background: #eaf6f1;
+  border-color: var(--green-bright, #16a783);
+}
+
+.chatbot-suggest-btn--primary {
+  border: 1px solid #075e50;
+  background: linear-gradient(270deg, #075e50 0%, #0d9488 100%);
+  color: #ffffff;
+}
+
+.chatbot-suggest-btn--primary:hover {
+  filter: brightness(1.06);
+}
+
+/* ---------- الوضع الليلي ---------- */
+[data-theme="dark"] .chatbot-suggest-card {
+  background: #1b3a6b;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .chatbot-suggest-info strong {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .chatbot-suggest-info small {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .chatbot-suggest-price {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .chatbot-suggestions-title {
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .chatbot-suggest-btn--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .chatbot-suggest-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #38bdf8;
+}

@@ -11,6 +11,8 @@ import {
   Stethoscope,
   Upload,
   FileUp,
+  FileText,
+  HeartPulse,
   Send,
   Pill,
   Bell,
@@ -115,6 +117,7 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [checkoutState, setCheckoutState] = useState({ submitting: false, error: "", confirmation: null });
   const [chronicFilter, setChronicFilter] = useState("الكل");
+  const [beautyCareTab, setBeautyCareTab] = useState("الأساسيات اليومية");
 
   // نافذة تحديد الموقع (بطاقة المحافظة/الحي + GPS + وقت التوصيل)
   const [showLocationPicker, setShowLocationPicker] = useState(false);
@@ -131,6 +134,7 @@ export default function App() {
     return session ? getCustomerById(session.customerId) : null;
   });
   const [profileTab, setProfileTab] = useState("personal");
+  const [consultationPreload, setConsultationPreload] = useState({ topic: "", question: "" });
   const isLoggedIn = Boolean(userPhone || customerId);
   // حالة صفحة المنتجات: القسم النشط عند فتحها، وعدّاد لإعادة التركيز على البحث
   const [catalogKey, setCatalogKey] = useState(0);
@@ -502,6 +506,10 @@ export default function App() {
           onAddToCart={addToCart}
           onBookProduct={bookProduct}
           onQuickOrder={quickOrder}
+          onOpenProduct={(p) => {
+            setSelectedProduct(p);
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          }}
           onBack={() => navigate("products")}
         />
       );
@@ -532,6 +540,13 @@ export default function App() {
           onBack={() => navigate("home")}
           onContinueShopping={() => navigate("products")}
           onTrackOrder={() => navigate("orders")}
+          onConsultPharmacist={(question, topic) => {
+            setConsultationPreload({
+              topic: topic || "سؤال صحي عام",
+              question: question || "",
+            });
+            navigate("consultation");
+          }}
         />
       );
     }
@@ -542,6 +557,8 @@ export default function App() {
           isLoggedIn={isLoggedIn}
           customer={customer}
           customerPhone={userPhone}
+          initialTopic={consultationPreload.topic}
+          initialQuestion={consultationPreload.question}
           onSubmitConsultation={handleConsultationSubmit}
           onRequireLogin={(reason) => {
             setLoginReason(reason || "سجّل الدخول أولاً لتتمكن من حفظ استشارتك ومتابعة الرد عليها.");
@@ -677,8 +694,23 @@ export default function App() {
                     role="tabpanel"
                     id="rx-panel-upload"
                   >
+                    <div className="rx-card-head">
+                      <span className="rx-card-icon" aria-hidden="true">
+                        <FileText size={22} />
+                      </span>
+                      <span className="rx-card-badge">
+                        <HeartPulse size={12} />
+                        صيدلي مباشر
+                      </span>
+                    </div>
+
                     <h2>عندك روشتة؟</h2>
-                    <p>صوّرها وارفعها والصيدلي يراجعها</p>
+                    <p className="rx-sub">صوّرها وارفعها والصيدلي يراجعها ويجهزها لك بدقة</p>
+
+                    <div className="rx-comfort-msg">
+                      <span>نتمنى لك الشفاء العاجل.. صحتك في أمان مع دواك وبدعم صيادلتنا على مدار الساعة 💚</span>
+                    </div>
+
                     <input
                       id="hero-prescription-input"
                       type="file"
@@ -851,40 +883,144 @@ export default function App() {
             navigate("product-details");
           }}
         />
-        {collectionCategories.map((cat, index) => (
-          <Fragment key={cat}>
-            <section className="products-section">
-              <div className="section-heading">
-                <h2>{cat}</h2>
-              </div>
-              <div className="products-grid products-grid--six">
-                {drugs
-                  .filter((d) => d.category === cat)
-                  .slice(0, 6)
-                  .map((p) => (
-                    <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
-                  ))}
-              </div>
+        {/* قسم العروض */}
+        <section className="products-section">
+          <div className="section-heading">
+            <h2>العروض</h2>
+          </div>
+          <div className="products-grid products-grid--six">
+            {drugs
+              .filter((d) => d.category === "العروض")
+              .slice(0, 6)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+              ))}
+          </div>
+          <div className="show-more-container">
+            <button
+              type="button"
+              className="show-more-btn show-more-btn--primary"
+              onClick={() => {
+                setSearchQuery("");
+                navigate("products", null, { categories: ["العروض"] });
+              }}
+            >
+              عرض المزيد
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </section>
 
-              <div className="show-more-container">
-                <button
-                  type="button"
-                  className="show-more-btn show-more-btn--primary"
-                  onClick={() => {
-                    setSearchQuery("");
-                    navigate("products", null, { categories: [cat] });
-                  }}
-                >
-                  عرض المزيد
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-            </section>
+        {/* البانر الإعلاني للشركات والماركات — أسفل قسم «العروض» مباشرة */}
+        <AdvertiseBanner />
 
-            {/* البانر الإعلاني للشركات والماركات — أسفل قسم «العروض» مباشرة */}
-            {index === 0 && <AdvertiseBanner />}
-          </Fragment>
-        ))}
+        {/* قسم المنتجات الأكثر طلباً */}
+        <section className="products-section">
+          <div className="section-heading">
+            <h2>المنتجات الأكثر طلباً</h2>
+          </div>
+          <div className="products-grid products-grid--six">
+            {drugs
+              .filter((d) => d.category === "المنتجات الأكثر طلباً")
+              .slice(0, 6)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+              ))}
+          </div>
+          <div className="show-more-container">
+            <button
+              type="button"
+              className="show-more-btn show-more-btn--primary"
+              onClick={() => {
+                setSearchQuery("");
+                navigate("products", null, { categories: ["المنتجات الأكثر طلباً"] });
+              }}
+            >
+              عرض المزيد
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </section>
+
+        {/* قسم المكملات الغذائية */}
+        <section className="products-section">
+          <div className="section-heading">
+            <h2>المكملات الغذائية</h2>
+          </div>
+          <div className="products-grid products-grid--six">
+            {drugs
+              .filter((d) => d.category === "المكملات الغذائية")
+              .slice(0, 6)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+              ))}
+          </div>
+          <div className="show-more-container">
+            <button
+              type="button"
+              className="show-more-btn show-more-btn--primary"
+              onClick={() => {
+                setSearchQuery("");
+                navigate("products", null, { categories: ["المكملات الغذائية"] });
+              }}
+            >
+              عرض المزيد
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </section>
+
+        {/* قسم مدمج: العناية اليومية والجمال (الأساسيات اليومية، العناية بالشعر، منتجات البشرة) */}
+        <section className="products-section beauty-care-section">
+          <div className="section-heading beauty-care-heading">
+            <div>
+              <div className="heading-line"></div>
+              <h2>العناية اليومية والجمال</h2>
+            </div>
+          </div>
+
+          <div className="beauty-care-tabs" role="tablist" aria-label="أقسام العناية والجمال">
+            {[
+              { id: "الأساسيات اليومية", label: "الأساسيات اليومية" },
+              { id: "منتجات العناية بالشعر", label: "العناية بالشعر" },
+              { id: "منتجات البشرة الأكثر مبيعاً", label: "منتجات البشرة" },
+            ].map((tabItem) => (
+              <button
+                key={tabItem.id}
+                type="button"
+                role="tab"
+                aria-selected={beautyCareTab === tabItem.id}
+                className={`beauty-care-tab${beautyCareTab === tabItem.id ? " is-active" : ""}`}
+                onClick={() => setBeautyCareTab(tabItem.id)}
+              >
+                {tabItem.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="products-grid products-grid--six">
+            {drugs
+              .filter((d) => d.category === beautyCareTab)
+              .slice(0, 6)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+              ))}
+          </div>
+
+          <div className="show-more-container">
+            <button
+              type="button"
+              className="show-more-btn show-more-btn--primary"
+              onClick={() => {
+                setSearchQuery("");
+                navigate("products", null, { categories: [beautyCareTab] });
+              }}
+            >
+              عرض الكل
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </section>
       </>
     );
   };
@@ -1285,6 +1421,12 @@ export default function App() {
           phone={userPhone}
           open={showSupportChat}
           onOpenChange={setShowSupportChat}
+          onAddToCart={addToCart}
+          onOpenProduct={(product) => {
+            setSelectedProduct(product);
+            setShowSupportChat(false);
+            navigate("product-details");
+          }}
         />
 
       </div>

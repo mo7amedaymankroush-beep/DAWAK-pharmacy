@@ -126,24 +126,24 @@ export default function ProductCard({
           {product.isOffer && <span className="product-offer-tag">عرض</span>}
 
           {/* 1) اسم المنتج */}
-          <strong>{product.name}</strong>
-          <span>{product.brand}</span>
+          <strong className="product-name" dir="auto">{product.name}</strong>
+          <span className="product-brand" dir="auto">{product.brand}</span>
 
           {/* 2) الاستخدام الطبي / دواعي الاستعمال */}
           {indication && (
-            <span className="product-indication" title="دواعي الاستعمال">
+            <span className="product-indication" title="دواعي الاستعمال" dir="auto">
               <Stethoscope size={12} aria-hidden="true" />
-              {indication}
+              <bdi>{indication}</bdi>
             </span>
           )}
 
-          <span>{spec}</span>
+          <span className="product-spec" dir="auto"><bdi>{spec}</bdi></span>
 
           {/* شارة المادة الفعالة */}
           {product.activeIngredient &&
             product.activeIngredient !== "غير منطبق" && (
-              <span className="product-ingredient-tag" title="المادة الفعالة">
-                المادة الفعالة: {product.activeIngredient}
+              <span className="product-ingredient-tag" title="المادة الفعالة" dir="auto">
+                المادة الفعالة: <bdi>{product.activeIngredient}</bdi>
               </span>
             )}
 

@@ -6,10 +6,17 @@ import {
   CalendarPlus,
   MapPin,
   Phone,
+  Eye,
+  Plus,
+  Pill,
+  ShieldAlert,
+  RefreshCw,
 } from "lucide-react";
 import { getPharmaciesForProduct } from "../api/pharmaciesApi";
+import { drugs } from "../data/drugs";
 import { useToast } from "../components/ToastProvider";
 import money from "../utils/money";
+import { getDrugSafetyWarning, getSameIngredientAlternatives } from "../utils/drugSafety";
 
 export default function ProductDetailsPage({
   product,
@@ -18,6 +25,7 @@ export default function ProductDetailsPage({
   onBookProduct,
   onBook,
   onQuickOrder,
+  onOpenProduct,
 }) {
   const [pharmacies, setPharmacies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -53,6 +61,15 @@ export default function ProductDetailsPage({
   );
 
   const isOutOfStock = product.inStock === false;
+
+  // تحذير السلامة الطبي حسب المادة الفعالة
+  const safetyWarning = useMemo(() => getDrugSafetyWarning(product), [product]);
+
+  // البدائل المتاحة بنفس المادة الفعالة (مع استبعاد المنتج الحالي)
+  const alternatives = useMemo(
+    () => getSameIngredientAlternatives(product, drugs),
+    [product],
+  );
 
   useEffect(() => {
     let active = true;
@@ -183,6 +200,22 @@ export default function ProductDetailsPage({
               </div>
             </div>
 
+            {/* مربع تنبيه طبي مختصر أسفل طريقة الاستخدام */}
+            {safetyWarning && (
+              <div
+                className={`pd-safety-note pd-safety-note--${safetyWarning.severity}`}
+                role="note"
+              >
+                <span className="pd-safety-icon" aria-hidden="true">
+                  <ShieldAlert size={16} />
+                </span>
+                <div>
+                  <strong className="pd-safety-title">تحذير طبي للسلامة</strong>
+                  <p className="pd-safety-text">{safetyWarning.warning}</p>
+                </div>
+              </div>
+            )}
+
             <div className="product-actions" style={actionsStyle}>
               {isOutOfStock ? (
                 <button
@@ -295,6 +328,55 @@ export default function ProductDetailsPage({
             </div>
           )}
         </section>
+
+        {/* قسم البدائل المتاحة بنفس المادة الفعالة */}
+        {alternatives.length > 0 && (
+          <section className="pd-alternatives-section">
+            <h2 className="section-title" style={sectionTitleStyle}>
+              <RefreshCw size={16} /> بدائل متاحة بنفس المادة الفعالة
+            </h2>
+            <p className="pd-alternatives-sub">
+              منتجات تحتوي على نفس المادة الفعالة ({product.activeIngredient})
+              — اختر البديل المناسب لك.
+            </p>
+            <ul className="pd-alternatives-list">
+              {alternatives.map((alt) => (
+                <li key={alt.id} className="pd-alt-card">
+                  <span className="pd-alt-icon" aria-hidden="true">
+                    <Pill size={18} />
+                  </span>
+                  <div className="pd-alt-info">
+                    <strong className="pd-alt-name" dir="auto">
+                      {alt.name}
+                    </strong>
+                    <span className="pd-alt-brand" dir="auto">
+                      {alt.brand}
+                    </span>
+                    <span className="pd-alt-price">{money(alt.price)}</span>
+                  </div>
+                  <div className="pd-alt-actions">
+                    {onOpenProduct && (
+                      <button
+                        type="button"
+                        className="pd-alt-btn pd-alt-btn--ghost"
+                        onClick={() => onOpenProduct(alt)}
+                      >
+                        <Eye size={14} /> معاينة
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="pd-alt-btn pd-alt-btn--primary"
+                      onClick={() => onAddToCart?.(alt)}
+                    >
+                      <Plus size={14} /> إضافة للعربة
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </main>
   );

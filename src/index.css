@@ -379,7 +379,106 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-.prescription-card { background: linear-gradient(to left, #0B4F3E, #167A5F) !important; border-radius: 22px; padding: 18px; color: #ffffff; box-shadow: 0 14px 34px rgba(6, 72, 63, 0.14); width: 100%; position: relative; z-index: 1; display: flex; flex-direction: column; }
+.prescription-card {
+  background: linear-gradient(to left, #0B4F3E, #167A5F) !important;
+  border-radius: 22px;
+  padding: 18px;
+  color: #ffffff;
+  box-shadow: 0 14px 34px rgba(6, 72, 63, 0.14);
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* النقوش والزخرفة النباتية العلاجية لكارت الروشتة */
+.prescription-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.08;
+  background-image:
+    /* فرع أوراق شجر نباتية علاجية ناعمة في الزاوية العلوية يسار */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' d='M20 120 C 35 90, 60 55, 115 25'/%3E%3Cpath fill='%23ffffff' d='M115 25 C 105 18, 88 22, 92 34 C 96 44, 112 33, 115 25 Z'/%3E%3Cpath fill='%23ffffff' d='M82 48 C 68 40, 56 48, 62 58 C 68 67, 82 56, 82 48 Z'/%3E%3Cpath fill='%23ffffff' d='M95 41 C 108 34, 118 42, 112 52 C 106 60, 94 48, 95 41 Z'/%3E%3Cpath fill='%23ffffff' d='M62 68 C 48 62, 38 72, 45 81 C 52 89, 64 76, 62 68 Z'/%3E%3Cpath fill='%23ffffff' d='M74 60 C 87 54, 96 64, 90 73 C 84 81, 73 68, 74 60 Z'/%3E%3Cpath fill='%23ffffff' d='M44 89 C 32 85, 24 96, 31 103 C 38 110, 48 97, 44 89 Z'/%3E%3Ccircle cx='118' cy='22' r='3.5' fill='%23ffffff'/%3E%3C/svg%3E"),
+    /* فرع أوراق عشبية طبية ناعمة في الزاوية السفلية يمين */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100' viewBox='0 0 160 100'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' d='M145 85 C 115 75, 75 60, 25 45'/%3E%3Cpath fill='%23ffffff' d='M25 45 C 32 35, 48 38, 44 50 C 40 60, 26 51, 25 45 Z'/%3E%3Cpath fill='%23ffffff' d='M58 52 C 64 40, 78 44, 73 56 C 68 66, 56 59, 58 52 Z'/%3E%3Cpath fill='%23ffffff' d='M52 56 C 44 68, 54 80, 64 74 C 73 68, 60 55, 52 56 Z'/%3E%3Cpath fill='%23ffffff' d='M92 63 C 98 52, 112 55, 108 66 C 103 76, 90 70, 92 63 Z'/%3E%3Cpath fill='%23ffffff' d='M85 67 C 78 78, 88 90, 98 84 C 106 78, 93 66, 85 67 Z'/%3E%3Ccircle cx='20' cy='44' r='3' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: top -10px left -10px, bottom -8px right -10px;
+  background-size: 125px 125px, 145px 90px;
+}
+
+.prescription-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* رأس كارت الروشتة المماثل لكارت التأمين */
+.rx-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rx-card-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #bbf7d0;
+}
+
+.rx-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid rgba(187, 247, 208, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #bbf7d0;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.prescription-card h2 {
+  font-size: 20px;
+  margin: 0 0 4px;
+  font-weight: 800;
+  color: #ffffff !important;
+}
+
+.prescription-card .rx-sub {
+  margin: 0 0 10px;
+  color: #c2e4da !important;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* عبارة الطمأنينة والتمني بالشفاء العاجل */
+.rx-comfort-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
 .remove-prescription-btn {
   background: rgba(239, 68, 68, 0.1);
   color: #EF4444;
@@ -414,22 +513,31 @@ a { color: inherit; text-decoration: none; }
 .upload-area { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed rgba(255,255,255,.72); border-radius: 14px; background: rgba(255,255,255,.05); color: white; padding: 10px; font-size: 11px; font-weight: 700; overflow-wrap: anywhere; cursor: pointer; text-align: center; }
 .upload-area:hover, .upload-area.has-file { background: rgba(255,255,255,.12); }
 .submit-prescription {
-  margin-top: 11px;
-  height: 44px;
+  margin-top: 10px;
+  min-height: 46px;
+  height: 46px;
   width: 100%;
   border: 0;
-  border-radius: 12px;
+  border-radius: 13px;
   background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
-  color: #06483f !important;
+  color: #4a2c00 !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
+  font: inherit;
+  font-size: 13px;
   font-weight: 800;
-  box-shadow: 0 7px 18px rgba(245, 158, 11, 0.22);
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.3);
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
 }
 .submit-prescription:hover {
-  filter: brightness(1.05);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.submit-prescription:active {
+  transform: scale(0.97);
 }
 
 /* شارة "محفوظ لديك: X روشتات" في كارت الصفحة الرئيسية */
@@ -1454,12 +1562,14 @@ a { color: inherit; text-decoration: none; }
 /* الحاوية متساوية الارتفاع مع كارت التأمين المجاور */
 .rx-panels {
   flex: 1 1 auto;
-  display: grid;
+  display: flex;
+  flex-direction: column;
 }
 
 .rx-panel {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-height: 100%;
   animation: rx-panel-in .28s ease both;
 }
@@ -2614,5 +2724,367 @@ html.theme-fading .navbar {
   .navbar .cart-button .cart-badge {
     top: -6px;
     inset-inline-end: -6px;
+  }
+}
+
+/* ============================================================
+   ضبط الوضع الليلي لكارتي الروشتة والتأمين الطبي
+   ============================================================ */
+[data-theme="dark"] .prescription-card {
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .prescription-card::before {
+  opacity: 0.09;
+}
+
+[data-theme="dark"] .insurance-card {
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .insurance-card::before {
+  opacity: 0.09;
+}
+
+/* ============================================================
+   قسم العناية اليومية والجمال (Beauty & Daily Care Tabs)
+   ============================================================ */
+.beauty-care-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(220, 235, 230, 0.45);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.beauty-care-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: #345a54;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.beauty-care-tab:hover {
+  color: var(--green);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.beauty-care-tab.is-active {
+  background: linear-gradient(270deg, #075e50 0%, #0d9488 100%);
+  color: #ffffff !important;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(7, 94, 80, 0.22);
+}
+
+[data-theme="dark"] .beauty-care-tabs {
+  background: #162c50;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .beauty-care-tab {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .beauty-care-tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .beauty-care-tab.is-active {
+  background: linear-gradient(270deg, #0d9488 0%, #10b981 100%) !important;
+  color: #ffffff !important;
+}
+
+/* ============================================================
+   ضبط عزل النصوص المختلطة (عربي + إنجليزي / أرقام) في البطاقات
+   ============================================================ */
+.product-card .product-name,
+.product-card .product-brand,
+.product-card .product-spec,
+.product-card .product-indication,
+.product-card .product-ingredient-tag {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+.product-card bdi {
+  unicode-bidi: isolate;
+}
+
+/* ============================================================
+   Product Details — تنبيه السلامة الطبي + بدائل نفس المادة الفعالة
+   ============================================================ */
+
+/* ---------- مربع التحذير الطبي أسفل طريقة الاستخدام ---------- */
+.pd-safety-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.pd-safety-note--high {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #7f1d1d;
+}
+
+.pd-safety-note--moderate {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #78350f;
+}
+
+.pd-safety-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.pd-safety-note--high .pd-safety-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.pd-safety-note--moderate .pd-safety-icon {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.pd-safety-title {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pd-safety-text {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+/* ---------- قسم البدائل ---------- */
+.pd-alternatives-section {
+  border-top: 1px solid #dcebe6;
+  padding-top: 20px;
+}
+
+.pd-alternatives-sub {
+  margin: -8px 0 14px;
+  color: #708783;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.pd-alternatives-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-alt-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid #dcebe6;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.pd-alt-card:hover {
+  border-color: #b9d3cd;
+  box-shadow: 0 8px 20px rgba(6, 72, 63, 0.07);
+  transform: translateY(-1px);
+}
+
+.pd-alt-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #e1f4ed;
+  color: #075e50;
+}
+
+.pd-alt-info {
+  display: grid;
+  gap: 1px;
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.pd-alt-name {
+  color: #123d38;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.pd-alt-brand {
+  color: #708783;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.pd-alt-price {
+  color: #B08D56;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.pd-alt-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.pd-alt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.pd-alt-btn--ghost {
+  border: 1px solid #dcebe6;
+  background: #ffffff;
+  color: #B08D56;
+}
+
+.pd-alt-btn--ghost:hover {
+  background: #f5faf8;
+  border-color: #b9d3cd;
+}
+
+.pd-alt-btn--primary {
+  border: 1px solid #B08D56;
+  background: #B08D56;
+  color: #ffffff;
+}
+
+.pd-alt-btn--primary:hover {
+  background: #9c7a45;
+  border-color: #9c7a45;
+}
+
+/* ---------- الوضع الليلي ---------- */
+[data-theme="dark"] .pd-safety-note--high {
+  background: #3b181a;
+  border-color: #7f1d1d;
+  color: #fecaca;
+}
+
+[data-theme="dark"] .pd-safety-note--high .pd-safety-icon {
+  background: rgba(220, 38, 38, 0.2);
+  color: #f87171;
+}
+
+[data-theme="dark"] .pd-safety-note--moderate {
+  background: #38250f;
+  border-color: #78350f;
+  color: #fef3c7;
+}
+
+[data-theme="dark"] .pd-safety-note--moderate .pd-safety-icon {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .pd-alternatives-section {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .pd-alternatives-sub {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .pd-alt-card {
+  background: #1b3a6b;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .pd-alt-card:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .pd-alt-icon {
+  background: rgba(255, 255, 255, 0.08);
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .pd-alt-name {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .pd-alt-brand {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .pd-alt-btn--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .pd-alt-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #38bdf8;
+}
+
+@media (max-width: 640px) {
+  .pd-alt-actions {
+    margin-inline-start: 0;
+    width: 100%;
+  }
+
+  .pd-alt-actions .pd-alt-btn {
+    flex: 1;
   }
 }

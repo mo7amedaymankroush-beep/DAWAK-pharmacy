@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
-import { AlertTriangle, BadgeCheck, Ban, Check, Clock3, MapPin, Minus, PackageCheck, Pill, Plus, ShoppingBag, Store, Trash2, LayoutGrid, ListOrdered, History, ChevronRight, Truck } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, Clock3, MapPin, MessageSquareWarning, Minus, PackageCheck, Pill, Plus, ShieldAlert, ShieldCheck, ShoppingBag, Stethoscope, Store, Trash2, LayoutGrid, ListOrdered, History, ChevronRight, Truck } from "lucide-react";
 import { Repeat, UserRound } from "lucide-react";
 import { getCustomerOrders, getCheckoutPharmacyOptions } from "../api/ordersApi";
 import { normalizePhone } from "../api/sessionApi";
 import { ORDER_STATUS_LABELS as statusLabels } from "../utils/statusLabels";
 import { handleWhatsAppSupport } from "../components/WhatsAppSupport";
+import { checkCartInteractions, buildConsultationQuestion } from "../utils/drugInteractions";
 import "./CartPage.css";
 
 const currency = (amount) => `${Number(amount || 0).toLocaleString("ar-EG")} ج.م`;
@@ -54,6 +55,7 @@ export default function CartPage({
   onBack,
   onTrackOrder,
   onContinueShopping,
+  onConsultPharmacist,
 }) {
   const [customer, setCustomer] = useState({
     name: customerName,
@@ -113,6 +115,11 @@ export default function CartPage({
   const checkoutDiscount = Number((checkoutSubtotal * (monthlyRepeat ? 0.05 : 0)).toFixed(2));
   const checkoutTotal = Number((checkoutSubtotal + checkoutDeliveryFee - checkoutDiscount).toFixed(2));
   const canConfirm = Boolean(selectedPharmacy?.canFulfill && delivery?.available && !pharmacyLoading && !submitting);
+
+  // فاحص التفاعلات الدوائية الذكي (Drug Interaction Check)
+  const interactionCheck = useMemo(() => {
+    return checkCartInteractions(cart);
+  }, [cart]);
 
   function updateCustomer(event) {
     setCustomer((current) => ({
@@ -266,6 +273,73 @@ export default function CartPage({
           </section>
 
           <aside className="checkout-panel">
+            {/* بطاقة فاحص التفاعلات الدوائية الذكي */}
+            {cart.length >= 2 && (
+              <div className="cart-interaction-container">
+                {interactionCheck.hasInteractions ? (
+                  <div
+                    className={`cart-interaction-alert cart-interaction-alert--${interactionCheck.maxSeverity}`}
+                    role="alert"
+                  >
+                    <div className="cart-interaction-head">
+                      <span className="cart-interaction-icon" aria-hidden="true">
+                        <ShieldAlert size={20} />
+                      </span>
+                      <div>
+                        <h3>
+                          {interactionCheck.maxSeverity === "high"
+                            ? "تنبيه طبي: تعارض دوائي عالي الخطورة ⚠️"
+                            : "تنبيه طبي: تفاعل دوائي ملحوظ ⚠️"}
+                        </h3>
+                        <p className="cart-interaction-sub">
+                          تم فحص محتويات السلة ووُجد {interactionCheck.count}{" "}
+                          {interactionCheck.count === 1 ? "تعارض مسجل" : "تعارضات مسجلة"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <ul className="cart-interaction-list">
+                      {interactionCheck.interactions.map((it) => (
+                        <li key={it.id} className="cart-interaction-item">
+                          <div className="cart-interaction-item-title">
+                            <strong>{it.drugA}</strong>
+                            <span className="cart-interaction-cross">مع</span>
+                            <strong>{it.drugB}</strong>
+                          </div>
+                          <p className="cart-interaction-desc">{it.description}</p>
+                          <p className="cart-interaction-rec">
+                            <strong>التوصية: </strong>
+                            <span>{it.recommendation}</span>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <button
+                      type="button"
+                      className="cart-consult-btn"
+                      onClick={() => {
+                        const question = buildConsultationQuestion(interactionCheck.interactions);
+                        onConsultPharmacist?.(question, "استفسار عن تفاعل دوائي");
+                      }}
+                    >
+                      <Stethoscope size={15} />
+                      استشر الصيدلي الآن
+                    </button>
+                  </div>
+                ) : (
+                  <div className="cart-interaction-safe" role="status">
+                    <span className="cart-interaction-safe-icon" aria-hidden="true">
+                      <ShieldCheck size={17} />
+                    </span>
+                    <p>
+                      تم فحص التفاعلات الدوائية: لا توجد تعارضات مسجلة بين أصناف السلة ✓
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
             <h2>مراجعة الطلب والتوصيل</h2>
             <form className="info-form" onSubmit={submit}>
               <label>

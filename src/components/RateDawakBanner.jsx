@@ -113,10 +113,23 @@ export default function RateDawakBanner({ customerName }) {
     ).toFixed(1);
   }, [ratings]);
 
-  const latest = useMemo(
-    () => [...ratings].sort((a, b) => b.date - a.date).slice(0, 3),
-    [ratings],
-  );
+  // فلترة التقييمات الإيجابية الحقيقية والمفيدة للعرض في الصفحة الرئيسية (4 أو 5 نجوم فأكثر مع استبعاد العشوائي والسلبي)
+  const latest = useMemo(() => {
+    const invalidWords = ["جاضض", "سيء", "تعبان", "زفت", "وحش", "نصب", "تجربة سيئة", "test", "تست", "تجربة"];
+    return [...ratings]
+      .filter((item) => {
+        // تقييم مرتفع (4 نجوم فأكثر من 7 أو من 5)
+        if (Number(item.stars) < 4) return false;
+        const text = String(item.comment || "").trim().toLowerCase();
+        // يستبعد الكلمات العشوائية أو الهجومية السلبية
+        if (invalidWords.some((word) => text.includes(word))) return false;
+        // يستبعد التعليقات القصيرة جداً المكونة من رموز أو حرف واحد
+        if (text.length > 0 && text.length < 3) return false;
+        return true;
+      })
+      .sort((a, b) => b.date - a.date)
+      .slice(0, 3);
+  }, [ratings]);
 
   function submitRating() {
     if (!stars) return;

@@ -24,7 +24,7 @@ export const chronicProducts = [
   },
   {
     id: 103,
-    name: "بيتا بлокر",
+    name: "بيتا بلوكر",
     company: "أبيف",
     size: "25 مجم",
     activeIngredient: "metoprolol",

@@ -10,6 +10,32 @@
   width: 100%;
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* النقوش والزخرفة النباتية العلاجية لكارت التأمين الطبي */
+.insurance-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.08;
+  background-image:
+    /* فرع أوراق شجر نباتية متناسقة في الزاوية العلوية يسار */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' d='M20 120 C 35 90, 60 55, 115 25'/%3E%3Cpath fill='%2338bdf8' d='M115 25 C 105 18, 88 22, 92 34 C 96 44, 112 33, 115 25 Z'/%3E%3Cpath fill='%2338bdf8' d='M82 48 C 68 40, 56 48, 62 58 C 68 67, 82 56, 82 48 Z'/%3E%3Cpath fill='%23ffffff' d='M95 41 C 108 34, 118 42, 112 52 C 106 60, 94 48, 95 41 Z' opacity='0.8'/%3E%3Cpath fill='%2338bdf8' d='M62 68 C 48 62, 38 72, 45 81 C 52 89, 64 76, 62 68 Z'/%3E%3Cpath fill='%23ffffff' d='M74 60 C 87 54, 96 64, 90 73 C 84 81, 73 68, 74 60 Z' opacity='0.8'/%3E%3Cpath fill='%2338bdf8' d='M44 89 C 32 85, 24 96, 31 103 C 38 110, 48 97, 44 89 Z'/%3E%3Ccircle cx='118' cy='22' r='3.5' fill='%2338bdf8'/%3E%3C/svg%3E"),
+    /* أوراق نباتية علاجية ناعمة في الزاوية السفلية يمين */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='95' viewBox='0 0 150 95'%3E%3Cpath fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' d='M135 80 C 105 70, 70 55, 20 40'/%3E%3Cpath fill='%2338bdf8' d='M20 40 C 27 30, 43 33, 39 45 C 35 55, 21 46, 20 40 Z'/%3E%3Cpath fill='%23ffffff' d='M52 47 C 58 35, 72 39, 67 51 C 62 61, 50 54, 52 47 Z' opacity='0.8'/%3E%3Cpath fill='%2338bdf8' d='M46 51 C 38 63, 48 75, 58 69 C 67 63, 54 50, 46 51 Z'/%3E%3Cpath fill='%23ffffff' d='M84 57 C 90 46, 104 49, 100 60 C 95 70, 82 64, 84 57 Z' opacity='0.8'/%3E%3Cpath fill='%2338bdf8' d='M77 61 C 70 72, 80 84, 90 78 C 98 72, 85 60, 77 61 Z'/%3E%3Ccircle cx='16' cy='39' r='3' fill='%2338bdf8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: top -10px left -10px, bottom -6px right -8px;
+  background-size: 125px 125px, 140px 88px;
+}
+
+.insurance-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* --- الرأس: أيقونة + شارة --- */

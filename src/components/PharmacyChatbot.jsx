@@ -20,6 +20,9 @@ import {
   audienceLabels,
 } from "../data/chatbotKnowledge";
 import { saveConsultation, formatConsultationMessage } from "../api/consultationsApi";
+import { suggestProductsForSymptom } from "../utils/symptomMatcher";
+import { getIndication } from "../utils/productIndication";
+import money from "../utils/money";
 import { openWhatsAppMessage } from "./WhatsAppSupport";
 import "./pharmacy-chatbot.css";
 
@@ -51,6 +54,8 @@ export default function PharmacyChatbot({
   initialOpen = false,
   open: openProp,
   onOpenChange,
+  onAddToCart,
+  onOpenProduct,
 }) {
   const [internalOpen, setInternalOpen] = useState(initialOpen || fullPage);
   const controlled = openProp !== undefined;
@@ -67,6 +72,8 @@ export default function PharmacyChatbot({
   const [answers, setAnswers] = useState({});
   const [draft, setDraft] = useState("");
   const [savedRecord, setSavedRecord] = useState(null);
+  // حالة المطابقة الذكية للأعراض (كتابة حرة)
+  const [matchedSymptom, setMatchedSymptom] = useState("");
 
   const timers = useRef([]);
   const scrollRef = useRef(null);
@@ -138,12 +145,30 @@ export default function PharmacyChatbot({
     setAnswers({});
     setSavedRecord(null);
 
+    // مطابقة ذكية مبكرة حسب اسم المجموعة/التسمية
+    const suggestion = suggestProductsForSymptom(
+      `${group.label} ${group.intro} ${group.tips.join(" ")}`,
+    );
+    setMatchedSymptom(group.label);
+
     pushUser(group.label);
     setTyping(true);
 
     schedule(() => {
       setTyping(false);
       appendMessage({ role: BOT, text: group.intro });
+
+      // إرشاد صيدلي أولي + بطاقات أدوية مقترحة
+      if (suggestion) {
+        schedule(() => {
+          appendMessage({
+            role: BOT,
+            text: suggestion.advice,
+            suggestions: suggestion.products,
+          });
+        }, 500);
+      }
+
       schedule(() => {
         setTyping(true);
         schedule(() => {
@@ -179,6 +204,22 @@ export default function PharmacyChatbot({
     setDraft("");
 
     const nextAnswers = { ...answers, [question.id]: clean };
+
+    // مطابقة الأعراض الذكية من إجابة المستخدم الحرة
+    if (question.id === "symptoms" && clean) {
+      const suggestion = suggestProductsForSymptom(clean);
+      if (suggestion) {
+        setMatchedSymptom(clean);
+        schedule(() => {
+          appendMessage({
+            role: BOT,
+            text: suggestion.advice,
+            suggestions: suggestion.products,
+          });
+        }, 450);
+      }
+    }
+
     setAnswers(nextAnswers);
 
     const nextIndex = Object.keys(nextAnswers).length;
@@ -197,7 +238,7 @@ export default function PharmacyChatbot({
           questionId: nextQuestion.id,
         });
         inputRef.current?.focus();
-      }, 750);
+      }, 1100);
       return;
     }
 
@@ -245,7 +286,9 @@ export default function PharmacyChatbot({
       const record = saveConsultation({
         symptomGroupId: activeGroup,
         symptomLabel: groupMap[activeGroup]?.label,
-        symptoms: answers.symptoms,
+        symptoms: matchedSymptom
+          ? `${answers.symptoms} (مطابقة أعراض: ${matchedSymptom})`
+          : answers.symptoms,
         audience: answers.audience,
         history: answers.history,
         phone,
@@ -290,6 +333,7 @@ export default function PharmacyChatbot({
     setAnswers({});
     setDraft("");
     setSavedRecord(null);
+    setMatchedSymptom("");
     schedule(() => pushBot(chatbotGreeting.welcome, 200), 60);
   }
 
@@ -360,6 +404,8 @@ export default function PharmacyChatbot({
                 savedRecord={savedRecord}
                 onSendToPharmacist={sendToPharmacist}
                 onWhatsApp={continueOnWhatsApp}
+                onAddToCart={onAddToCart}
+                onOpenProduct={onOpenProduct}
               />
             ))}
 
@@ -452,7 +498,14 @@ export default function PharmacyChatbot({
 /* -------------------------------------------------------------------------- */
 /*                              فقاعة رسالة واحدة                              */
 /* -------------------------------------------------------------------------- */
-function ChatBubble({ message, savedRecord, onSendToPharmacist, onWhatsApp }) {
+function ChatBubble({
+  message,
+  savedRecord,
+  onSendToPharmacist,
+  onWhatsApp,
+  onAddToCart,
+  onOpenProduct,
+}) {
   const isBot = message.role === BOT;
 
   return (
@@ -465,6 +518,15 @@ function ChatBubble({ message, savedRecord, onSendToPharmacist, onWhatsApp }) {
         <p>{message.text}</p>
 
         {message.hint && <span className="chatbot-bubble-hint">{message.hint}</span>}
+
+        {/* بطاقات الأدوية المقترحة (مطابقة الأعراض الذكية) */}
+        {message.suggestions && message.suggestions.length > 0 && (
+          <ProductSuggestions
+            products={message.suggestions}
+            onAddToCart={onAddToCart}
+            onOpenProduct={onOpenProduct}
+          />
+        )}
 
         {message.tips && (
           <ul className="chatbot-tips">
@@ -484,6 +546,52 @@ function ChatBubble({ message, savedRecord, onSendToPharmacist, onWhatsApp }) {
           />
         )}
       </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                     بطاقات الأدوية المقترحة حسب الأعراض                     */
+/* -------------------------------------------------------------------------- */
+function ProductSuggestions({ products, onAddToCart, onOpenProduct }) {
+  if (!products?.length) return null;
+
+  return (
+    <div className="chatbot-suggestions">
+      <span className="chatbot-suggestions-title">
+        <Pill size={13} /> اقتراحات مناسبة لحالتك
+      </span>
+      <ul className="chatbot-suggestions-list">
+        {products.map((product) => (
+          <li key={product.id} className="chatbot-suggest-card">
+            <div className="chatbot-suggest-info">
+              <strong dir="auto">{product.name}</strong>
+              <small dir="auto">
+                {product.brand} · {getIndication(product)}
+              </small>
+              <span className="chatbot-suggest-price">{money(product.price)}</span>
+            </div>
+            <div className="chatbot-suggest-actions">
+              {onOpenProduct && (
+                <button
+                  type="button"
+                  className="chatbot-suggest-btn chatbot-suggest-btn--ghost"
+                  onClick={() => onOpenProduct(product)}
+                >
+                  معاينة
+                </button>
+              )}
+              <button
+                type="button"
+                className="chatbot-suggest-btn chatbot-suggest-btn--primary"
+                onClick={() => onAddToCart?.(product)}
+              >
+                إضافة للعربة
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
