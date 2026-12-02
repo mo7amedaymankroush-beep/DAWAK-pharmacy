@@ -787,3 +787,186 @@
 [data-theme="dark"] .cart-interaction-safe-icon {
   color: #34d399;
 }
+
+
+/* ============================================================
+   برنامج ولاء دواك (DAWAK Loyalty Discount) في صفحة العربة
+   ============================================================ */
+.loyalty-reward-toggle {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1.5px solid #fcd34d;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  cursor: pointer;
+  font: inherit;
+  text-align: right;
+  width: 100%;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.loyalty-reward-toggle:hover {
+  border-color: #f59e0b;
+}
+
+.loyalty-reward-toggle.is-active {
+  border-color: #059669;
+  background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+}
+
+.loyalty-reward-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #fde68a;
+  color: #b45309;
+}
+
+.loyalty-reward-toggle.is-active .loyalty-reward-mark {
+  background: #059669;
+  color: #ffffff;
+}
+
+.loyalty-reward-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.loyalty-reward-text strong {
+  color: #06483f;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.loyalty-reward-text small {
+  color: #4b5563;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.loyalty-reward-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.loyalty-progress-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #f6fbf9;
+}
+
+.loyalty-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #06483f;
+}
+
+.loyalty-progress-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.loyalty-progress-head svg {
+  color: #0d9488;
+}
+
+.loyalty-mini-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(7, 94, 80, 0.12);
+  overflow: hidden;
+}
+
+.loyalty-mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(270deg, #075e50 0%, #10b981 100%);
+  transition: width 0.3s ease;
+}
+
+.loyalty-progress-box small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.order-totals .is-loyalty-discount span {
+  color: #047857;
+  font-weight: 800;
+}
+
+.order-totals .is-loyalty-discount strong {
+  color: #059669;
+}
+
+.cart-success-loyalty {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 13px;
+}
+
+[data-theme="dark"] .loyalty-reward-toggle {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.45) 0%, rgba(17, 58, 52, 0.75) 100%);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+[data-theme="dark"] .loyalty-reward-toggle.is-active {
+  border-color: #34d399;
+  background: linear-gradient(135deg, rgba(6, 95, 70, 0.65) 0%, rgba(120, 53, 15, 0.4) 100%);
+}
+
+[data-theme="dark"] .loyalty-reward-text strong {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .loyalty-reward-text small {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .loyalty-progress-box {
+  background: rgba(15, 23, 42, 0.45);
+  border-color: rgba(94, 234, 212, 0.22);
+}
+
+[data-theme="dark"] .loyalty-progress-head {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .loyalty-progress-box small {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .loyalty-mini-track {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .order-totals .is-loyalty-discount span,
+[data-theme="dark"] .order-totals .is-loyalty-discount strong {
+  color: #34d399;
+}

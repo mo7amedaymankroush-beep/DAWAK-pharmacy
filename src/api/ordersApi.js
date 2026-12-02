@@ -3,6 +3,7 @@ import { pharmacies } from "../data/pharmacies";
 import { consumePharmacyInventory, getCheckoutPharmacies, restorePharmacyInventory } from "./pharmaciesApi";
 import { getDemoOrders } from "./mockApi";
 import { readSession as readCustomerSession } from "./customerApi";
+import { calculateLoyaltyDiscount, getCustomerLoyaltyStatus } from "../utils/loyaltyProgram";
 
 const ORDER_STORAGE_KEY = "dawak-orders";
 const DEMO_DISCOUNT_PERCENT = 0;
@@ -48,7 +49,14 @@ export async function getCheckoutPharmacyOptions(items, area = "") {
 }
 
 async function createOrder(orderRequest) {
-  const { customer, items: requestedItems, pharmacyId, orderSource = "cart" } = orderRequest || {};
+  const {
+    customer,
+    items: requestedItems,
+    pharmacyId,
+    orderSource = "cart",
+    applyLoyaltyDiscount = false,
+    monthlyRepeat = false,
+  } = orderRequest || {};
   if (!customer?.name?.trim() || !customer?.phone?.trim() || !customer?.address?.trim()) {
     throw new Error("أدخل الاسم ورقم الهاتف وعنوان التوصيل كاملًا.");
   }
@@ -86,6 +94,14 @@ async function createOrder(orderRequest) {
     throw new Error(`تغير المخزون قبل التأكيد: ${inventoryResult.unavailable.map((item) => `${item.name} (المتاح ${item.availableQuantity})`).join("، ")}`);
   }
 
+  const sessionCustomerId = (() => {
+    try {
+      return readCustomerSession()?.customerId || null;
+    } catch {
+      return null;
+    }
+  })();
+
   const items = pharmacy.items.map(({ productId, name, quantity, unitPrice, lineTotal }) => ({
     productId,
     name,
@@ -94,7 +110,15 @@ async function createOrder(orderRequest) {
     lineTotal,
   }));
   const subtotal = Number(items.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2));
-  const discount = Number((subtotal * DEMO_DISCOUNT_PERCENT / 100).toFixed(2));
+  const loyaltyStatus = getCustomerLoyaltyStatus({
+    customerId: sessionCustomerId || "",
+    phone: customer.phone,
+  });
+  const canRedeemLoyalty = Boolean(applyLoyaltyDiscount && loyaltyStatus.isRewardUnlocked);
+  const loyaltyDiscount = canRedeemLoyalty ? calculateLoyaltyDiscount(subtotal, true) : 0;
+  const monthlyDiscount = monthlyRepeat ? Number((subtotal * 0.05).toFixed(2)) : 0;
+  const baseDiscount = Number(((subtotal * DEMO_DISCOUNT_PERCENT) / 100).toFixed(2));
+  const discount = Number(Math.min(subtotal, baseDiscount + loyaltyDiscount + monthlyDiscount).toFixed(2));
   const deliveryFee = Number(delivery.fee);
   const total = Number((subtotal + deliveryFee - discount).toFixed(2));
   const existingOrders = readOrders();
@@ -104,13 +128,7 @@ async function createOrder(orderRequest) {
     id,
     orderId: id,
     // معرّف حساب العميل — يربط الطلب بملفه في صفحة الحساب
-    customerId: (() => {
-      try {
-        return readCustomerSession()?.customerId || null;
-      } catch {
-        return null;
-      }
-    })(),
+    customerId: sessionCustomerId,
     customer: {
       name: customer.name.trim(),
       phone: customer.phone.trim(),
@@ -130,6 +148,9 @@ async function createOrder(orderRequest) {
     deliveryFee,
     subtotal,
     discount,
+    loyaltyDiscount,
+    monthlyDiscount,
+    loyaltyRedeemed: canRedeemLoyalty,
     total,
     status: "pending",
     statusHistory: [{ status: "pending", at: createdAt }],

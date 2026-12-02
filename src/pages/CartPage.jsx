@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, Clock3, MapPin, MessageSquareWarning, Minus, PackageCheck, Pill, Plus, ShieldAlert, ShieldCheck, ShoppingBag, Stethoscope, Store, Trash2, LayoutGrid, ListOrdered, History, ChevronRight, Truck } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, Clock3, Gift, MapPin, MessageSquareWarning, Minus, PackageCheck, Pill, Plus, ShieldAlert, ShieldCheck, ShoppingBag, Stethoscope, Store, Trash2, LayoutGrid, ListOrdered, History, ChevronRight, Truck } from "lucide-react";
 import { Repeat, UserRound } from "lucide-react";
 import { getCustomerOrders, getCheckoutPharmacyOptions } from "../api/ordersApi";
 import { normalizePhone } from "../api/sessionApi";
+import { readSession as readCustomerSession } from "../api/customerApi";
 import { ORDER_STATUS_LABELS as statusLabels } from "../utils/statusLabels";
 import { handleWhatsAppSupport } from "../components/WhatsAppSupport";
 import { checkCartInteractions, buildConsultationQuestion } from "../utils/drugInteractions";
+import { calculateLoyaltyDiscount, getCustomerLoyaltyStatus } from "../utils/loyaltyProgram";
 import "./CartPage.css";
 
 const currency = (amount) => `${Number(amount || 0).toLocaleString("ar-EG")} ج.م`;
@@ -48,6 +50,7 @@ export default function CartPage({
   checkoutError,
   orderConfirmation,
   orderSource = "cart",
+  customerId = "",
   initialPharmacyId = null,
   customerPhone = "",
   customerName = "",
@@ -67,6 +70,44 @@ export default function CartPage({
   const [pharmacyLoading, setPharmacyLoading] = useState(false);
   const [selectedPharmacyId, setSelectedPharmacyId] = useState(initialPharmacyId ? Number(initialPharmacyId) : null);
   const [pharmacyError, setPharmacyError] = useState("");
+  const [loyaltyTick, setLoyaltyTick] = useState(0);
+
+  useEffect(() => {
+    const refreshLoyalty = () => setLoyaltyTick((tick) => tick + 1);
+    const onStorage = (event) => {
+      if (event.key === "dawak-orders") refreshLoyalty();
+    };
+    window.addEventListener("dawak:orders-updated", refreshLoyalty);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("dawak:orders-updated", refreshLoyalty);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  const activeCustomerId = useMemo(() => {
+    if (customerId) return customerId;
+    try {
+      return readCustomerSession()?.customerId || "";
+    } catch {
+      return "";
+    }
+  }, [customerId]);
+
+  const loyaltyStatus = useMemo(
+    () =>
+      getCustomerLoyaltyStatus({
+        customerId: activeCustomerId,
+        phone: customer.phone || customerPhone,
+      }),
+    [activeCustomerId, customer.phone, customerPhone, loyaltyTick],
+  );
+
+  const [applyLoyalty, setApplyLoyalty] = useState(loyaltyStatus.isRewardUnlocked);
+
+  useEffect(() => {
+    setApplyLoyalty(loyaltyStatus.isRewardUnlocked);
+  }, [loyaltyStatus.isRewardUnlocked]);
 
   // بيانات الحساب المسجّل تملأ نموذج التوصيل تلقائيًا (دون الكتابة فوق ما كتبه العميل)
   useEffect(() => {
@@ -112,7 +153,10 @@ export default function CartPage({
   const delivery = selectedPharmacy?.delivery || null;
   const checkoutSubtotal = selectedPharmacy?.subtotal ?? subtotal;
   const checkoutDeliveryFee = delivery?.fee ?? 0;
-  const checkoutDiscount = Number((checkoutSubtotal * (monthlyRepeat ? 0.05 : 0)).toFixed(2));
+  const loyaltyDiscountApplied = Boolean(loyaltyStatus.isRewardUnlocked && applyLoyalty);
+  const loyaltyDiscountAmount = calculateLoyaltyDiscount(checkoutSubtotal, loyaltyDiscountApplied);
+  const monthlyDiscountAmount = monthlyRepeat ? Number((checkoutSubtotal * 0.05).toFixed(2)) : 0;
+  const checkoutDiscount = Number(Math.min(checkoutSubtotal, loyaltyDiscountAmount + monthlyDiscountAmount).toFixed(2));
   const checkoutTotal = Number((checkoutSubtotal + checkoutDeliveryFee - checkoutDiscount).toFixed(2));
   const canConfirm = Boolean(selectedPharmacy?.canFulfill && delivery?.available && !pharmacyLoading && !submitting);
 
@@ -145,6 +189,8 @@ export default function CartPage({
     onCheckout(customer, {
       pharmacyId: selectedPharmacy.id,
       orderSource,
+      applyLoyaltyDiscount: loyaltyDiscountApplied,
+      monthlyRepeat,
     });
   }
 
@@ -157,6 +203,12 @@ export default function CartPage({
           <h1>طلبك قيد المراجعة</h1>
           <p>رقم الطلب: <strong>#{orderConfirmation.id}</strong></p>
           <p>الإجمالي: <strong>{currency(orderConfirmation.total)}</strong></p>
+          {orderConfirmation.loyaltyRedeemed && (
+            <p className="cart-success-loyalty">
+              🎁 تم تطبيق خصم برنامج ولاء دواك (15%) بقيمة{" "}
+              <strong>{currency(orderConfirmation.loyaltyDiscount || orderConfirmation.discount)}</strong>
+            </p>
+          )}
           <p>سيظهر الطلب لدى الصيدلي لمراجعته وتجهيزه.</p>
           {orderConfirmation.pharmacy && <p>الصيدلية: <strong>{orderConfirmation.pharmacy.name}</strong></p>}
           {orderConfirmation.deliveryService && <p>التوصيل: {currency(orderConfirmation.deliveryFee)} · خلال {orderConfirmation.deliveryService.estimatedMinutes} دقيقة تقريبًا <small>(تقدير تجريبي)</small></p>}
@@ -355,6 +407,62 @@ export default function CartPage({
                 <textarea name="address" rows="3" value={customer.address} onChange={updateCustomer} required maxLength={500} />
               </label>
 
+              {loyaltyStatus.isRewardUnlocked ? (
+                <button
+                  type="button"
+                  className={`loyalty-reward-toggle${applyLoyalty ? " is-active" : ""}`}
+                  onClick={() => setApplyLoyalty((current) => !current)}
+                  aria-pressed={applyLoyalty}
+                >
+                  <span className="loyalty-reward-mark">
+                    <Gift size={15} />
+                  </span>
+                  <span className="loyalty-reward-text">
+                    <strong>🎁 مكافأة برنامج ولاء دواك جاهزة!</strong>
+                    <small>
+                      {applyLoyalty
+                        ? `تم تفعيل خصم ${loyaltyStatus.discountPercent}% تلقائيًا على هذا الطلب`
+                        : `اضغط لتفعيل خصم ${loyaltyStatus.discountPercent}% بعد إكمال ${loyaltyStatus.target} طلبات`}
+                    </small>
+                  </span>
+                  <span className="loyalty-reward-badge">-{loyaltyStatus.discountPercent}%</span>
+                </button>
+              ) : (
+                <div className="loyalty-progress-box" aria-label="تقدم برنامج ولاء دواك">
+                  <div className="loyalty-progress-head">
+                    <span>
+                      <Gift size={14} /> برنامج ولاء دواك 🎁
+                    </span>
+                    <strong dir="ltr">
+                      {loyaltyStatus.progressOrders} / {loyaltyStatus.target}
+                    </strong>
+                  </div>
+                  <div
+                    className="loyalty-mini-track"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={loyaltyStatus.target}
+                    aria-valuenow={loyaltyStatus.progressOrders}
+                  >
+                    <div
+                      className="loyalty-mini-fill"
+                      style={{ width: `${loyaltyStatus.progressPercent}%` }}
+                    />
+                  </div>
+                  <small>
+                    متبقي {loyaltyStatus.remainingOrders}{" "}
+                    {loyaltyStatus.remainingOrders === 1
+                      ? "طلب"
+                      : loyaltyStatus.remainingOrders === 2
+                        ? "طلبان"
+                        : loyaltyStatus.remainingOrders <= 10
+                          ? "طلبات"
+                          : "طلب"}{" "}
+                    للحصول على خصم {loyaltyStatus.discountPercent}%
+                  </small>
+                </div>
+              )}
+
               <button
                 type="button"
                 className={`monthly-repeat-toggle${monthlyRepeat ? " is-active" : ""}`}
@@ -372,10 +480,24 @@ export default function CartPage({
               <div className="order-totals">
                 <div><span>قيمة المنتجات لدى الصيدلية</span><strong>{currency(checkoutSubtotal)}</strong></div>
                 <div><span>رسوم التوصيل الموحد</span><strong>{delivery?.available ? currency(checkoutDeliveryFee) : "غير متاح"}</strong></div>
-                <div className={monthlyRepeat ? "is-monthly-discount" : ""}>
-                  <span>{monthlyRepeat ? "خصم الروشتة الشهرية (5%)" : "الخصم التجريبي"}</span>
-                  <strong>- {currency(checkoutDiscount)}</strong>
-                </div>
+                {loyaltyDiscountAmount > 0 && (
+                  <div className="is-loyalty-discount">
+                    <span>خصم برنامج ولاء دواك ({loyaltyStatus.discountPercent}%) 🎁</span>
+                    <strong>- {currency(loyaltyDiscountAmount)}</strong>
+                  </div>
+                )}
+                {monthlyDiscountAmount > 0 && (
+                  <div className="is-monthly-discount">
+                    <span>خصم الروشتة الشهرية (5%)</span>
+                    <strong>- {currency(monthlyDiscountAmount)}</strong>
+                  </div>
+                )}
+                {loyaltyDiscountAmount === 0 && monthlyDiscountAmount === 0 && (
+                  <div>
+                    <span>الخصم التجريبي</span>
+                    <strong>- {currency(checkoutDiscount)}</strong>
+                  </div>
+                )}
                 <div className="order-grand-total"><span>الإجمالي</span><strong>{currency(checkoutTotal)}</strong></div>
               </div>
 

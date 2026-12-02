@@ -311,6 +311,8 @@ export default function App() {
         items: cart.map((item) => ({ productId: item.id, quantity: item.quantity })),
         pharmacyId: options.pharmacyId ?? null,
         orderSource: options.orderSource || "cart",
+        applyLoyaltyDiscount: Boolean(options.applyLoyaltyDiscount),
+        monthlyRepeat: Boolean(options.monthlyRepeat),
       });
       // الطلب يُربط بحساب العميل؛ ونحفظ عنوان التوصيل تلقائيًا في ملفه
       if (customerId && customer?.address?.trim()) {
@@ -528,6 +530,7 @@ export default function App() {
           submitting={checkoutState.submitting}
           checkoutError={checkoutState.error}
           orderConfirmation={checkoutState.confirmation}
+          customerId={customerId}
           customerPhone={userPhone}
           customerName={customer?.fullName || ""}
           customerAddress={(() => {

@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Eye,
   FileText,
+  Gift,
   Home,
   LocateFixed,
   MapPin,
@@ -60,6 +61,7 @@ import {
   orderStatusTone,
   reservationStatusTone,
 } from "../utils/statusLabels";
+import { calculateLoyaltyProgress } from "../utils/loyaltyProgram";
 import "./CustomerProfilePage.css";
 
 const currency = (amount) =>
@@ -222,6 +224,7 @@ export default function CustomerProfilePage({
 
   const orders = records.orders || [];
   const reservations = records.reservations || [];
+  const loyalty = useMemo(() => calculateLoyaltyProgress(orders), [orders]);
   const activeOrders = orders.filter(
     (order) =>
       !["delivered", "cancelled", "unavailable", "rejected"].includes(
@@ -532,7 +535,75 @@ export default function CustomerProfilePage({
 
       {/* ---------------- البيانات الشخصية ---------------- */}
       {tab === "personal" && (
-        <section className="profile-panel" role="tabpanel">
+        <>
+          {/* بطاقة برنامج ولاء دواك */}
+          <section
+            className={`profile-loyalty-card${loyalty.isRewardUnlocked ? " is-unlocked" : ""}`}
+            aria-label="برنامج ولاء دواك"
+          >
+            <div className="profile-loyalty-top">
+              <div className="profile-loyalty-title-wrap">
+                <span className="profile-loyalty-icon" aria-hidden="true">
+                  <Gift size={20} />
+                </span>
+                <div>
+                  <h2>برنامج ولاء دواك 🎁</h2>
+                  <p>
+                    {loyalty.isRewardUnlocked
+                      ? `مبروك! أكملت ${loyalty.target} طلبات واستحققت خصم ${loyalty.discountPercent}% على طلبك القادم من العربة.`
+                      : `اطلب ${loyalty.target} مرات واحصل على خصم ${loyalty.discountPercent}% — متبقي ${loyalty.remainingOrders} ${loyalty.remainingOrders === 1 ? "طلب" : loyalty.remainingOrders === 2 ? "طلبان" : loyalty.remainingOrders <= 10 ? "طلبات" : "طلب"}`}
+                  </p>
+                </div>
+              </div>
+              <div className="profile-loyalty-badge">
+                <strong dir="ltr">
+                  {loyalty.progressOrders} / {loyalty.target}
+                </strong>
+                <span>
+                  {loyalty.isRewardUnlocked
+                    ? `خصم ${loyalty.discountPercent}% جاهز`
+                    : "طلبات"}
+                </span>
+              </div>
+            </div>
+
+            <div
+              className="profile-loyalty-track"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={loyalty.target}
+              aria-valuenow={loyalty.progressOrders}
+              aria-label="شريط التقدم في برنامج ولاء دواك"
+            >
+              <div
+                className="profile-loyalty-fill"
+                style={{ width: `${loyalty.progressPercent}%` }}
+              />
+            </div>
+
+            <div className="profile-loyalty-scale">
+              <span>0</span>
+              <span>5 طلبات</span>
+              <span>
+                {loyalty.target} طلبات · خصم {loyalty.discountPercent}%
+              </span>
+            </div>
+
+            {loyalty.isRewardUnlocked && onGoCart && (
+              <div className="profile-loyalty-cta">
+                <button
+                  type="button"
+                  className="profile-btn profile-btn--primary"
+                  onClick={onGoCart}
+                >
+                  <ShoppingBag size={15} />
+                  استخدم خصم {loyalty.discountPercent}% الآن في العربة
+                </button>
+              </div>
+            )}
+          </section>
+
+          <section className="profile-panel" role="tabpanel">
           <div className="profile-panel-head">
             <h2>
               <UserRound size={18} /> البيانات الشخصية
@@ -824,6 +895,7 @@ export default function CustomerProfilePage({
             )}
           </div>
         </section>
+        </>
       )}
 
       {/* ---------------- الروشتات المحفوظة ---------------- */}
