@@ -1048,3 +1048,170 @@
 }
 
 
+
+/* ---------- قسم العناوين المدمج داخل البيانات الشخصية ---------- */
+.profile-embedded-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  gap: 14px;
+}
+
+.profile-embedded-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-embedded-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.profile-embedded-title svg {
+  color: #0d9488;
+}
+
+.profile-embedded-desc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* ---------- تبويب استشاراتي ---------- */
+.profile-consult-head-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-consult-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-consult-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(246, 251, 249, 0.6);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.profile-consult-card:hover {
+  border-color: #9edac7;
+  box-shadow: 0 8px 20px rgba(6, 72, 63, 0.07);
+}
+
+.profile-consult-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.profile-consult-title-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-consult-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #eaf6f1;
+  color: #075e50;
+}
+
+.profile-consult-top h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.profile-consult-question {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.profile-consult-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.profile-consult-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-consult-date svg {
+  color: #0d9488;
+}
+
+.profile-consult-reply-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #0f8a63;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.profile-consult-reply-box {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #e6f7ef;
+  border: 1px solid #b7ebd5;
+  display: grid;
+  gap: 4px;
+}
+
+.profile-consult-reply-box strong {
+  color: #0f8a63;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.profile-consult-reply-box p {
+  margin: 0;
+  color: #123d38;
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}

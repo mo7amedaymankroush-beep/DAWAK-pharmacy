@@ -5,6 +5,8 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Clock3,
   MapPin,
@@ -86,6 +88,7 @@ function alertAsCartItem(alert) {
 
 export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse }) {
   const toast = useToast();
+  const [activeTab, setActiveTab] = useState("orders"); // orders | alerts | reservations
   const [phone, setPhone] = useState(() => getSessionPhone());
   const [customer, setCustomer] = useState(() => readCustomerSession());
   const [data, setData] = useState({ orders: [], reservations: [] });
@@ -93,6 +96,8 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [confirmCancelId, setConfirmCancelId] = useState(null);
+  const [showAllOrders, setShowAllOrders] = useState(false);
+  const [expandedAddresses, setExpandedAddresses] = useState({});
 
   const loadData = useCallback(async () => {
     try {
@@ -141,11 +146,16 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
 
   const stats = useMemo(
     () => [
-      { key: "active", label: "حجوزات نشطة", value: activeReservations.length, icon: Pill },
-      { key: "alerts", label: "إشعارات مفعّلة", value: alerts.length, icon: BellRing },
-      { key: "orders", label: "طلبات توصيل", value: orders.length, icon: ShoppingBag },
+      { key: "orders", label: "طلبات التوصيل", value: orders.length, icon: ShoppingBag },
+      { key: "alerts", label: "إشعارات التوفر", value: alerts.length, icon: BellRing },
+      {
+        key: "reservations",
+        label: "حجوزاتي",
+        value: reservations.length,
+        icon: Pill,
+      },
     ],
-    [activeReservations.length, alerts.length, orders.length],
+    [orders.length, alerts.length, reservations.length],
   );
 
   async function handleCancel(id) {
@@ -183,6 +193,15 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
     }
     onGoCart?.();
   }
+
+  function toggleAddressExpand(orderId) {
+    setExpandedAddresses((prev) => ({
+      ...prev,
+      [orderId]: !prev[orderId],
+    }));
+  }
+
+  const displayedOrders = showAllOrders ? orders : orders.slice(0, 3);
 
   const isGuest = !customer;
 
@@ -244,18 +263,26 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
           </div>
         </header>
 
-        {/* بطاقات الإحصاء */}
-        <div className="mrz-stats">
+        {/* بطاقات الإحصاء / أزرار التبويبات التفاعلية */}
+        <div className="mrz-stats" role="tablist" aria-label="أقسام السجل">
           {stats.map((item) => {
             const Icon = item.icon;
+            const isActive = activeTab === item.key;
             return (
-              <div key={item.key} className="mrz-stat">
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`mrz-stat${isActive ? " is-active" : ""}`}
+                onClick={() => setActiveTab(item.key)}
+              >
                 <span className="mrz-stat-icon"><Icon size={18} /></span>
                 <span className="mrz-stat-text">
                   <span className="mrz-stat-value">{item.value}</span>
                   <span className="mrz-stat-label">{item.label}</span>
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -266,321 +293,383 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
           <div className="mrz-error" role="alert">{error}</div>
         ) : (
           <div className="mrz-sections">
-            {/* ============ إشعارات توفر الأدوية ============ */}
-            <section className="mrz-section" aria-labelledby="mrz-alerts-title">
-              <div className="mrz-section-head">
-                <h2 id="mrz-alerts-title">
-                  <BellRing size={18} />
-                  إشعارات توفر الأدوية المفعّلة
-                </h2>
-                <span className="mrz-count">{alerts.length}</span>
-              </div>
-
-              {alerts.length === 0 ? (
-                <div className="mrz-empty">
-                  <Bell size={22} />
-                  <p>
-                    لا توجد إشعارات مفعّلة. اضغط زر الجرس بجوار منتج غير متوفر
-                    وسيظهر هنا فورًا لتتابع توفره.
-                  </p>
+            {/* ============ تبويب طلبات التوصيل ============ */}
+            {activeTab === "orders" && (
+              <section className="mrz-section" aria-labelledby="mrz-orders-title">
+                <div className="mrz-section-head">
+                  <h2 id="mrz-orders-title">
+                    <Store size={18} />
+                    طلبات التوصيل والسلة
+                  </h2>
+                  <span className="mrz-count">{orders.length}</span>
                 </div>
-              ) : (
-                <ul className="mrz-grid">
-                  {alerts.map((alert) => {
-                    const product = alert.product || {};
-                    const available = alert.status === "available";
-                    return (
-                      <li
-                        key={`alert-${alert.drugId}`}
-                        className={`mrz-card mrz-alert-card${available ? " is-available" : ""}`}
-                      >
-                        <div className="mrz-card-top">
-                          <span
-                            className={`mrz-status ${available ? "mrz-status--green" : "mrz-status--amber"}`}
-                          >
-                            {available ? <CheckCircle2 size={12} /> : <BellRing size={12} />}
-                            {available ? "متوفر الآن — اطلبه فورًا" : "بانتظار التوفر — تم تفعيل إشعار التوفر 🔔"}
-                          </span>
-                          <span className="mrz-date">
-                            <Clock3 size={12} />
-                            {formatDate(alert.createdAt)}
-                          </span>
-                        </div>
 
-                        <h3 className="mrz-card-title">{product.name || alert.drugName}</h3>
+                {orders.length === 0 ? (
+                  <div className="mrz-empty">
+                    <ShoppingBag size={22} />
+                    <p>لا توجد طلبات توصيل مسجلة على حسابك بعد.</p>
+                  </div>
+                ) : (
+                  <>
+                    <ul className="mrz-grid">
+                      {displayedOrders.map((order) => {
+                        const isExpanded = !!expandedAddresses[order.id];
+                        const addressText = order.deliveryAddress || "العنوان غير محدد";
+                        const isLongAddress = addressText.length > 42;
 
-                        <p className="mrz-indication">
-                          <Stethoscope size={13} />
-                          {product.indication || getIndication(product)}
-                        </p>
-
-                        <dl className="mrz-facts">
-                          <div>
-                            <dt>التركيز / العبوة</dt>
-                            <dd>{productDetailLine(product)}</dd>
-                          </div>
-                          <div>
-                            <dt>السعر</dt>
-                            <dd>{money(product.price)}</dd>
-                          </div>
-                          {product.activeIngredient && (
-                            <div>
-                              <dt>المادة الفعالة</dt>
-                              <dd>{product.activeIngredient}</dd>
+                        return (
+                          <li key={`order-${order.id}`} className="mrz-card">
+                            <div className="mrz-card-top">
+                              <span className={`mrz-status mrz-status--${orderStatusTone(order.status)}`}>
+                                {ORDER_STATUS_LABELS[order.status] || order.status}
+                              </span>
+                              <span className="mrz-date">
+                                <Clock3 size={12} />
+                                {formatDate(order.createdAt)}
+                              </span>
                             </div>
-                          )}
-                        </dl>
 
-                        <div className="mrz-card-actions">
-                          {available ? (
-                            <button
-                              type="button"
-                              className="mrz-action mrz-action--primary"
-                              onClick={() => addToCartNow(alert)}
-                            >
-                              <ShoppingBag size={14} />
-                              طلب فوري — إضافة للعربة
-                            </button>
+                            <h3 className="mrz-card-title">
+                              طلب رقم <span dir="ltr">#{order.id}</span>
+                            </h3>
+
+                            <dl className="mrz-facts">
+                              <div>
+                                <dt>الصيدلية</dt>
+                                <dd>{order.pharmacy?.name || "صيدلية دواك"}</dd>
+                              </div>
+                              <div>
+                                <dt>الإجمالي</dt>
+                                <dd>{money(order.total)}</dd>
+                              </div>
+                            </dl>
+
+                            <div className="mrz-order-address-box">
+                              <p className={`mrz-order-address${isExpanded ? " is-expanded" : ""}`}>
+                                <MapPin size={13} />
+                                <span>{addressText}</span>
+                              </p>
+                              {isLongAddress && (
+                                <button
+                                  type="button"
+                                  className="mrz-address-toggle"
+                                  onClick={() => toggleAddressExpand(order.id)}
+                                >
+                                  {isExpanded ? (
+                                    <>
+                                      <span>عرض أقل</span>
+                                      <ChevronUp size={12} />
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span>العنوان الكامل</span>
+                                      <ChevronDown size={12} />
+                                    </>
+                                  )}
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="mrz-chips">
+                              {(order.items || []).map((line, index) => (
+                                <span key={`${order.id}-${line.productId ?? index}`} className="mrz-chip">
+                                  {line.name} ({line.quantity})
+                                </span>
+                              ))}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+
+                    {orders.length > 3 && (
+                      <div className="mrz-more-container">
+                        <button
+                          type="button"
+                          className="mrz-btn mrz-btn--more"
+                          onClick={() => setShowAllOrders((prev) => !prev)}
+                        >
+                          {showAllOrders ? (
+                            <>
+                              <span>عرض آخر 3 طلبات فقط</span>
+                              <ChevronUp size={14} />
+                            </>
                           ) : (
-                            <button
-                              type="button"
-                              className="mrz-action mrz-action--teal"
-                              onClick={() => simulateAvailability(alert)}
-                            >
-                              <PackageCheck size={14} />
-                              محاكاة توفر المنتج الآن
-                            </button>
+                            <>
+                              <span>عرض جميع الطلبات ({orders.length})</span>
+                              <ChevronDown size={14} />
+                            </>
                           )}
-                          <button
-                            type="button"
-                            className="mrz-action mrz-action--danger"
-                            onClick={() => handleRemoveAlert(alert)}
-                          >
-                            <Trash2 size={14} />
-                            إلغاء التنبيه
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+            )}
 
-            {/* ============ الحجوزات النشطة ============ */}
-            <section className="mrz-section" aria-labelledby="mrz-reservations-title">
-              <div className="mrz-section-head">
-                <h2 id="mrz-reservations-title">
-                  <Pill size={18} />
-                  الحجوزات النشطة
-                </h2>
-                <span className="mrz-count">{activeReservations.length}</span>
-              </div>
-
-              {activeReservations.length === 0 ? (
-                <div className="mrz-empty">
-                  <Pill size={22} />
-                  <p>لا توجد حجوزات أدوية نشطة حاليًا. احجز منتجًا غير متوفر من بطاقته وسيظهر هنا.</p>
+            {/* ============ تبويب إشعارات التوفر ============ */}
+            {activeTab === "alerts" && (
+              <section className="mrz-section" aria-labelledby="mrz-alerts-title">
+                <div className="mrz-section-head">
+                  <h2 id="mrz-alerts-title">
+                    <BellRing size={18} />
+                    إشعارات توفر الأدوية المفعّلة
+                  </h2>
+                  <span className="mrz-count">{alerts.length}</span>
                 </div>
-              ) : (
-                <ul className="mrz-grid">
-                  {activeReservations.map((item) => {
-                    const product = item.product || {};
-                    const isPending = item.status === "pending";
-                    return (
-                      <li key={`reservation-${item.id}`} className="mrz-card">
-                        <div className="mrz-card-top">
-                          <span className={`mrz-status mrz-status--${reservationStatusTone(item.status)}`}>
-                            {RESERVATION_STATUS_LABELS[item.status] || item.status}
-                            {item.type === "waitlist" ? " · انتظار توفر" : " · حجز منتج"}
-                          </span>
-                          <span className="mrz-date">
-                            <Clock3 size={12} />
-                            {formatDate(item.createdAt)}
-                          </span>
-                        </div>
 
-                        <h3 className="mrz-card-title">{product.name || item.drugName}</h3>
-
-                        <p className="mrz-indication">
-                          <Stethoscope size={13} />
-                          {product.indication || getIndication(product) || "دواعي الاستعمال غير مسجلة"}
-                        </p>
-
-                        <dl className="mrz-facts">
-                          <div>
-                            <dt>التركيز / العبوة</dt>
-                            <dd>{productDetailLine(product)}</dd>
-                          </div>
-                          <div>
-                            <dt>السعر</dt>
-                            <dd>{money(item.price ?? product.price)}</dd>
-                          </div>
-                          <div>
-                            <dt>رقم الحجز</dt>
-                            <dd dir="ltr">#{item.id}</dd>
-                          </div>
-                          <div>
-                            <dt>الصيدلية</dt>
-                            <dd>{item.pharmacy?.name || "لم يتم اختيار صيدلية"}</dd>
-                          </div>
-                          {isPending && (
-                            <div>
-                              <dt>ينتهي بعد</dt>
-                              <dd>{countdownLabel(item.expiresAt)}</dd>
-                            </div>
-                          )}
-                        </dl>
-
-                        <div className="mrz-card-actions">
-                          {isPending && confirmCancelId !== item.id && (
-                            <button
-                              type="button"
-                              className="mrz-action mrz-action--primary"
-                              onClick={() => addToCartNow({ product: { ...product, price: item.price ?? product.price }, drugId: item.drugId, drugName: item.drugName })}
+                {alerts.length === 0 ? (
+                  <div className="mrz-empty">
+                    <Bell size={22} />
+                    <p>
+                      لا توجد إشعارات مفعّلة. اضغط زر الجرس بجوار منتج غير متوفر
+                      وسيظهر هنا فورًا لتتابع توفره.
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="mrz-grid">
+                    {alerts.map((alert) => {
+                      const product = alert.product || {};
+                      const available = alert.status === "available";
+                      return (
+                        <li
+                          key={`alert-${alert.drugId}`}
+                          className={`mrz-card mrz-alert-card${available ? " is-available" : ""}`}
+                        >
+                          <div className="mrz-card-top">
+                            <span
+                              className={`mrz-status ${available ? "mrz-status--green" : "mrz-status--amber"}`}
                             >
-                              <ShoppingBag size={14} />
-                              طلب فوري — إضافة للعربة
-                            </button>
-                          )}
+                              {available ? <CheckCircle2 size={12} /> : <BellRing size={12} />}
+                              {available ? "متوفر الآن — اطلبه فورًا" : "بانتظار التوفر — تم تفعيل إشعار التوفر 🔔"}
+                            </span>
+                            <span className="mrz-date">
+                              <Clock3 size={12} />
+                              {formatDate(alert.createdAt)}
+                            </span>
+                          </div>
 
-                          {isPending &&
-                            (confirmCancelId === item.id ? (
-                              <>
-                                <button
-                                  type="button"
-                                  className="mrz-action mrz-action--danger-solid"
-                                  onClick={() => handleCancel(item.id)}
-                                >
-                                  <Check size={14} />
-                                  تأكيد الإلغاء
-                                </button>
-                                <button
-                                  type="button"
-                                  className="mrz-action"
-                                  onClick={() => setConfirmCancelId(null)}
-                                >
-                                  تراجع
-                                </button>
-                              </>
+                          <h3 className="mrz-card-title">{product.name || alert.drugName}</h3>
+
+                          <p className="mrz-indication">
+                            <Stethoscope size={13} />
+                            {product.indication || getIndication(product)}
+                          </p>
+
+                          <dl className="mrz-facts">
+                            <div>
+                              <dt>التركيز / العبوة</dt>
+                              <dd>{productDetailLine(product)}</dd>
+                            </div>
+                            <div>
+                              <dt>السعر</dt>
+                              <dd>{money(product.price)}</dd>
+                            </div>
+                            {product.activeIngredient && (
+                              <div>
+                                <dt>المادة الفعالة</dt>
+                                <dd>{product.activeIngredient}</dd>
+                              </div>
+                            )}
+                          </dl>
+
+                          <div className="mrz-card-actions">
+                            {available ? (
+                              <button
+                                type="button"
+                                className="mrz-action mrz-action--primary"
+                                onClick={() => addToCartNow(alert)}
+                              >
+                                <ShoppingBag size={14} />
+                                طلب فوري — إضافة للعربة
+                              </button>
                             ) : (
                               <button
                                 type="button"
-                                className="mrz-action mrz-action--danger"
-                                onClick={() => setConfirmCancelId(item.id)}
+                                className="mrz-action mrz-action--teal"
+                                onClick={() => simulateAvailability(alert)}
                               >
-                                <XCircle size={14} />
-                                إلغاء الحجز
+                                <PackageCheck size={14} />
+                                محاكاة توفر المنتج الآن
                               </button>
-                            ))}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-
-            {/* ============ طلبات التوصيل ============ */}
-            <section className="mrz-section" aria-labelledby="mrz-orders-title">
-              <div className="mrz-section-head">
-                <h2 id="mrz-orders-title">
-                  <Store size={18} />
-                  طلبات التوصيل والسلة
-                </h2>
-                <span className="mrz-count">{orders.length}</span>
-              </div>
-
-              {orders.length === 0 ? (
-                <div className="mrz-empty">
-                  <ShoppingBag size={22} />
-                  <p>لا توجد طلبات توصيل مسجلة على حسابك بعد.</p>
-                </div>
-              ) : (
-                <ul className="mrz-grid">
-                  {orders.map((order) => (
-                    <li key={`order-${order.id}`} className="mrz-card">
-                      <div className="mrz-card-top">
-                        <span className={`mrz-status mrz-status--${orderStatusTone(order.status)}`}>
-                          {ORDER_STATUS_LABELS[order.status] || order.status}
-                        </span>
-                        <span className="mrz-date">
-                          <Clock3 size={12} />
-                          {formatDate(order.createdAt)}
-                        </span>
-                      </div>
-
-                      <h3 className="mrz-card-title">
-                        طلب رقم <span dir="ltr">#{order.id}</span>
-                      </h3>
-
-                      <dl className="mrz-facts">
-                        <div>
-                          <dt>الصيدلية</dt>
-                          <dd>{order.pharmacy?.name || "صيدلية دواك"}</dd>
-                        </div>
-                        <div>
-                          <dt>الإجمالي</dt>
-                          <dd>{money(order.total)}</dd>
-                        </div>
-                      </dl>
-
-                      <p className="mrz-order-address">
-                        <MapPin size={13} />
-                        {order.deliveryAddress}
-                      </p>
-
-                      <div className="mrz-chips">
-                        {(order.items || []).map((line, index) => (
-                          <span key={`${order.id}-${line.productId ?? index}`} className="mrz-chip">
-                            {line.name} ({line.quantity})
-                          </span>
-                        ))}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {/* ============ سجل الحجوزات السابقة ============ */}
-            {historyReservations.length > 0 && (
-              <section className="mrz-section" aria-labelledby="mrz-history-title">
-                <div className="mrz-section-head">
-                  <h2 id="mrz-history-title">
-                    <ClipboardList size={18} />
-                    سجل الحجوزات السابقة
-                  </h2>
-                  <span className="mrz-count">{historyReservations.length}</span>
-                </div>
-
-                <ul className="mrz-grid">
-                  {historyReservations.map((item) => (
-                    <li key={`history-${item.id}`} className="mrz-card mrz-card--muted">
-                      <div className="mrz-card-top">
-                        <span className={`mrz-status mrz-status--${reservationStatusTone(item.status)}`}>
-                          {RESERVATION_STATUS_LABELS[item.status] || item.status}
-                        </span>
-                        <span className="mrz-date">
-                          <Clock3 size={12} />
-                          {formatDate(item.createdAt)}
-                        </span>
-                      </div>
-                      <h3 className="mrz-card-title">{item.product?.name || item.drugName}</h3>
-                      <dl className="mrz-facts">
-                        <div>
-                          <dt>السعر</dt>
-                          <dd>{money(item.price)}</dd>
-                        </div>
-                        <div>
-                          <dt>رقم الحجز</dt>
-                          <dd dir="ltr">#{item.id}</dd>
-                        </div>
-                      </dl>
-                    </li>
-                  ))}
-                </ul>
+                            )}
+                            <button
+                              type="button"
+                              className="mrz-action mrz-action--danger"
+                              onClick={() => handleRemoveAlert(alert)}
+                            >
+                              <Trash2 size={14} />
+                              إلغاء التنبيه
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </section>
+            )}
+
+            {/* ============ تبويب حجوزاتي (النشطة والسابقة) ============ */}
+            {activeTab === "reservations" && (
+              <div className="mrz-tab-reservations">
+                {/* 1) الحجوزات النشطة */}
+                <section className="mrz-section" aria-labelledby="mrz-reservations-title">
+                  <div className="mrz-section-head">
+                    <h2 id="mrz-reservations-title">
+                      <Pill size={18} />
+                      الحجوزات النشطة
+                    </h2>
+                    <span className="mrz-count">{activeReservations.length}</span>
+                  </div>
+
+                  {activeReservations.length === 0 ? (
+                    historyReservations.length === 0 ? (
+                      <div className="mrz-empty">
+                        <Pill size={22} />
+                        <p>لا توجد حجوزات أدوية نشطة حاليًا. احجز منتجًا غير متوفر من بطاقته وسيظهر هنا.</p>
+                      </div>
+                    ) : null
+                  ) : (
+                    <ul className="mrz-grid">
+                      {activeReservations.map((item) => {
+                        const product = item.product || {};
+                        const isPending = item.status === "pending";
+                        return (
+                          <li key={`reservation-${item.id}`} className="mrz-card">
+                            <div className="mrz-card-top">
+                              <span className={`mrz-status mrz-status--${reservationStatusTone(item.status)}`}>
+                                {RESERVATION_STATUS_LABELS[item.status] || item.status}
+                                {item.type === "waitlist" ? " · انتظار توفر" : " · حجز منتج"}
+                              </span>
+                              <span className="mrz-date">
+                                <Clock3 size={12} />
+                                {formatDate(item.createdAt)}
+                              </span>
+                            </div>
+
+                            <h3 className="mrz-card-title">{product.name || item.drugName}</h3>
+
+                            <p className="mrz-indication">
+                              <Stethoscope size={13} />
+                              {product.indication || getIndication(product) || "دواعي الاستعمال غير مسجلة"}
+                            </p>
+
+                            <dl className="mrz-facts">
+                              <div>
+                                <dt>التركيز / العبوة</dt>
+                                <dd>{productDetailLine(product)}</dd>
+                              </div>
+                              <div>
+                                <dt>السعر</dt>
+                                <dd>{money(item.price ?? product.price)}</dd>
+                              </div>
+                              <div>
+                                <dt>رقم الحجز</dt>
+                                <dd dir="ltr">#{item.id}</dd>
+                              </div>
+                              <div>
+                                <dt>الصيدلية</dt>
+                                <dd>{item.pharmacy?.name || "لم يتم اختيار صيدلية"}</dd>
+                              </div>
+                              {isPending && (
+                                <div>
+                                  <dt>ينتهي بعد</dt>
+                                  <dd>{countdownLabel(item.expiresAt)}</dd>
+                                </div>
+                              )}
+                            </dl>
+
+                            <div className="mrz-card-actions">
+                              {isPending && confirmCancelId !== item.id && (
+                                <button
+                                  type="button"
+                                  className="mrz-action mrz-action--primary"
+                                  onClick={() => addToCartNow({ product: { ...product, price: item.price ?? product.price }, drugId: item.drugId, drugName: item.drugName })}
+                                >
+                                  <ShoppingBag size={14} />
+                                  طلب فوري — إضافة للعربة
+                                </button>
+                              )}
+
+                              {isPending &&
+                                (confirmCancelId === item.id ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="mrz-action mrz-action--danger-solid"
+                                      onClick={() => handleCancel(item.id)}
+                                    >
+                                      <Check size={14} />
+                                      تأكيد الإلغاء
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="mrz-action"
+                                      onClick={() => setConfirmCancelId(null)}
+                                    >
+                                      تراجع
+                                    </button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="mrz-action mrz-action--danger"
+                                    onClick={() => setConfirmCancelId(item.id)}
+                                  >
+                                    <XCircle size={14} />
+                                    إلغاء الحجز
+                                  </button>
+                                ))}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+
+                {/* 2) سجل الحجوزات السابقة */}
+                {historyReservations.length > 0 && (
+                  <section className="mrz-section" aria-labelledby="mrz-history-title">
+                    <div className="mrz-section-head">
+                      <h2 id="mrz-history-title">
+                        <ClipboardList size={18} />
+                        سجل الحجوزات السابقة
+                      </h2>
+                      <span className="mrz-count">{historyReservations.length}</span>
+                    </div>
+
+                    <ul className="mrz-grid">
+                      {historyReservations.map((item) => (
+                        <li key={`history-${item.id}`} className="mrz-card mrz-card--muted">
+                          <div className="mrz-card-top">
+                            <span className={`mrz-status mrz-status--${reservationStatusTone(item.status)}`}>
+                              {RESERVATION_STATUS_LABELS[item.status] || item.status}
+                            </span>
+                            <span className="mrz-date">
+                              <Clock3 size={12} />
+                              {formatDate(item.createdAt)}
+                            </span>
+                          </div>
+                          <h3 className="mrz-card-title">{item.product?.name || item.drugName}</h3>
+                          <dl className="mrz-facts">
+                            <div>
+                              <dt>السعر</dt>
+                              <dd>{money(item.price)}</dd>
+                            </div>
+                            <div>
+                              <dt>رقم الحجز</dt>
+                              <dd dir="ltr">#{item.id}</dd>
+                            </div>
+                          </dl>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
             )}
           </div>
         )}

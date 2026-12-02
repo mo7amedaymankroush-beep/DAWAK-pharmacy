@@ -3,7 +3,7 @@ import {
   ClipboardList,
   FileText,
   LogOut,
-  MapPin,
+  MessageSquareText,
   Settings2,
   UserRound,
 } from "lucide-react";
@@ -66,13 +66,13 @@ export default function AccountMenu({
           <ClipboardList size={14} aria-hidden="true" />
           طلباتي
         </button>
-        <button type="button" role="menuitem" onClick={() => go("addresses")}>
-          <MapPin size={14} aria-hidden="true" />
-          عناويني
+        <button type="button" role="menuitem" onClick={() => go("consultations")}>
+          <MessageSquareText size={14} aria-hidden="true" />
+          استشاراتي
         </button>
         <button type="button" role="menuitem" onClick={() => go("personal")}>
           <Settings2 size={14} aria-hidden="true" />
-          تعديل البيانات
+          البيانات والعناوين
         </button>
         <button
           type="button"

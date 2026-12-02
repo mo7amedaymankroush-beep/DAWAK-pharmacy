@@ -29,8 +29,8 @@ function writeConsultations(list) {
 }
 
 /**
- * حفظ استشارة جديدة قادمة من الشات بوت.
- * @param {{ symptomGroupId, symptomLabel, symptoms, audience, history, phone }} consultation
+ * حفظ استشارة جديدة قادمة من الشات بوت أو من نموذج استشارة صيدلي.
+ * @param {{ symptomGroupId, symptomLabel, symptoms, audience, history, phone, customerName, customerId, topic, question, source }} consultation
  */
 export function saveConsultation(consultation) {
   const list = readConsultations();
@@ -38,14 +38,20 @@ export function saveConsultation(consultation) {
     list.reduce((maxId, entry) => Math.max(maxId, Number(entry.id) || 0), 0) +
     1;
 
+  const topic = (consultation.topic || consultation.symptomLabel || "سؤال صحي عام").trim();
+  const question = (consultation.question || consultation.symptoms || "").trim();
+
   const record = {
     id,
-    source: "chatbot",
+    source: consultation.source || "consultation_form",
     status: "new",
     createdAt: Date.now(),
+    customerId: consultation.customerId || "",
+    topic,
+    question,
     symptomGroupId: consultation.symptomGroupId || "other",
-    symptomLabel: consultation.symptomLabel || "شكوى أخرى",
-    symptoms: (consultation.symptoms || "").trim(),
+    symptomLabel: topic,
+    symptoms: question,
     audience: consultation.audience || "adult",
     history: (consultation.history || "").trim(),
     phone: consultation.phone || "",
@@ -54,6 +60,25 @@ export function saveConsultation(consultation) {
 
   writeConsultations([record, ...list]);
   return record;
+}
+
+/**
+ * جلب استشارات العميل المسجل بالاعتماد على معرّف حسابه أو رقم هاتفه.
+ * @param {{ customerId?: string, phone?: string }} identifier
+ */
+export function getCustomerConsultations({ customerId = "", phone = "" } = {}) {
+  const cleanPhone = String(phone || "").replace(/\D+/g, "");
+  const list = readConsultations();
+  return list.filter((item) => {
+    if (customerId && item.customerId && item.customerId === customerId) return true;
+    if (cleanPhone && item.phone) {
+      const itemClean = String(item.phone).replace(/\D+/g, "");
+      if (itemClean && (itemClean === cleanPhone || itemClean.endsWith(cleanPhone) || cleanPhone.endsWith(itemClean))) {
+        return true;
+      }
+    }
+    return false;
+  });
 }
 
 export function updateConsultationStatus(id, status) {

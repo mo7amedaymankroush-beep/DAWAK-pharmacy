@@ -62,6 +62,7 @@ import {
   getSavedPrescriptions,
   subscribePrescriptions,
 } from "./api/prescriptionsApi";
+import { saveConsultation } from "./api/consultationsApi";
 
 import ProductsPage from "./pages/ProductsPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
@@ -73,6 +74,7 @@ import MyBookings from "./pages/MyBookings";
 import MyReservations from "./pages/MyReservations";
 import PharmacistOrders from "./pages/PharmacistOrders";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
+import AdminDashboard from "./pages/AdminDashboard";
 
 const initialArea = { governorate: "", city: "", area: "" };
 
@@ -99,6 +101,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dawak_dark_mode") === "true");
   const [showLogin, setShowLogin] = useState(false);
+  const [loginReason, setLoginReason] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [prescriptionFile, setPrescriptionFile] = useState(null);
   const [showMonthlyRx, setShowMonthlyRx] = useState(false);
@@ -446,11 +449,27 @@ export default function App() {
 
   const openProfile = (section = "personal") => {
     if (!isLoggedIn) {
+      setLoginReason("");
       setShowLogin(true);
       return;
     }
     setProfileTab(section);
     navigate("profile");
+  };
+
+  const handleConsultationSubmit = (consultationData) => {
+    try {
+      saveConsultation({
+        ...consultationData,
+        customerId: customerId || "",
+        phone: consultationData.phone || userPhone || customer?.phone || "",
+        customerName: consultationData.customerName || customer?.fullName || "عميل دواك",
+        source: "consultation_form",
+      });
+      showToast("تم إرسال استشارتك وحفظها بنجاح في حسابك ✅");
+    } catch {
+      showToast("تعذر حفظ الاستشارة، يرجى المحاولة مرة أخرى.");
+    }
   };
 
   const refreshCustomer = () => {
@@ -517,7 +536,21 @@ export default function App() {
       );
     }
     if (view === "about") return <InfoPages.FAQPage />;
-    if (view === "consultation") return <InfoPages.ConsultationPage />;
+    if (view === "consultation") {
+      return (
+        <InfoPages.ConsultationPage
+          isLoggedIn={isLoggedIn}
+          customer={customer}
+          customerPhone={userPhone}
+          onSubmitConsultation={handleConsultationSubmit}
+          onRequireLogin={(reason) => {
+            setLoginReason(reason || "سجّل الدخول أولاً لتتمكن من حفظ استشارتك ومتابعة الرد عليها.");
+            setShowLogin(true);
+          }}
+          onGoProfileConsultations={() => openProfile("consultations")}
+        />
+      );
+    }
     if (view === "privacy") return <InfoPages.PrivacyPolicyPage />;
     if (view === "terms") return <InfoPages.TermsPage />;
     if (view === "contact") return <InfoPages.ContactPage />;
@@ -527,7 +560,10 @@ export default function App() {
         <MyReservations
           onAddToCart={addToCart}
           onGoCart={() => navigate("cart")}
-          onLogin={() => setShowLogin(true)}
+          onLogin={() => {
+            setLoginReason("");
+            setShowLogin(true);
+          }}
           onOpenProfile={() => openProfile("orders")}
           onBrowse={() => navigate("products")}
         />
@@ -541,10 +577,14 @@ export default function App() {
           initialTab={profileTab}
           onBack={() => navigate("products")}
           onLogout={handleLogout}
-          onRequireLogin={() => setShowLogin(true)}
+          onRequireLogin={() => {
+            setLoginReason("");
+            setShowLogin(true);
+          }}
           onAddToCart={addToCart}
           onGoCart={() => navigate("cart")}
           onGoOrders={() => navigate("orders")}
+          onGoConsultation={() => navigate("consultation")}
           onOpenMonthlyRx={() => setShowMonthlyRx(true)}
           onRefreshCustomer={refreshCustomer}
         />
@@ -562,6 +602,14 @@ export default function App() {
       );
     }
     if (view === "pharmacist") return <PharmacistOrders />;
+    if (view === "admin") {
+      return (
+        <AdminDashboard
+          userPhone={userPhone || customer?.phone || ""}
+          onGoHome={() => navigate("home")}
+        />
+      );
+    }
     if (view === "pharmacies") {
       return (
         <PharmaciesPage
@@ -1152,7 +1200,11 @@ export default function App() {
 
         {showLogin && (
           <PhoneLoginModal
-            onClose={() => setShowLogin(false)}
+            reason={loginReason}
+            onClose={() => {
+              setShowLogin(false);
+              setLoginReason("");
+            }}
             onLogin={handleLoginSuccess}
             onSuccess={handleLoginSuccess}
           />

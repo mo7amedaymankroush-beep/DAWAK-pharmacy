@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BadgeHelp,
   Clock3,
@@ -47,12 +47,46 @@ function InfoPageLayout({ icon: Icon, eyebrow, title, description, children, cen
   );
 }
 
-export function ConsultationPage() {
+export function ConsultationPage({
+  isLoggedIn = false,
+  customer = null,
+  customerPhone = "",
+  onSubmitConsultation,
+  onRequireLogin,
+  onGoProfileConsultations,
+}) {
   const [submitted, setSubmitted] = useState(false);
+  const [name, setName] = useState(customer?.fullName || "");
+  const [phone, setPhone] = useState(customerPhone || customer?.phone || "");
+  const [topic, setTopic] = useState("");
+  const [question, setQuestion] = useState("");
+
+  useEffect(() => {
+    if (customer?.fullName) setName(customer.fullName);
+    if (customerPhone || customer?.phone) setPhone(customerPhone || customer?.phone);
+  }, [customer, customerPhone]);
 
   function handleSubmit(event) {
     event.preventDefault();
-    setSubmitted(true);
+    if (!isLoggedIn) {
+      if (onRequireLogin) {
+        onRequireLogin("سجّل الدخول أولاً لتتمكن من حفظ استشارتك ومتابعة الرد عليها.");
+      }
+      return;
+    }
+
+    if (onSubmitConsultation) {
+      onSubmitConsultation({
+        customerName: name.trim() || customer?.fullName || "عميل دواك",
+        phone: phone.trim() || customerPhone || customer?.phone || "",
+        topic: topic.trim() || "سؤال صحي عام",
+        question: question.trim(),
+      });
+      setSubmitted(true);
+      setQuestion("");
+    } else {
+      setSubmitted(true);
+    }
   }
 
   return (
@@ -63,7 +97,7 @@ export function ConsultationPage() {
       description="اكتب سؤالك الصحي ليكون جاهزًا لمراجعته من الصيدلي."
       centerHeading={true}
     >
-      <div className="consultation-split-card consultation-centered">
+      <div className="consultation-split-card consultation-centered" id="consultation">
         <aside className="consultation-sidebar">
           <ShieldCheck size={40} />
           <h2>معلومة مهمة</h2>
@@ -72,32 +106,71 @@ export function ConsultationPage() {
         <form className="info-form" onSubmit={handleSubmit}>
           <label>
             الاسم
-            <input name="name" autoComplete="name" required placeholder="اسمك" />
+            <input
+              name="name"
+              autoComplete="name"
+              required
+              placeholder="اسمك"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </label>
           <label>
             رقم الهاتف
-            <input name="phone" type="tel" autoComplete="tel" required placeholder="رقم للتواصل" />
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              placeholder="رقم للتواصل"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
           </label>
           <label>
             موضوع الاستشارة
-            <select name="topic" defaultValue="">
+            <select
+              name="topic"
+              value={topic}
+              required
+              onChange={(e) => setTopic(e.target.value)}
+            >
               <option value="" disabled>اختر الموضوع</option>
-              <option>طريقة استخدام منتج</option>
-              <option>التوافر والبدائل</option>
-              <option>سؤال صحي عام</option>
+              <option value="طريقة استخدام منتج">طريقة استخدام منتج</option>
+              <option value="التوافر والبدائل">التوافر والبدائل</option>
+              <option value="سؤال صحي عام">سؤال صحي عام</option>
             </select>
           </label>
           <label>
             سؤالك
-            <textarea name="question" rows="5" required placeholder="اكتب تفاصيل استفسارك" />
+            <textarea
+              name="question"
+              rows={5}
+              required
+              placeholder="اكتب تفاصيل استفسارك"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
           </label>
           <button className="info-submit" type="submit">
             <Send size={17} /> إرسال الاستفسار
           </button>
           {submitted && (
-            <p className="form-feedback" role="status">
-              تم تسجيل الاستفسار في هذه المعاينة. الإرسال للصيدلي يحتاج ربط الخدمة بالخادم.
-            </p>
+            <div className="form-feedback" role="status" style={{ display: "grid", gap: 8 }}>
+              <p style={{ margin: 0 }}>
+                تم إرسال استشارتك وحفظها بنجاح في حسابك وسيتم مراجعتها من قِبل الصيدلي.
+              </p>
+              {onGoProfileConsultations && (
+                <button
+                  type="button"
+                  className="profile-btn profile-btn--primary"
+                  style={{ justifySelf: "start", marginTop: 4 }}
+                  onClick={onGoProfileConsultations}
+                >
+                  عرض الاستشارة في حسابي (استشاراتي)
+                </button>
+              )}
+            </div>
           )}
         </form>
       </div>

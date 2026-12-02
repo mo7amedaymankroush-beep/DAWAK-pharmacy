@@ -9,6 +9,7 @@ import {
   Home,
   LocateFixed,
   MapPin,
+  MessageSquareText,
   PackageCheck,
   Pencil,
   Plus,
@@ -17,6 +18,7 @@ import {
   Save,
   ShoppingBag,
   Star,
+  Stethoscope,
   Trash2,
   Upload,
   UserRound,
@@ -35,6 +37,11 @@ import {
 } from "../api/customerApi";
 import { getMyBookings } from "../api/bookingsApi";
 import { cancelReservation, linkGuestReservations } from "../api/mockApi";
+import {
+  getCustomerConsultations,
+  subscribeConsultations,
+  consultationStatuses,
+} from "../api/consultationsApi";
 import {
   deleteSavedPrescription,
   getSavedPrescriptions,
@@ -72,7 +79,7 @@ const TABS = [
   { key: "personal", label: "البيانات الشخصية", icon: UserRound },
   { key: "prescriptions", label: "الروشتات المحفوظة", icon: FileText },
   { key: "orders", label: "طلباتي وحجوزاتي", icon: ClipboardList },
-  { key: "addresses", label: "العناوين والمواقع", icon: MapPin },
+  { key: "consultations", label: "استشاراتي", icon: MessageSquareText },
 ];
 
 function monthlyRoleLabel(rx) {
@@ -89,6 +96,7 @@ export default function CustomerProfilePage({
   onAddToCart,
   onGoCart,
   onGoOrders,
+  onGoConsultation,
   onOpenMonthlyRx,
   onRefreshCustomer,
 }) {
@@ -99,6 +107,7 @@ export default function CustomerProfilePage({
   const [loadingRecords, setLoadingRecords] = useState(true);
   const [prescriptions, setPrescriptions] = useState([]);
   const [addresses, setAddresses] = useState([]);
+  const [consultations, setConsultations] = useState([]);
   const [preview, setPreview] = useState(null);
   const [viewingRx, setViewingRx] = useState(null);
 
@@ -174,17 +183,34 @@ export default function CustomerProfilePage({
     };
   }, [customerId, localCustomer?.phone]);
 
-  // الروشتات والعناوين
+  // الروشتات والعناوين والاستشارات
   const refreshPrescriptions = () =>
     setPrescriptions(getSavedPrescriptions(customerId));
   const refreshAddresses = () => setAddresses(getAddresses(customerId));
+  const refreshConsultations = () => {
+    if (!customerId && !localCustomer?.phone) {
+      setConsultations([]);
+      return;
+    }
+    setConsultations(
+      getCustomerConsultations({
+        customerId,
+        phone: localCustomer?.phone || customer?.phone || "",
+      }),
+    );
+  };
 
   useEffect(() => {
     refreshPrescriptions();
     refreshAddresses();
-    const unsubscribe = subscribePrescriptions(() => refreshPrescriptions());
-    return unsubscribe;
-  }, [customerId]);
+    refreshConsultations();
+    const unsubscribeRx = subscribePrescriptions(() => refreshPrescriptions());
+    const unsubscribeConsult = subscribeConsultations(() => refreshConsultations());
+    return () => {
+      unsubscribeRx?.();
+      unsubscribeConsult?.();
+    };
+  }, [customerId, localCustomer?.phone, customer?.phone]);
 
   useEffect(() => {
     const closeEscape = (event) => {
@@ -218,17 +244,17 @@ export default function CustomerProfilePage({
         icon: ClipboardList,
       },
       {
-        key: "addresses",
-        label: "عناوين محفوظة",
-        value: addresses.length,
-        icon: MapPin,
+        key: "consultations",
+        label: "استشاراتي",
+        value: consultations.length,
+        icon: MessageSquareText,
       },
     ],
     [
       prescriptions.length,
       orders.length,
       reservations.length,
-      addresses.length,
+      consultations.length,
     ],
   );
 
@@ -619,6 +645,184 @@ export default function CustomerProfilePage({
               </strong>
             </div>
           </div>
+
+          {/* قسم العناوين والمواقع المحفوظة مدمجاً أسفل البيانات الشخصية */}
+          <div className="profile-embedded-section">
+            <div className="profile-embedded-head">
+              <div>
+                <h3 className="profile-embedded-title">
+                  <MapPin size={18} /> العناوين والمواقع المحفوظة
+                </h3>
+                <p className="profile-embedded-desc">احفظ أكثر من عنوان واختر العنوان الافتراضي للتوصيل.</p>
+              </div>
+              <button
+                type="button"
+                className="profile-btn profile-btn--primary"
+                onClick={() => setShowAddressForm((current) => !current)}
+              >
+                <Plus size={15} />
+                إضافة موقع جديد
+              </button>
+            </div>
+
+            {showAddressForm && (
+              <form className="profile-address-form" onSubmit={saveAddress}>
+                <div className="profile-address-top">
+                  <label>
+                    اسم العنوان
+                    <input
+                      type="text"
+                      value={addressForm.label}
+                      maxLength={40}
+                      placeholder="مثال: المنزل / العمل"
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          label: event.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                  <label className="profile-address-details">
+                    تفاصيل العنوان
+                    <textarea
+                      rows={2}
+                      value={addressForm.details}
+                      maxLength={300}
+                      placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          details: event.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                </div>
+
+                <div className="profile-location-select">
+                  <LocationSelector
+                    value={addressForm}
+                    onChange={(value) =>
+                      setAddressForm((current) => ({ ...current, ...value }))
+                    }
+                    showLocate={false}
+                  />
+                </div>
+
+                <div className="profile-address-actions">
+                  <button
+                    type="button"
+                    className="profile-btn"
+                    onClick={useCurrentLocation}
+                    disabled={locating}
+                  >
+                    <LocateFixed size={15} />
+                    {locating ? "جارٍ تحديد الموقع..." : "استخدم موقعي الحالي"}
+                  </button>
+                  {Number.isFinite(addressForm.latitude) &&
+                    Number.isFinite(addressForm.longitude) && (
+                      <span className="profile-coords" dir="ltr">
+                        {addressForm.latitude.toFixed(4)},{" "}
+                        {addressForm.longitude.toFixed(4)}
+                      </span>
+                    )}
+                  <label className="profile-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={addressForm.isDefault}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          isDefault: event.target.checked,
+                        }))
+                      }
+                    />
+                    تعيين كعنوان افتراضي
+                  </label>
+                </div>
+
+                {addressError && (
+                  <p className="profile-error" role="alert">
+                    {addressError}
+                  </p>
+                )}
+
+                <div className="profile-form-actions">
+                  <button
+                    type="submit"
+                    className="profile-btn profile-btn--primary"
+                  >
+                    <Save size={15} />
+                    حفظ العنوان
+                  </button>
+                  <button
+                    type="button"
+                    className="profile-btn"
+                    onClick={() => setShowAddressForm(false)}
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {addresses.length === 0 ? (
+              <div className="profile-empty">
+                <MapPin size={26} />
+                <p>
+                  لا توجد عناوين محفوظة. أضف موقعك الحالي أو اكتب عنوانًا تفصيليًا
+                  ليُحفظ في حسابك.
+                </p>
+              </div>
+            ) : (
+              <ul className="profile-address-list">
+                {addresses.map((address) => (
+                  <li
+                    key={address.id}
+                    className={`profile-address-card${address.isDefault ? " is-default" : ""}`}
+                  >
+                    <div className="profile-address-head">
+                      <span className="profile-address-icon">
+                        {address.isDefault ? (
+                          <Home size={16} />
+                        ) : (
+                          <MapPin size={16} />
+                        )}
+                      </span>
+                      <div>
+                        <strong>{address.label}</strong>
+                        {address.isDefault && (
+                          <span className="profile-default-badge">افتراضي</span>
+                        )}
+                      </div>
+                    </div>
+                    <p>{formatAddress(address)}</p>
+                    <div className="profile-rx-actions">
+                      {!address.isDefault && (
+                        <button
+                          type="button"
+                          className="profile-action"
+                          onClick={() => makeDefault(address.id)}
+                        >
+                          <Star size={14} />
+                          تعيين افتراضي
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="profile-action profile-action--danger"
+                        onClick={() => deleteAddress(address.id)}
+                      >
+                        <Trash2 size={14} />
+                        حذف
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       )}
 
@@ -894,182 +1098,103 @@ export default function CustomerProfilePage({
         </section>
       )}
 
-      {/* ---------------- العناوين ---------------- */}
-      {tab === "addresses" && (
+      {/* ---------------- استشاراتي ---------------- */}
+      {tab === "consultations" && (
         <section className="profile-panel" role="tabpanel">
           <div className="profile-panel-head">
-            <h2>
-              <MapPin size={18} /> العناوين والمواقع المحفوظة
-            </h2>
-            <p>احفظ أكثر من عنوان واختر العنوان الافتراضي للتوصيل.</p>
-          </div>
-
-          <div className="profile-rx-toolbar">
-            <button
-              type="button"
-              className="profile-btn profile-btn--primary"
-              onClick={() => setShowAddressForm((current) => !current)}
-            >
-              <Plus size={15} />
-              إضافة موقع جديد
-            </button>
-          </div>
-
-          {showAddressForm && (
-            <form className="profile-address-form" onSubmit={saveAddress}>
-              <div className="profile-address-top">
-                <label>
-                  اسم العنوان
-                  <input
-                    type="text"
-                    value={addressForm.label}
-                    maxLength={40}
-                    placeholder="مثال: المنزل / العمل"
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        label: event.target.value,
-                      }))
-                    }
-                  />
-                </label>
-                <label className="profile-address-details">
-                  تفاصيل العنوان
-                  <textarea
-                    rows={2}
-                    value={addressForm.details}
-                    maxLength={300}
-                    placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        details: event.target.value,
-                      }))
-                    }
-                  />
-                </label>
+            <div className="profile-consult-head-wrap">
+              <div>
+                <h2>
+                  <MessageSquareText size={18} /> سجل استشاراتي
+                </h2>
+                <p>سجل الاستشارات الصحية السابقة الخاصة بك مع الصيدلي وحالة الرد عليها.</p>
               </div>
-
-              <div className="profile-location-select">
-                <LocationSelector
-                  value={addressForm}
-                  onChange={(value) =>
-                    setAddressForm((current) => ({ ...current, ...value }))
+              <a
+                href="#consultation"
+                className="profile-btn profile-btn--primary"
+                onClick={(e) => {
+                  if (onGoConsultation) {
+                    e.preventDefault();
+                    onGoConsultation();
                   }
-                  showLocate={false}
-                />
-              </div>
+                }}
+              >
+                <Stethoscope size={15} />
+                استشارة جديدة
+              </a>
+            </div>
+          </div>
 
-              <div className="profile-address-actions">
-                <button
-                  type="button"
-                  className="profile-btn"
-                  onClick={useCurrentLocation}
-                  disabled={locating}
-                >
-                  <LocateFixed size={15} />
-                  {locating ? "جارٍ تحديد الموقع..." : "استخدم موقعي الحالي"}
-                </button>
-                {Number.isFinite(addressForm.latitude) &&
-                  Number.isFinite(addressForm.longitude) && (
-                    <span className="profile-coords" dir="ltr">
-                      {addressForm.latitude.toFixed(4)},{" "}
-                      {addressForm.longitude.toFixed(4)}
-                    </span>
-                  )}
-                <label className="profile-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={addressForm.isDefault}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        isDefault: event.target.checked,
-                      }))
-                    }
-                  />
-                  تعيين كعنوان افتراضي
-                </label>
-              </div>
-
-              {addressError && (
-                <p className="profile-error" role="alert">
-                  {addressError}
-                </p>
-              )}
-
-              <div className="profile-form-actions">
-                <button
-                  type="submit"
-                  className="profile-btn profile-btn--primary"
-                >
-                  <Save size={15} />
-                  حفظ العنوان
-                </button>
-                <button
-                  type="button"
-                  className="profile-btn"
-                  onClick={() => setShowAddressForm(false)}
-                >
-                  إلغاء
-                </button>
-              </div>
-            </form>
-          )}
-
-          {addresses.length === 0 ? (
+          {consultations.length === 0 ? (
             <div className="profile-empty">
-              <MapPin size={26} />
+              <MessageSquareText size={26} />
               <p>
-                لا توجد عناوين محفوظة. أضف موقعك الحالي أو اكتب عنوانًا تفصيليًا
-                ليُحفظ في حسابك.
+                لا توجد استشارات سابقة محفوظة بحسابك بعد. يمكنك طلب استشارة صيدلي في أي وقت ومتابعة الردود هنا.
               </p>
+              <a
+                href="#consultation"
+                className="profile-btn profile-btn--primary"
+                style={{ marginTop: 8 }}
+                onClick={(e) => {
+                  if (onGoConsultation) {
+                    e.preventDefault();
+                    onGoConsultation();
+                  }
+                }}
+              >
+                <Stethoscope size={15} />
+                إرسال استشارة جديدة
+              </a>
             </div>
           ) : (
-            <ul className="profile-address-list">
-              {addresses.map((address) => (
-                <li
-                  key={address.id}
-                  className={`profile-address-card${address.isDefault ? " is-default" : ""}`}
-                >
-                  <div className="profile-address-head">
-                    <span className="profile-address-icon">
-                      {address.isDefault ? (
-                        <Home size={16} />
-                      ) : (
-                        <MapPin size={16} />
-                      )}
-                    </span>
-                    <div>
-                      <strong>{address.label}</strong>
-                      {address.isDefault && (
-                        <span className="profile-default-badge">افتراضي</span>
+            <ul className="profile-consult-list">
+              {consultations.map((consult) => {
+                const status = consult.status || "new";
+                const isAnswered = status === "answered";
+                const isSeen = status === "seen";
+                const tone = isAnswered ? "green" : isSeen ? "blue" : "amber";
+                const label = consultationStatuses[status] || "استشارة جديدة";
+                const topicText = consult.topic || consult.symptomLabel || "سؤال صحي عام";
+                const questionText = consult.question || consult.symptoms || "";
+
+                return (
+                  <li key={consult.id} className="profile-consult-card">
+                    <div className="profile-consult-top">
+                      <div className="profile-consult-title-area">
+                        <span className="profile-consult-icon" aria-hidden="true">
+                          <Stethoscope size={16} />
+                        </span>
+                        <h3>{topicText}</h3>
+                      </div>
+                      <span className={`profile-status profile-status--${tone}`}>
+                        {label}
+                      </span>
+                    </div>
+
+                    <p className="profile-consult-question">{questionText}</p>
+
+                    <div className="profile-consult-meta">
+                      <span className="profile-consult-date">
+                        <Clock3 size={13} />
+                        {formatDate(consult.createdAt)}
+                      </span>
+                      {consult.reply && (
+                        <span className="profile-consult-reply-badge">
+                          <CheckCircle2 size={13} />
+                          يوجد رد صيدلي
+                        </span>
                       )}
                     </div>
-                  </div>
-                  <p>{formatAddress(address)}</p>
-                  <div className="profile-rx-actions">
-                    {!address.isDefault && (
-                      <button
-                        type="button"
-                        className="profile-action"
-                        onClick={() => makeDefault(address.id)}
-                      >
-                        <Star size={14} />
-                        تعيين افتراضي
-                      </button>
+
+                    {consult.reply && (
+                      <div className="profile-consult-reply-box">
+                        <strong>رد الصيدلي:</strong>
+                        <p>{consult.reply}</p>
+                      </div>
                     )}
-                    <button
-                      type="button"
-                      className="profile-action profile-action--danger"
-                      onClick={() => deleteAddress(address.id)}
-                    >
-                      <Trash2 size={14} />
-                      حذف
-                    </button>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
