@@ -166,6 +166,7 @@ export default function ProductsPage({
 
   const handleBook = (product, alternativesList) => {
     const pending = onBookProduct?.(product, alternativesList);
+    if (pending === false) return false;
     if (product && product.inStock === false) {
       // التنبيه يُعامَل من جرس البطاقة؛ هنا نوجّه المستخدم لنافذة الحجز
       showToast(`اختر طريقة حجز ${product.name} وبلغني فور توفره 🔔`);

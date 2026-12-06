@@ -58,6 +58,8 @@ import {
   displayNameOf,
   getAddresses,
   addAddress,
+  AUTH_REQUIRED_MESSAGE,
+  CHECKOUT_AUTH_REQUIRED_MESSAGE,
 } from "./api/customerApi";
 import {
   saveUploadedPrescription,
@@ -181,7 +183,30 @@ export default function App() {
     }
   }, []);
 
+  const requireLogin = useCallback(
+    (msg = AUTH_REQUIRED_MESSAGE) => {
+      showToast(msg);
+      setLoginReason(msg);
+      setShowLogin(true);
+    },
+    [showToast],
+  );
+
+  useEffect(() => {
+    const handleOpenLogin = (event) => {
+      const reason = event.detail?.reason || AUTH_REQUIRED_MESSAGE;
+      setLoginReason(reason);
+      setShowLogin(true);
+    };
+    window.addEventListener("dawak:open-login", handleOpenLogin);
+    return () => window.removeEventListener("dawak:open-login", handleOpenLogin);
+  }, []);
+
   const handlePrescriptionFile = (event) => {
+    if (!isLoggedIn) {
+      requireLogin();
+      return;
+    }
     const file = event.target.files?.[0];
     if (!file) return;
     const isAllowed = file.type.startsWith("image/") || file.type === "application/pdf";
@@ -258,9 +283,14 @@ export default function App() {
 
   // حجز المنتج يفتح نافذة الحجز مع تنبيه واضح يبقى ظاهرًا بعد إغلاقها
   const bookProduct = (product) => {
-    if (!product) return;
+    if (!product) return false;
+    if (!isLoggedIn) {
+      requireLogin();
+      return false;
+    }
     setReservingDrug(product);
     showToast(`اختر طريقة الحجز لـ ${product.name}`);
+    return true;
   };
 
   // "اطلب الآن" من صفحة التفاصيل: يضيف للعربة مع تنبيه واضح
@@ -282,11 +312,19 @@ export default function App() {
   };
 
   const addToMonthlyRx = (product) => {
+    if (!isLoggedIn) {
+      requireLogin();
+      return;
+    }
     showToast(`تم إضافة ${product.name} للروشتة الشهرية بخصم 5%`);
     setShowMonthlyRx(true);
   };
 
   const addAllToMonthlyRx = () => {
+    if (!isLoggedIn) {
+      requireLogin();
+      return;
+    }
     showToast("تم إضافة جميع المنتجات للروشتة الشهرية");
     setShowMonthlyRx(true);
   };
@@ -414,8 +452,10 @@ export default function App() {
     // ربط الحجوزات التي تمت كزائر بنفس الرقم بحساب المستخدم
     if (cleanPhone) linkGuestReservations(cleanPhone);
 
-    // نفتح صفحة العميل الخاصة مباشرة بعد نجاح الدخول
-    navigate("profile");
+    // نفتح صفحة العميل الخاصة مباشرة بعد نجاح الدخول (إلا إذا كان في العربة)
+    if (view !== "cart") {
+      navigate("profile");
+    }
   };
 
   // مزامنة حالة الحساب عند تسجيل الدخول/الخروج من أي مكان في التطبيق
@@ -430,25 +470,36 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // مزامنة مفتاح التخزين وعدّاد الروشتات مع ملف العميل (حساب => معرّف الحساب، زائر => guest)
+  // مزامنة مفتاح التخزين وعدّاد الروشتات مع ملف العميل (حساب => معرّف الحساب، زائر => 0)
   useEffect(() => {
-    const scope = customerId || userPhone || "guest";
-    setMonthlyRxStorageKey(scope);
     const syncRxCount = () => {
+      const session = readCustomerSession();
+      if (!isLoggedIn || !session?.customerId) {
+        setMonthlyRxCount(0);
+        return;
+      }
+      const scope = customerId || session.customerId;
+      setMonthlyRxStorageKey(scope);
       const allRxs = getSavedPrescriptions(scope);
       setMonthlyRxCount(allRxs.length);
     };
     syncRxCount();
     const unsub = subscribePrescriptions(() => syncRxCount());
     return unsub;
-  }, [customerId, userPhone]);
+  }, [customerId, userPhone, isLoggedIn]);
 
   const handleLogout = () => {
     logoutCustomer();
     localStorage.removeItem("dawak_phone");
+    localStorage.removeItem("dawak-session");
     setUserPhone("");
     setCustomerId("");
     setCustomer(null);
+    setMonthlyRxCount(0);
+    window.dispatchEvent(new CustomEvent("dawak:orders-updated"));
+    window.dispatchEvent(new CustomEvent("dawak:prescriptions-updated"));
+    window.dispatchEvent(new CustomEvent("dawak:reservations-updated"));
+    window.dispatchEvent(new CustomEvent("dawak-session-change", { detail: null }));
     navigate("home");
     showToast("تم تسجيل الخروج");
   };
@@ -540,6 +591,11 @@ export default function App() {
             const area = [preferred.governorate, preferred.city, preferred.area].filter(Boolean).join(" - ");
             return area ? `${area} - ${preferred.details}` : preferred.details;
           })()}
+          isLoggedIn={isLoggedIn}
+          onOpenLogin={(reason) => {
+            setLoginReason(reason || CHECKOUT_AUTH_REQUIRED_MESSAGE);
+            setShowLogin(true);
+          }}
           onBack={() => navigate("home")}
           onContinueShopping={() => navigate("products")}
           onTrackOrder={() => navigate("orders")}
@@ -578,10 +634,11 @@ export default function App() {
     if (view === "reservations") {
       return (
         <MyReservations
+          key={customerId ? `res-${customerId}` : "res-guest"}
           onAddToCart={addToCart}
           onGoCart={() => navigate("cart")}
           onLogin={() => {
-            setLoginReason("");
+            setLoginReason("يرجى تسجيل الدخول أولاً لتكون تجربتك سهلة وتُحفظ روشتاتك وطلباتك في ملفك الشخصي");
             setShowLogin(true);
           }}
           onOpenProfile={() => openProfile("orders")}
@@ -614,10 +671,15 @@ export default function App() {
       // صفحة «طلباتي» الحقيقية تقرأ الطلبات من التخزين وتتحدث فور تأكيد أي طلب
       return (
         <CustomerOrdersPage
-          key={checkoutState.confirmation?.id || "orders"}
+          key={checkoutState.confirmation?.id || (customerId ? `orders-${customerId}` : "orders-guest")}
           phone={userPhone}
+          customerId={customerId}
+          isLoggedIn={isLoggedIn}
           onBack={() => navigate("home")}
-          onLogin={() => setShowLogin(true)}
+          onLogin={() => {
+            setLoginReason("يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية");
+            setShowLogin(true);
+          }}
         />
       );
     }
@@ -719,11 +781,24 @@ export default function App() {
                       type="file"
                       accept="image/*,application/pdf"
                       hidden
-                      onChange={handlePrescriptionFile}
+                      onChange={(e) => {
+                        if (!isLoggedIn) {
+                          e.preventDefault();
+                          requireLogin();
+                          return;
+                        }
+                        handlePrescriptionFile(e);
+                      }}
                     />
                     <label
-                      htmlFor="hero-prescription-input"
+                      htmlFor={isLoggedIn ? "hero-prescription-input" : undefined}
                       className={`upload-area${prescriptionFile ? " has-file" : ""}`}
+                      onClick={(e) => {
+                        if (!isLoggedIn) {
+                          e.preventDefault();
+                          requireLogin();
+                        }
+                      }}
                     >
                       <Upload size={17} />
                       <span>
@@ -739,21 +814,39 @@ export default function App() {
                         حذف الملف ✕
                       </button>
                     )}
-                    <button className="submit-prescription" onClick={() => setShowMonthlyRx(true)}>
+                    <button
+                      className="submit-prescription"
+                      onClick={() => {
+                        if (!isLoggedIn) {
+                          requireLogin();
+                          return;
+                        }
+                        setShowMonthlyRx(true);
+                      }}
+                    >
                       <Send size={16} />
                       أرسل الروشتة
                     </button>
                   </div>
               </div>
             </article>
-            <InsuranceCard />
+            <InsuranceCard
+              isLoggedIn={isLoggedIn}
+              onRequireLogin={() => requireLogin()}
+            />
           </div>
         </section>
 
         <PromoSlider
           onOpenLocationPicker={() => setShowLocationPicker(true)}
           onBrowsePharmacies={() => navigate("pharmacies")}
-          onOpenMonthlyRx={() => setShowMonthlyRx(true)}
+          onOpenMonthlyRx={() => {
+            if (!isLoggedIn) {
+              requireLogin();
+              return;
+            }
+            setShowMonthlyRx(true);
+          }}
         />
 
         <section className="categories-section">
@@ -1251,7 +1344,17 @@ export default function App() {
           </div>
 
           <div className="nav-actions">
-            <button className="monthly-rx-button" onClick={() => setShowMonthlyRx(true)} data-count={monthlyRxCount}>
+            <button
+              className="monthly-rx-button"
+              onClick={() => {
+                if (!isLoggedIn) {
+                  requireLogin();
+                  return;
+                }
+                setShowMonthlyRx(true);
+              }}
+              data-count={monthlyRxCount}
+            >
               <CalendarDays size={18} />
               <span>روشتتي الشهرية{monthlyRxCount > 0 ? ` (${monthlyRxCount})` : ""}</span>
             </button>
@@ -1300,7 +1403,7 @@ export default function App() {
             ) : (
               <button className="account-button" onClick={() => setShowLogin(true)}>
                 <UserRound size={18} />
-                مسجل
+                <span>تسجيل دخول</span>
               </button>
             )}
           </div>

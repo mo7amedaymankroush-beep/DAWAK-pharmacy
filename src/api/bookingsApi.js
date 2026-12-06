@@ -4,33 +4,36 @@ import { normalizePhone } from "./sessionApi";
 import { readSession as readCustomerSession } from "./customerApi";
 
 // سجلات العميل مرتبطة بحسابه (customerId) أو برقم هاتفه: طلبات السلة/الطلب السريع + حجوزات الأدوية
-export async function getMyBookings(phone) {
-  const targetPhone = normalizePhone(phone);
+export async function getMyBookings(identity = null) {
+  const session = readCustomerSession();
   let targetCustomerId = "";
-  try {
-    targetCustomerId = readCustomerSession()?.customerId || "";
-  } catch {
-    targetCustomerId = "";
+  let targetPhone = "";
+
+  if (typeof identity === "string") {
+    if (identity.startsWith("c_") || identity.startsWith("cust_") || identity.length > 15) {
+      targetCustomerId = identity;
+    } else {
+      targetPhone = normalizePhone(identity);
+    }
+  } else if (identity && typeof identity === "object") {
+    targetCustomerId = identity.customerId || "";
+    targetPhone = normalizePhone(identity.phone || "");
   }
 
-  if (!targetPhone && !targetCustomerId) {
+  if (!targetCustomerId && !targetPhone && session) {
+    targetCustomerId = session.customerId || "";
+    targetPhone = normalizePhone(session.phone || "");
+  }
+
+  // إذا لم يكن هناك عميل مسجل دخول (زائر)، إرجاع قوائم فارغة فورًا لضمان الخصوصية
+  if (!targetCustomerId && !targetPhone) {
     return { orders: [], reservations: [] };
   }
 
   const [orders, reservations] = await Promise.all([
-    getCustomerOrders().catch(() => []),
-    getMyReservations().catch(() => []),
+    getCustomerOrders({ customerId: targetCustomerId, phone: targetPhone }).catch(() => []),
+    getMyReservations({ customerId: targetCustomerId, phone: targetPhone }).catch(() => []),
   ]);
 
-  const belongs = (recordPhone, recordCustomerId) => {
-    if (targetCustomerId && recordCustomerId && recordCustomerId === targetCustomerId) return true;
-    return Boolean(targetPhone) && normalizePhone(recordPhone) === targetPhone;
-  };
-
-  return {
-    orders: orders.filter((order) => belongs(order.customer?.phone, order.customerId)),
-    reservations: reservations.filter((reservation) =>
-      belongs(reservation.customerPhone, reservation.customerId),
-    ),
-  };
+  return { orders, reservations };
 }

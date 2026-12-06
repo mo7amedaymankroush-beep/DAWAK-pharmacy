@@ -8,6 +8,12 @@
 			"isBackground": true,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"type": "Live Preview",
+			"workspacePath": "e:\\MY PRO VS code\\DAWAK-pharmacy",
+			"problemMatcher": [],
+			"label": "Live Preview: Run Server"
 		}
 	]
 }

@@ -20,7 +20,11 @@ import {
   Camera,
 } from "lucide-react";
 import { drugs } from "../data/drugs";
-import { currentCustomerScope } from "../api/customerApi";
+import {
+  currentCustomerScope,
+  readSession as readCustomerSession,
+  requestCustomerLogin,
+} from "../api/customerApi";
 import {
   getSavedPrescriptions,
   deleteSavedPrescription,
@@ -58,11 +62,13 @@ export function readMonthlyRx(scope) {
   }
 }
 
-/** قراءة سجل الروشتات الشهرية المحفوظة (قائمة) — يعمل للزائر أيضًا */
+/** قراءة سجل الروشتات الشهرية المحفوظة (قائمة) — مخصصة لكل عميل مسجل */
 export function readMonthlyRxList(scope) {
+  const actualScope = resolveCustomerScope(scope || currentCustomerScope());
+  if (!actualScope || actualScope === "guest") return [];
   try {
     const parsed = JSON.parse(
-      localStorage.getItem(storageKeyFor(scope)) || "[]",
+      localStorage.getItem(storageKeyFor(actualScope)) || "[]",
     );
     if (Array.isArray(parsed)) return parsed;
     if (parsed && Array.isArray(parsed.items)) return [parsed];
@@ -128,6 +134,14 @@ export default function MonthlyPrescriptionModal({
   scope = "",
 }) {
   const customerScope = resolveCustomerScope(scope || phone);
+
+  useEffect(() => {
+    const session = readCustomerSession();
+    if (!session?.customerId) {
+      onClose?.();
+      requestCustomerLogin();
+    }
+  }, [onClose]);
 
   // السجل الموحد (روشتات شهرية + مرفوعة)
   const [unifiedPrescriptions, setUnifiedPrescriptions] = useState(() =>

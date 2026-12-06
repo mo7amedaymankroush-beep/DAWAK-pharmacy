@@ -13,6 +13,10 @@ import {
 
 import ReserveModal from "./ReserveModal";
 import { getSessionPhone } from "../api/sessionApi";
+import {
+  readSession as readCustomerSession,
+  requestCustomerLogin,
+} from "../api/customerApi";
 
 export default function DrugResult({
   drug,
@@ -31,6 +35,15 @@ export default function DrugResult({
   showingOtherPharmacies = false,
 }) {
   const [reserving, setReserving] = useState(null);
+
+  const startReserve = (target) => {
+    const session = readCustomerSession();
+    if (!session?.customerId) {
+      requestCustomerLogin();
+      return;
+    }
+    setReserving(target);
+  };
 
   const imageSrc = drug.image;
   const availablePharmacies = pharmacies.filter((pharmacy) => pharmacy.isAvailable);
@@ -230,7 +243,7 @@ export default function DrugResult({
             <span>يمكنك طلب حجزه أو البحث في مناطق أخرى. بيانات الصيدليات والأسعار تجريبية.</span>
             <div className="dw-unavailable-actions">
               {unavailablePharmacies.length === 0 && (
-                <button type="button" onClick={() => setReserving({ drug, pharmacy: null, alternatives: alt })}>احجز لما يتوفر</button>
+                <button type="button" onClick={() => startReserve({ drug, pharmacy: null, alternatives: alt })}>احجز لما يتوفر</button>
               )}
               {locationChoice.mode === "manual" && !showingOtherPharmacies && (
                 <button type="button" className="dw-other-pharmacies-button" onClick={onShowOtherPharmacies}>عرض صيدليات أخرى</button>
@@ -257,7 +270,7 @@ export default function DrugResult({
               {Number.isFinite(p.productBasePrice) && p.price !== p.productBasePrice && (
                 <small className="dw-base-price">السعر الأساسي: {Number(p.productBasePrice).toLocaleString("ar-EG")} ج.م</small>
               )}
-              <button type="button" className="dw-waitlist-button" onClick={() => setReserving({ drug, pharmacy: p })}>احجز</button>
+              <button type="button" className="dw-waitlist-button" onClick={() => startReserve({ drug, pharmacy: p })}>احجز</button>
             </div>
           </article>
         ))}
@@ -278,7 +291,7 @@ export default function DrugResult({
                   {Number.isFinite(p.productBasePrice) && p.price !== p.productBasePrice && (
                     <small className="dw-base-price">السعر الأساسي: {Number(p.productBasePrice).toLocaleString("ar-EG")} ج.م</small>
                   )}
-                  <button type="button" className="dw-waitlist-button" onClick={() => setReserving({ drug, pharmacy: p })}>احجز</button>
+                  <button type="button" className="dw-waitlist-button" onClick={() => startReserve({ drug, pharmacy: p })}>احجز</button>
                 </div>
               </article>
             ))}
@@ -357,7 +370,7 @@ export default function DrugResult({
 
                       <button
                         onClick={() =>
-                          setReserving({
+                          startReserve({
                             drug: a,
                             pharmacy: p
                           })

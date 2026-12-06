@@ -3,6 +3,7 @@ import { pharmacies } from "../data/pharmacies";
 import { consumePharmacyInventory, getCheckoutPharmacies, restorePharmacyInventory } from "./pharmaciesApi";
 import { getDemoOrders } from "./mockApi";
 import { readSession as readCustomerSession } from "./customerApi";
+import { normalizePhone } from "./sessionApi";
 import { calculateLoyaltyDiscount, getCustomerLoyaltyStatus } from "../utils/loyaltyProgram";
 
 const ORDER_STORAGE_KEY = "dawak-orders";
@@ -181,8 +182,43 @@ export async function submitOrder(orderRequest) {
   }
 }
 
-export async function getCustomerOrders() {
-  return readOrders();
+export async function getCustomerOrders(identity = null) {
+  const allOrders = readOrders();
+  const session = readCustomerSession();
+
+  let targetCustomerId = "";
+  let targetPhone = "";
+
+  if (typeof identity === "string") {
+    if (identity.startsWith("c_") || identity.startsWith("cust_") || identity.length > 15) {
+      targetCustomerId = identity;
+    } else {
+      targetPhone = normalizePhone(identity);
+    }
+  } else if (identity && typeof identity === "object") {
+    targetCustomerId = identity.customerId || "";
+    targetPhone = normalizePhone(identity.phone || "");
+  }
+
+  if (!targetCustomerId && !targetPhone && session) {
+    targetCustomerId = session.customerId || "";
+    targetPhone = normalizePhone(session.phone || "");
+  }
+
+  // إذا لم يكن هناك عميل مسجل (زائر)، إرجاع قائمة فارغة تمامًا لضمان خصوصية البيانات
+  if (!targetCustomerId && !targetPhone) {
+    return [];
+  }
+
+  return allOrders.filter((order) => {
+    if (targetCustomerId && order.customerId && order.customerId === targetCustomerId) {
+      return true;
+    }
+    if (targetPhone && order.customer?.phone && normalizePhone(order.customer.phone) === targetPhone) {
+      return true;
+    }
+    return false;
+  });
 }
 
 // حفظ حالة الطلبات التجريبية بعد تعديل الصيدلي عليها

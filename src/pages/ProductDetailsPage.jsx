@@ -41,7 +41,8 @@ export default function ProductDetailsPage({
   // احجز / اطلب الآن: نوستر ثم نفتح نافذة الحجز
   function handleBook() {
     const opening = onBookProduct || onBook;
-    opening?.(product);
+    const res = opening?.(product);
+    if (res === false) return;
     if (product?.inStock === false) {
       showToast(`تم تسجيل طلب التنبيه عند توفر ${product.name}`);
     } else {

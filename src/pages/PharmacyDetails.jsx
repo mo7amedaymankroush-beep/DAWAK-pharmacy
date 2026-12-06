@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Clock3, MapPin, PackageCheck, Phone, Pill, Search, Store } from "lucide-react";
 import { getPharmacyDetails } from "../api/pharmaciesApi";
 import ReserveModal from "../components/ReserveModal";
+import {
+  readSession as readCustomerSession,
+  requestCustomerLogin,
+} from "../api/customerApi";
 
 const openingLabels = { open: "مفتوحة الآن", closed: "مغلقة الآن", unknown: "ساعات العمل غير متاحة" };
 const weekdayNames = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -14,6 +18,15 @@ export default function PharmacyDetails({ pharmacyId, onBack }) {
   const [expandedProduct, setExpandedProduct] = useState(null);
   const [reserving, setReserving] = useState(null);
   const requestId = useRef(0);
+
+  const startReserve = (target) => {
+    const session = readCustomerSession();
+    if (!session?.customerId) {
+      requestCustomerLogin();
+      return;
+    }
+    setReserving(target);
+  };
 
   useEffect(() => {
     const currentRequest = ++requestId.current;
@@ -109,7 +122,7 @@ export default function PharmacyDetails({ pharmacyId, onBack }) {
                   <button type="button" className="pharmacy-text-button" onClick={() => setExpandedProduct((current) => current === product.inventoryId ? null : product.inventoryId)}>
                     {expandedProduct === product.inventoryId ? "إخفاء التفاصيل" : "تفاصيل المنتج"}
                   </button>
-                  <button type="button" className="pharmacy-reserve-button" onClick={() => setReserving({ drug: product, pharmacy })}>
+                  <button type="button" className="pharmacy-reserve-button" onClick={() => startReserve({ drug: product, pharmacy })}>
                     {product.isAvailable ? "احجز" : "اطلب عند التوفر"}
                   </button>
                 </div>

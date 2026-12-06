@@ -8,10 +8,14 @@ import {
   UserRound,
 } from "lucide-react";
 import { formatPhone } from "../api/sessionApi";
-import { shortName } from "../api/customerApi";
+import {
+  shortName,
+  readSession as readCustomerSession,
+  getCustomerById,
+} from "../api/customerApi";
 import "./account-menu.css";
 
-// زر الحساب بعد تسجيل الدخول: يعرض اسم العميل ويفتح صفحة الحساب مباشرة
+// زر الحساب في الهيدر: يعرض اسم العميل عند الدخول، أو "تسجيل دخول" عند عدم وجود مستخدم مسجل
 export default function AccountMenu({
   customer = null,
   phone = "",
@@ -19,9 +23,33 @@ export default function AccountMenu({
   onOpenProfile,
   onOpenSection,
   onLogout,
+  onLogin,
 }) {
-  const displayName = name || customer?.fullName || "";
-  const label = shortName(displayName) || formatPhone(phone) || "حسابي";
+  const session = readCustomerSession();
+  const currentCustomer =
+    customer || (session?.customerId ? getCustomerById(session.customerId) : null);
+  const currentPhone = phone || session?.phone || "";
+  const displayName = name || currentCustomer?.fullName || "";
+  const hasUser = Boolean(currentCustomer || currentPhone || displayName);
+
+  if (!hasUser) {
+    return (
+      <div className="account-menu">
+        <button
+          type="button"
+          className="account-button dynamic-btn"
+          aria-label="تسجيل دخول"
+          title="تسجيل دخول"
+          onClick={() => (onLogin ? onLogin() : onOpenProfile?.())}
+        >
+          <UserRound size={18} />
+          <span>تسجيل دخول</span>
+        </button>
+      </div>
+    );
+  }
+
+  const label = shortName(displayName) || formatPhone(currentPhone) || "حسابي";
   const initial = (displayName || label || "د").trim().charAt(0);
 
   function go(section) {

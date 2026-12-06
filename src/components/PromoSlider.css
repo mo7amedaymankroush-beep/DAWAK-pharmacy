@@ -3,9 +3,11 @@
 .promo-slider {
   --promo-radius: 22px;
   position: relative;
-  max-width: 1180px;
+  width: 100%;
+  max-width: none;
   margin: 32px auto;
-  padding: 0 18px;
+  padding: 0 20px;
+  padding-inline: 20px;
   background: linear-gradient(270deg, #06483f 0%, #0d6e5e 52%, #198c78 100%) !important;
   border-radius: 22px;
   box-shadow: 0 14px 34px rgba(6, 72, 63, 0.14);

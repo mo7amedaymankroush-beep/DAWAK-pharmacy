@@ -439,8 +439,8 @@ export function linkGuestReservations(phone) {
 }
 
 // GET /reservations/me
-// عرض حجوزات المستخدم
-export async function getMyReservations() {
+// عرض حجوزات المستخدم المعزولة بحسابه أو هاتفه
+export async function getMyReservations(identity = null) {
   await delay();
 
   const now = Date.now();
@@ -456,7 +456,43 @@ export async function getMyReservations() {
   );
   saveReservations();
 
-  return [...reservations].reverse();
+  const session = readCustomerSession();
+  let targetCustomerId = "";
+  let targetPhone = "";
+
+  if (typeof identity === "string") {
+    if (identity.startsWith("c_") || identity.startsWith("cust_") || identity.length > 15) {
+      targetCustomerId = identity;
+    } else {
+      targetPhone = normalizePhone(identity);
+    }
+  } else if (identity && typeof identity === "object") {
+    targetCustomerId = identity.customerId || "";
+    targetPhone = normalizePhone(identity.phone || "");
+  }
+
+  if (!targetCustomerId && !targetPhone && session) {
+    targetCustomerId = session.customerId || "";
+    targetPhone = normalizePhone(session.phone || sessionPhone() || "");
+  }
+
+  // إذا لم يكن هناك مستخدم مسجل دخول (زائر)، إرجاع قائمة فارغة تماماً لضمان الخصوصية
+  if (!targetCustomerId && !targetPhone) {
+    return [];
+  }
+
+  return reservations
+    .filter((res) => {
+      if (targetCustomerId && res.customerId && res.customerId === targetCustomerId) {
+        return true;
+      }
+      const resPhone = normalizePhone(res.customerPhone || res.alertPhone || res.guestPhone);
+      if (targetPhone && resPhone === targetPhone) {
+        return true;
+      }
+      return false;
+    })
+    .reverse();
 }
 
 // PATCH /reservations/:id/cancel

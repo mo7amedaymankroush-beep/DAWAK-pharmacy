@@ -6,6 +6,12 @@ import {
   FileCheck2,
   Send,
 } from "lucide-react";
+import { useToast } from "./ToastProvider";
+import {
+  AUTH_REQUIRED_MESSAGE,
+  requestCustomerLogin,
+  readSession as readCustomerSession,
+} from "../api/customerApi";
 import "./InsuranceCard.css";
 
 const INSURERS = [
@@ -19,14 +25,32 @@ const INSURERS = [
   "أخرى",
 ];
 
-export default function InsuranceCard() {
+export default function InsuranceCard({ isLoggedIn, onRequireLogin }) {
+  const toast = useToast();
   const [insurer, setInsurer] = useState("");
   const [files, setFiles] = useState([]);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const fileInput = useRef(null);
 
+  function checkAuth() {
+    const session = readCustomerSession();
+    const active = isLoggedIn ?? Boolean(session && session.customerId);
+    if (!active) {
+      const msg = AUTH_REQUIRED_MESSAGE;
+      toast(msg);
+      if (onRequireLogin) {
+        onRequireLogin();
+      } else {
+        requestCustomerLogin(msg);
+      }
+      return false;
+    }
+    return true;
+  }
+
   function handleFiles(event) {
+    if (!checkAuth()) return;
     const chosen = Array.from(event.target.files || []);
     if (!chosen.length) return;
 
@@ -49,6 +73,7 @@ export default function InsuranceCard() {
   }
 
   function submitRequest() {
+    if (!checkAuth()) return;
     if (!insurer) {
       setError("اختر شركة التأمين أو النقابة أولًا");
       return;
@@ -140,7 +165,10 @@ export default function InsuranceCard() {
           <button
             type="button"
             className={`insurance-upload${files.length ? " has-files" : ""}`}
-            onClick={() => fileInput.current?.click()}
+            onClick={() => {
+              if (!checkAuth()) return;
+              fileInput.current?.click();
+            }}
           >
             <FileUp size={19} />
             <span>

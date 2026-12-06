@@ -121,6 +121,10 @@ export function deleteUploadedPrescription(id, scope) {
 /** كل الروشتات (المرفوعة + الشهرية) بصيغة موحّدة */
 export function getSavedPrescriptions(scope) {
   const customerScope = resolveCustomerScope(scope);
+  // للزائر أو عند عدم وجود جلسة، لا نعرض أي روشتات لضمان الخصوصية
+  if (!customerScope || customerScope === "guest") {
+    return [];
+  }
   const uploaded = readUploaded(customerScope).map((item) => ({
     kind: "uploaded",
     ...item,

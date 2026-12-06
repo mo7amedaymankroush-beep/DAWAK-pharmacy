@@ -5,8 +5,10 @@
   --footer-accent: #06483f;
   /* نفس عرض الهيدر ومحاذاته: داخل الحاوية بعرضها الكامل، مع زوايا مطابقة لانحناء الهيدر */
   width: 100%;
-  margin: 28px 0 18px;
+  max-width: none;
+  margin: 28px auto 18px;
   padding: 42px 20px 0;
+  padding-inline: 20px;
   border-radius: 22px;
   color: var(--footer-ink);
   background: linear-gradient(135deg, #06483f 0%, #043e37 100%);

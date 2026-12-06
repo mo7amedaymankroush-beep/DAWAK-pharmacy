@@ -3,11 +3,12 @@
    البانر: #F5F3EE · البطاقات: #ECE9E1 · نصوص: #18251D / #4A5D52 · نجوم: #D99B26 */
 
 .rate-banner {
-  /* مطابق لعرض pharmacy-cta-content (1200px) مع نفس آلية الهوامش */
-  max-width: 1200px;
-  width: calc(100% - 32px);
+  /* مطابق لعرض الناف بار والفوتر مع نفس آلية الهوامش الجانبية */
+  width: 100%;
+  max-width: none;
   margin: 0 auto 16px;
-  padding: 20px 28px;
+  padding: 20px 20px;
+  padding-inline: 20px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 22px;
   background: linear-gradient(270deg, #9c7638 0%, #b8914e 52%, #cfa968 100%) !important;
@@ -470,9 +471,11 @@
 /* --- التجاوب --- */
 @media (max-width: 900px) {
   .rate-banner {
-    width: calc(100% - 24px);
-    margin-bottom: 12px;
+    width: 100%;
+    max-width: none;
+    margin: 0 auto 12px;
     padding: 18px 16px;
+    padding-inline: 16px;
   }
   .rate-banner-head {
     flex-direction: column;

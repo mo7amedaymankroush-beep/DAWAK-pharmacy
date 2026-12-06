@@ -398,11 +398,21 @@ export function saveSession(customer) {
 export function logout() {
   try {
     localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(LEGACY_PHONE_KEY);
+    localStorage.removeItem("dawak-session");
   } catch {
     /* تجاهل */
   }
   syncLegacyPhone("");
   emit(SESSION_EVENT, null);
+  try {
+    window.dispatchEvent(new CustomEvent("dawak:orders-updated"));
+    window.dispatchEvent(new CustomEvent("dawak:prescriptions-updated"));
+    window.dispatchEvent(new CustomEvent("dawak:reservations-updated"));
+    window.dispatchEvent(new CustomEvent("dawak-session-change", { detail: null }));
+  } catch {
+    /* تجاهل */
+  }
 }
 
 export function subscribeCustomerSession(listener) {
@@ -585,3 +595,25 @@ export function formatAddress(address) {
 export const customerSessionKey = SESSION_KEY;
 export const customerSessionEvent = SESSION_EVENT;
 export { customerKeyOf };
+
+// نصوص ورسائل التحقق من تسجيل الدخول
+export const AUTH_REQUIRED_MESSAGE =
+  "يرجى تسجيل الدخول أولاً لتكون تجربتك سهلة وتُحفظ روشتاتك وطلباتك في ملفك الشخصي";
+export const CHECKOUT_AUTH_REQUIRED_MESSAGE =
+  "يرجى تسجيل الدخول لإتمام طلبك وحفظه في حسابك والاستفادة من برنامج الولاء";
+
+export function isCustomerLoggedIn() {
+  const session = readSession();
+  return Boolean(session && session.customerId);
+}
+
+export function requestCustomerLogin(reason = AUTH_REQUIRED_MESSAGE) {
+  if (typeof window !== "undefined") {
+    if (typeof window.showToast === "function") {
+      window.showToast(reason);
+    }
+    window.dispatchEvent(
+      new CustomEvent("dawak:open-login", { detail: { reason } })
+    );
+  }
+}

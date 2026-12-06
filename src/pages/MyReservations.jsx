@@ -104,8 +104,20 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
       setLoading(true);
       const session = readCustomerSession();
       setCustomer(session);
-      const currentPhone = session?.phone || getSessionPhone() || phone;
-      const res = await getMyBookings(currentPhone);
+
+      // إذا لم يكن هناك عميل مسجل (زائر)، إفراغ البيانات بالكامل لضمان الخصوصية
+      if (!session || !session.customerId) {
+        setData({ orders: [], reservations: [] });
+        setAlerts([]);
+        setError("");
+        setLoading(false);
+        return;
+      }
+
+      const res = await getMyBookings({
+        customerId: session.customerId,
+        phone: session.phone,
+      });
       setData(res);
       setAlerts(readMyStockAlerts());
       setError("");
@@ -114,19 +126,32 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
     } finally {
       setLoading(false);
     }
-  }, [phone]);
+  }, []);
 
   useEffect(() => {
     loadData();
     const handleStorage = () => loadData();
     const handleReservationsUpdated = () => loadData();
     const unsubscribeSession = subscribeSession(() => loadData());
-    const unsubscribeAlerts = subscribeStockAlerts(() => setAlerts(readMyStockAlerts()));
+    const unsubscribeAlerts = subscribeStockAlerts(() => {
+      const session = readCustomerSession();
+      if (!session?.customerId) {
+        setAlerts([]);
+      } else {
+        setAlerts(readMyStockAlerts());
+      }
+    });
     window.addEventListener("storage", handleStorage);
     window.addEventListener("dawak:reservations-updated", handleReservationsUpdated);
+    window.addEventListener("dawak:orders-updated", handleReservationsUpdated);
+    window.addEventListener("dawak:session-change", handleReservationsUpdated);
+    window.addEventListener("dawak-session-change", handleReservationsUpdated);
     return () => {
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("dawak:reservations-updated", handleReservationsUpdated);
+      window.removeEventListener("dawak:orders-updated", handleReservationsUpdated);
+      window.removeEventListener("dawak:session-change", handleReservationsUpdated);
+      window.removeEventListener("dawak-session-change", handleReservationsUpdated);
       unsubscribeSession();
       unsubscribeAlerts();
     };
@@ -203,7 +228,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
 
   const displayedOrders = showAllOrders ? orders : orders.slice(0, 3);
 
-  const isGuest = !customer;
+  const isGuest = !customer || !customer.customerId;
 
   return (
     <main className="mrz-page" dir="rtl">
@@ -307,7 +332,21 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                 {orders.length === 0 ? (
                   <div className="mrz-empty">
                     <ShoppingBag size={22} />
-                    <p>لا توجد طلبات توصيل مسجلة على حسابك بعد.</p>
+                    <p>
+                      {isGuest
+                        ? "يرجى تسجيل الدخول لعرض طلبات التوصيل السابقة ومتابعتها."
+                        : "لا توجد طلبات توصيل مسجلة على حسابك بعد."}
+                    </p>
+                    {isGuest && onLogin && (
+                      <button
+                        type="button"
+                        className="mrz-btn mrz-btn--primary"
+                        onClick={onLogin}
+                        style={{ marginTop: "10px" }}
+                      >
+                        تسجيل الدخول
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <>
@@ -528,7 +567,21 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                     historyReservations.length === 0 ? (
                       <div className="mrz-empty">
                         <Pill size={22} />
-                        <p>لا توجد حجوزات أدوية نشطة حاليًا. احجز منتجًا غير متوفر من بطاقته وسيظهر هنا.</p>
+                        <p>
+                          {isGuest
+                            ? "يرجى تسجيل الدخول لعرض حجوزات الأدوية ومتابعتها."
+                            : "لا توجد حجوزات أدوية نشطة حاليًا. احجز منتجًا غير متوفر من بطاقته وسيظهر هنا."}
+                        </p>
+                        {isGuest && onLogin && (
+                          <button
+                            type="button"
+                            className="mrz-btn mrz-btn--primary"
+                            onClick={onLogin}
+                            style={{ marginTop: "10px" }}
+                          >
+                            تسجيل الدخول
+                          </button>
+                        )}
                       </div>
                     ) : null
                   ) : (

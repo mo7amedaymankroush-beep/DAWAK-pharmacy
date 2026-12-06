@@ -3,7 +3,13 @@ import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, Clock3, Gift, MapP
 import { Repeat, UserRound } from "lucide-react";
 import { getCustomerOrders, getCheckoutPharmacyOptions } from "../api/ordersApi";
 import { normalizePhone } from "../api/sessionApi";
-import { readSession as readCustomerSession } from "../api/customerApi";
+import {
+  readSession as readCustomerSession,
+  CHECKOUT_AUTH_REQUIRED_MESSAGE,
+  AUTH_REQUIRED_MESSAGE,
+  requestCustomerLogin,
+} from "../api/customerApi";
+import { useToast } from "../components/ToastProvider";
 import { ORDER_STATUS_LABELS as statusLabels } from "../utils/statusLabels";
 import { handleWhatsAppSupport } from "../components/WhatsAppSupport";
 import { checkCartInteractions, buildConsultationQuestion } from "../utils/drugInteractions";
@@ -59,7 +65,31 @@ export default function CartPage({
   onTrackOrder,
   onContinueShopping,
   onConsultPharmacist,
+  isLoggedIn = false,
+  onOpenLogin,
 }) {
+  const toast = useToast();
+  const session = readCustomerSession();
+  const isUserLoggedIn = Boolean(isLoggedIn || session?.customerId || customerId);
+
+  function requireCheckoutLogin() {
+    const msg = CHECKOUT_AUTH_REQUIRED_MESSAGE;
+    toast(msg);
+    if (onOpenLogin) {
+      onOpenLogin(msg);
+    } else {
+      requestCustomerLogin(msg);
+    }
+  }
+
+  function handleCheckoutClick(event) {
+    if (!isUserLoggedIn) {
+      event.preventDefault();
+      event.stopPropagation();
+      requireCheckoutLogin();
+    }
+  }
+
   const [customer, setCustomer] = useState({
     name: customerName,
     phone: customerPhone,
@@ -174,6 +204,10 @@ export default function CartPage({
 
   function submit(event) {
     event.preventDefault();
+    if (!isUserLoggedIn) {
+      requireCheckoutLogin();
+      return;
+    }
     if (!selectedPharmacy?.canFulfill || !delivery?.available || submitting) return;
 
     if (monthlyRepeat) {
@@ -466,7 +500,16 @@ export default function CartPage({
               <button
                 type="button"
                 className={`monthly-repeat-toggle${monthlyRepeat ? " is-active" : ""}`}
-                onClick={() => setMonthlyRepeat((current) => !current)}
+                onClick={() => {
+                  if (!isUserLoggedIn) {
+                    const msg = AUTH_REQUIRED_MESSAGE;
+                    toast(msg);
+                    if (onOpenLogin) onOpenLogin(msg);
+                    else requestCustomerLogin(msg);
+                    return;
+                  }
+                  setMonthlyRepeat((current) => !current);
+                }}
                 aria-pressed={monthlyRepeat}
               >
                 <span className="monthly-repeat-mark"><Repeat size={13} /></span>
@@ -502,8 +545,13 @@ export default function CartPage({
               </div>
 
               {checkoutError && <p className="dw-error" role="alert">{checkoutError}</p>}
-              <button className="info-submit checkout-submit" type="submit" disabled={!canConfirm}>
-                {submitting ? "جارٍ تأكيد الطلب..." : !selectedPharmacy?.canFulfill ? "المخزون غير كافٍ" : "تأكيد الطلب"}
+              <button
+                className="info-submit checkout-submit"
+                type="submit"
+                onClick={handleCheckoutClick}
+                disabled={!canConfirm}
+              >
+                {submitting ? "جارٍ إتمام الطلب..." : !selectedPharmacy?.canFulfill ? "المخزون غير كافٍ" : "إتمام الطلب"}
               </button>
               <p className="checkout-footnote">طلب واحد من صيدلية واحدة. رسوم ووقت التوصيل المعروضان بيانات تجريبية.</p>
             </form>
@@ -537,33 +585,60 @@ function trackingStageIndex(status) {
   return trackingStages.findIndex((stage) => stage.status === status);
 }
 
-export function CustomerOrdersPage({ onBack, phone = "", onLogin, onTrackOrder }) {
-  const [orders, setOrders] = useState(null);
-  // بدون رقم موبايل: نعرض الطلبات المحفوظة على هذا الجهاز بدل شاشة مقفلة
-  const isGuest = !phone;
+export function CustomerOrdersPage({
+  onBack,
+  phone = "",
+  customerId = "",
+  isLoggedIn = false,
+  onLogin,
+  onTrackOrder,
+}) {
+  const [orders, setOrders] = useState([]);
+  const session = readCustomerSession();
+  const hasUser = Boolean(isLoggedIn || session?.customerId || customerId || phone);
+  const isGuest = !hasUser;
   const [activeTab, setActiveTab] = useState("new"); // "new", "old", "tracking", "details"
   const [selectedOrder, setSelectedOrder] = useState(null);
 
   useEffect(() => {
     let active = true;
-    const refresh = () => getCustomerOrders().then((items) => {
-      const ownOrders = phone
-        ? items.filter((order) => normalizePhone(order.customer?.phone) === normalizePhone(phone))
-        : items;
-      if (active) setOrders(ownOrders);
-    }).catch(() => { if (active) setOrders([]); });
+    const refresh = () => {
+      const activeSession = readCustomerSession();
+      const currentAuth = Boolean(isLoggedIn || activeSession?.customerId || customerId || phone);
+      if (!currentAuth) {
+        if (active) setOrders([]);
+        return;
+      }
+      const cId = customerId || activeSession?.customerId || "";
+      const ph = phone || activeSession?.phone || "";
+      getCustomerOrders({ customerId: cId, phone: ph })
+        .then((items) => {
+          if (active) setOrders(items || []);
+        })
+        .catch(() => {
+          if (active) setOrders([]);
+        });
+    };
+
     refresh();
-    const handleStorage = (event) => { if (event.key === "dawak-orders") refresh(); };
-    // إشعار داخلي فوري بعد تأكيد طلب جديد من العربة (في نفس التاب)
+    const handleStorage = (event) => {
+      if (["dawak-orders", "dawak-customer-session", "dawak_phone"].includes(event.key)) {
+        refresh();
+      }
+    };
     const handleLocalUpdate = () => refresh();
     window.addEventListener("storage", handleStorage);
     window.addEventListener("dawak:orders-updated", handleLocalUpdate);
+    window.addEventListener("dawak:session-change", handleLocalUpdate);
+    window.addEventListener("dawak-session-change", handleLocalUpdate);
     return () => {
       active = false;
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("dawak:orders-updated", handleLocalUpdate);
+      window.removeEventListener("dawak:session-change", handleLocalUpdate);
+      window.removeEventListener("dawak-session-change", handleLocalUpdate);
     };
-  }, [phone]);
+  }, [phone, customerId, isLoggedIn]);
 
   const newOrders = orders?.filter(o => !["delivered", "cancelled", "unavailable", "rejected"].includes(o.status)) || [];
   const oldOrders = orders?.filter(o => ["delivered", "cancelled", "unavailable", "rejected"].includes(o.status)) || [];
@@ -642,7 +717,7 @@ export function CustomerOrdersPage({ onBack, phone = "", onLogin, onTrackOrder }
         {isGuest && onLogin && (
           <div className="orders-guest-banner" role="status">
             <UserRound size={17} />
-            <span>تسجّل دخولك برقم موبايلك لربط طلباتك بحسابك ومتابعتها من أي جهاز.</span>
+            <span>يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية</span>
             <button type="button" onClick={onLogin}>تسجيل الدخول</button>
           </div>
         )}
@@ -650,15 +725,37 @@ export function CustomerOrdersPage({ onBack, phone = "", onLogin, onTrackOrder }
         <div className="orders-content">
           {(activeTab === "new" || activeTab === "old") && (
             <div className="orders-list">
-              {orders === null && <p className="dw-sub">جارٍ تحميل الطلبات...</p>}
-              {displayedOrders.length === 0 && orders !== null && (
-                <p className="orders-empty-msg">
-                  {activeTab === "new"
-                    ? "لا توجد طلبات حالية. أضف منتجات للعربة وأكمل الطلب لتظهر هنا فورًا."
-                    : "لا توجد طلبات مكتملة أو ملغاة بعد."}
-                </p>
-              )}
-              {displayedOrders.map((order) => {
+              {isGuest ? (
+                <div className="orders-empty-msg" style={{ textAlign: "center", padding: "36px 16px" }}>
+                  <PackageCheck size={36} style={{ opacity: 0.6, marginBottom: "10px" }} />
+                  <p style={{ fontWeight: 700, fontSize: "16px", marginBottom: "8px" }}>
+                    يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية
+                  </p>
+                  <p style={{ opacity: 0.75, fontSize: "13px", marginBottom: "16px" }}>
+                    سجل دخولك برقم هاتفك للوصول الآمن لطلباتك وحفظ خصوصيتها.
+                  </p>
+                  {onLogin && (
+                    <button
+                      type="button"
+                      className="info-submit"
+                      style={{ width: "auto", minWidth: "150px", margin: "0 auto", padding: "10px 24px" }}
+                      onClick={onLogin}
+                    >
+                      تسجيل الدخول
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {orders === null && <p className="dw-sub">جارٍ تحميل الطلبات...</p>}
+                  {displayedOrders.length === 0 && orders !== null && (
+                    <p className="orders-empty-msg">
+                      {activeTab === "new"
+                        ? "لا توجد طلبات حالية. أضف منتجات للعربة وأكمل الطلب لتظهر هنا فورًا."
+                        : "لا توجد طلبات مكتملة أو ملغاة بعد."}
+                    </p>
+                  )}
+                  {displayedOrders.map((order) => {
                 const isException = ["cancelled", "unavailable", "rejected"].includes(order.status);
                 return (
                   <article className="order-row-card" key={order.id} onClick={() => handleShowDetails(order)}>
@@ -683,6 +780,8 @@ export function CustomerOrdersPage({ onBack, phone = "", onLogin, onTrackOrder }
                   </article>
                 );
               })}
+                </>
+              )}
             </div>
           )}
 

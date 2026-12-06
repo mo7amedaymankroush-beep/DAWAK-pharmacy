@@ -16,6 +16,10 @@ import {
   subscribeStockAlerts,
 } from "../utils/stockAlerts";
 import { getIndication } from "../utils/productIndication";
+import {
+  readSession as readCustomerSession,
+  requestCustomerLogin,
+} from "../api/customerApi";
 import money from "../utils/money";
 
 // بدائل متوفرة بنفس المادة الفعالة
@@ -188,7 +192,15 @@ export default function ProductCard({
               aria-label={`احجز ${product.name}`}
               onClick={(event) => {
                 event.stopPropagation();
-                onBook?.(product);
+                if (onBook) {
+                  onBook(product);
+                } else {
+                  const session = readCustomerSession();
+                  if (!session?.customerId) {
+                    requestCustomerLogin();
+                    return;
+                  }
+                }
               }}
             >
               <CalendarPlus size={16} /> احجز

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BellRing,
   MessageCircle,
@@ -9,7 +9,11 @@ import {
 } from "lucide-react";
 import { createProductReservation } from "../api/mockApi";
 import { getSessionPhone } from "../api/sessionApi";
-import { readSession as readCustomerSession } from "../api/customerApi";
+import {
+  readSession as readCustomerSession,
+  AUTH_REQUIRED_MESSAGE,
+  requestCustomerLogin,
+} from "../api/customerApi";
 import { useToast } from "./ToastProvider";
 import money from "../utils/money";
 import "./ReserveModal.css";
@@ -37,6 +41,20 @@ export default function ReserveModal({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null); // الحجز بعد التأكيد
+
+  useEffect(() => {
+    const session = readCustomerSession();
+    if (!session?.customerId) {
+      onClose?.();
+      const msg = AUTH_REQUIRED_MESSAGE;
+      toast(msg);
+      if (onOpenLogin) {
+        onOpenLogin(msg);
+      } else {
+        requestCustomerLogin(msg);
+      }
+    }
+  }, []);
 
   async function confirmReservation() {
     if (busy) return;
