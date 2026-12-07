@@ -1,0 +1,933 @@
+/* HowItWorksGuide.css — دليل صيدلية دواك التفاعلي */
+
+/* 1. طبقة التعتيم الخفيفة */
+.guide-backdrop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 908;
+  background: rgba(3, 22, 18, 0.32);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  cursor: pointer;
+  animation: guideBackdropFadeIn 0.35s ease-out forwards;
+}
+
+@keyframes guideBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 2. مرساة الزر: تحمل الموقع والحركة الانتقالية الناعمة */
+.how-it-works-guide-anchor {
+  position: fixed;
+  z-index: 909;
+  width: 54px;
+  height: 54px;
+  pointer-events: none;
+  transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: top, left, bottom, transform;
+}
+
+.how-it-works-guide-anchor.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%) scale(0.85);
+}
+
+.how-it-works-guide-anchor.is-center {
+  opacity: 1;
+  visibility: visible;
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.how-it-works-guide-anchor.is-docked {
+  opacity: 1;
+  visibility: visible;
+  top: calc(100vh - 92px - 54px);
+  bottom: 92px;
+  left: 24px;
+  transform: translate(0, 0) scale(1);
+}
+
+@supports (height: 100dvh) {
+  .how-it-works-guide-anchor.is-docked {
+    top: calc(100dvh - 92px - 54px);
+  }
+}
+
+.how-it-works-guide-anchor.is-chat-open {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(14px) scale(0.9) !important;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* 3. الأثر الضوئي الحركي (Motion Trail & Glow) */
+.guide-motion-trail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.guide-motion-trail.motion-rising,
+.guide-motion-trail.motion-descending {
+  opacity: 1;
+}
+
+.guide-trail-stream {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.95) 0%,
+    rgba(16, 185, 129, 0) 70%
+  );
+  filter: blur(2px);
+}
+
+.guide-trail-stream--1 {
+  top: 50%;
+  left: 30%;
+  animation: guideStreamUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.guide-trail-stream--2 {
+  top: 50%;
+  left: 60%;
+  animation: guideStreamUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s infinite;
+}
+.guide-trail-stream--3 {
+  top: 50%;
+  left: 45%;
+  animation: guideStreamUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s infinite;
+}
+
+.guide-motion-trail.motion-descending .guide-trail-stream--1 {
+  left: 60%;
+  animation-name: guideStreamDown;
+}
+.guide-motion-trail.motion-descending .guide-trail-stream--2 {
+  left: 30%;
+  animation-name: guideStreamDown;
+}
+.guide-motion-trail.motion-descending .guide-trail-stream--3 {
+  left: 45%;
+  animation-name: guideStreamDown;
+}
+
+@keyframes guideStreamUp {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.5);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.5);
+  }
+}
+
+@keyframes guideStreamDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.5);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(46px) scale(1.5);
+  }
+}
+
+/* الهالة الخضراء المتوهجة خلف الزر */
+.guide-trail-glow-aura {
+  position: absolute;
+  inset: -14px;
+  border-radius: 22px;
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.45) 0%,
+    rgba(16, 185, 129, 0) 70%
+  );
+  opacity: 0;
+}
+
+.guide-motion-trail.motion-rising .guide-trail-glow-aura,
+.guide-motion-trail.motion-descending .guide-trail-glow-aura {
+  animation: guideGlowAura 0.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes guideGlowAura {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+/* 4. الزر المربع ناعم الحواف (54x54px) بأيقونات فقط */
+.how-it-works-guide-btn {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(16, 185, 129, 0.45);
+  background: linear-gradient(135deg, #075e50 0%, #0a7060 55%, #10b981 100%);
+  color: #ffffff;
+  user-select: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  outline: none;
+  padding: 0;
+  pointer-events: auto;
+  transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: box-shadow, filter, transform;
+}
+
+.how-it-works-guide-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow:
+    0 12px 28px rgba(7, 94, 80, 0.45),
+    0 0 0 1px rgba(16, 185, 129, 0.55);
+}
+
+.how-it-works-guide-btn:focus-visible {
+  outline: 3px solid #10b981;
+  outline-offset: 3px;
+}
+
+.how-it-works-guide-anchor.is-hidden .how-it-works-guide-btn {
+  pointer-events: none;
+}
+
+/* توهج قوي أثناء الصعود أو النزول */
+.how-it-works-guide-btn.motion-rising,
+.how-it-works-guide-btn.motion-descending {
+  box-shadow:
+    0 18px 45px rgba(7, 94, 80, 0.55),
+    0 0 0 2px rgba(52, 211, 153, 0.5),
+    0 0 34px rgba(16, 185, 129, 0.65);
+  filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.75));
+}
+
+.guide-btn-icons-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.guide-btn-play {
+  margin-inline-start: 2px;
+}
+
+.guide-btn-chevrons {
+  margin-inline-end: 1px;
+  opacity: 0.9;
+}
+
+.how-it-works-guide-btn:hover .guide-btn-chevrons {
+  animation: guideChevronsNudge 0.9s ease-in-out infinite;
+}
+
+@keyframes guideChevronsNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-3px);
+  }
+}
+
+/* هالة النبضة الضوئية الهادئة */
+.guide-icon-pulse-beacon {
+  position: absolute;
+  inset: -4px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+  animation: guideBeaconPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes guideBeaconPing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+/* 5. نافذة الفيديو التوضيحي المنبثقة */
+.guide-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 28, 22, 0.35);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: guideModalFadeIn 0.25s ease-out;
+  direction: rtl;
+}
+
+@keyframes guideModalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* الحاوية بالخلفية الخضراء الفاتحة المتدرجة */
+/* الحاوية بالخلفية الخضراء الفاتحة المتدرجة — كارت كبير بدون سكرول */
+.guide-modal-container {
+  position: relative;
+  width: min(920px, 95vw);
+  max-height: none;
+  overflow: visible;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+  border: 1px solid #A7F3D0;
+  box-shadow:
+    0 24px 65px rgba(2, 20, 16, 0.4),
+    0 0 0 1px rgba(16, 185, 129, 0.2);
+  padding: 20px 24px;
+  animation: guideModalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes guideModalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* زر إغلاق النافذة */
+.guide-modal-close-btn {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(6, 78, 59, 0.2);
+  background: rgba(255, 255, 255, 0.85);
+  color: #064E3B;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.guide-modal-close-btn:hover {
+  background: #ffffff;
+  color: #065F46;
+  transform: rotate(90deg);
+}
+
+.guide-modal-close-btn:focus-visible {
+  outline: 2px solid #10b981;
+}
+
+/* ترويسة النافذة */
+.guide-modal-header {
+  margin-bottom: 12px;
+  padding-inline-end: 44px;
+}
+
+.guide-modal-header p {
+  display: none;
+}
+
+.guide-modal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(6, 78, 59, 0.1);
+  color: #064E3B;
+  border: 1px solid rgba(6, 78, 59, 0.15);
+  margin-bottom: 8px;
+}
+
+.guide-modal-header h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #064E3B;
+  line-height: 1.35;
+}
+
+.guide-modal-header p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #047857;
+  line-height: 1.55;
+}
+
+/* 7. إطار عرض الفيديو */
+.guide-video-player-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+  position: relative;
+  box-shadow: 0 10px 30px rgba(6, 78, 59, 0.15);
+  border: 1.5px solid #A7F3D0;
+  margin-bottom: 12px;
+}
+
+.guide-video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #022c22;
+  display: block;
+}
+
+/* 8. المحاكاة التفاعلية عند غياب ملف الفيديو */
+.guide-interactive-screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 16px 12px;
+  background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+  color: #064E3B;
+  box-sizing: border-box;
+}
+
+.guide-video-missing-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px dashed rgba(6, 78, 59, 0.3);
+}
+
+.guide-missing-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #064E3B;
+}
+
+.guide-missing-icon {
+  color: #059669;
+  flex-shrink: 0;
+}
+
+.guide-missing-file-tag {
+  font-family: monospace;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #065F46;
+}
+
+.guide-missing-text {
+  margin: 0;
+  font-size: 12px;
+  color: #047857;
+  line-height: 1.5;
+}
+
+.guide-scene-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 12px;
+  animation: guideSceneIn 0.35s ease-out;
+}
+
+@keyframes guideSceneIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.guide-scene-icon-bubble {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981 0%, #075e50 100%);
+  border: 2px solid #A7F3D0;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  box-shadow: 0 8px 20px rgba(7, 94, 80, 0.25);
+}
+
+.guide-scene-icon {
+  color: #ffffff;
+}
+
+.guide-scene-content h4 {
+  margin: 0 0 5px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #064E3B;
+}
+
+.guide-scene-content p {
+  margin: 0;
+  font-size: 12px;
+  color: #047857;
+  max-width: 500px;
+  line-height: 1.5;
+}
+
+/* شريط تحكم المحاكاة */
+.guide-player-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(6, 78, 59, 0.08);
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(6, 78, 59, 0.12);
+}
+
+.guide-ctrl-btn {
+  background: transparent;
+  border: none;
+  color: #065F46;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.guide-ctrl-btn:hover {
+  background: rgba(6, 78, 59, 0.12);
+}
+
+.guide-progress-bar-wrap {
+  flex: 1;
+  height: 5px;
+  background: rgba(6, 78, 59, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.guide-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+  border-radius: 4px;
+  transition: width 0.1s linear;
+}
+
+.guide-player-time {
+  font-size: 11px;
+  font-family: monospace;
+  color: #047857;
+}
+
+/* 9. وصف الفصل النشط أسفل الإطار */
+.guide-active-chapter-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(6, 78, 59, 0.12);
+}
+
+.guide-active-chapter-badge {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #075e50 0%, #10b981 100%);
+  color: #ffffff;
+}
+
+.guide-active-chapter-desc {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #064E3B;
+  line-height: 1.45;
+}
+
+.guide-active-chapter-duration {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-family: monospace;
+  color: #047857;
+}
+
+/* 10. أزرار الإجراءات */
+.guide-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(6, 78, 59, 0.12);
+}
+
+.guide-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  border: 1px solid transparent;
+}
+
+.guide-action-btn--primary {
+  background: linear-gradient(135deg, #075e50 0%, #10b981 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(7, 94, 80, 0.25);
+}
+
+.guide-action-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(7, 94, 80, 0.35);
+}
+
+.guide-action-btn--secondary {
+  background: #ffffff;
+  color: #064E3B;
+  border-color: rgba(6, 78, 59, 0.25);
+}
+
+.guide-action-btn--secondary:hover {
+  background: #ECFDF5;
+  border-color: #10b981;
+}
+
+/* 11. الوضع الليلي */
+[data-theme="dark"] .how-it-works-guide-btn {
+  background: linear-gradient(135deg, #063d34 0%, #075e50 50%, #0f766e 100%);
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+[data-theme="dark"] .guide-modal-overlay {
+  background: rgba(3, 15, 28, 0.82);
+}
+
+[data-theme="dark"] .guide-modal-container {
+  background: linear-gradient(145deg, #0b2a24 0%, #06231d 100%);
+  border-color: rgba(45, 212, 191, 0.3);
+  box-shadow:
+    0 24px 65px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(45, 212, 191, 0.15);
+}
+
+[data-theme="dark"] .guide-modal-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .guide-modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .guide-modal-badge {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(45, 212, 191, 0.3);
+}
+
+[data-theme="dark"] .guide-modal-header h3 {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .guide-modal-header p {
+  color: #86efac;
+}
+
+[data-theme="dark"] .guide-chapter-tab {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #d1fae5;
+}
+
+[data-theme="dark"] .guide-chapter-tab:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #2dd4bf;
+}
+
+[data-theme="dark"] .guide-chapter-tab.is-selected {
+  background: linear-gradient(135deg, #075e50 0%, #10b981 100%);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .guide-video-player-wrap {
+  background: linear-gradient(145deg, #0b2a24 0%, #06231d 100%);
+  border-color: rgba(45, 212, 191, 0.3);
+}
+
+[data-theme="dark"] .guide-interactive-screen {
+  background: linear-gradient(145deg, #0b2a24 0%, #06231d 100%);
+}
+
+[data-theme="dark"] .guide-video-missing-notice {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(45, 212, 191, 0.35);
+}
+
+[data-theme="dark"] .guide-missing-head,
+[data-theme="dark"] .guide-missing-text {
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .guide-missing-icon {
+  color: #34d399;
+}
+
+[data-theme="dark"] .guide-missing-file-tag {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .guide-scene-icon-bubble {
+  border-color: rgba(45, 212, 191, 0.5);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .guide-scene-content h4 {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .guide-scene-content p {
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .guide-player-controls {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .guide-ctrl-btn {
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .guide-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .guide-progress-bar-wrap {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] .guide-player-time {
+  color: #86efac;
+}
+
+[data-theme="dark"] .guide-active-chapter-line {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .guide-active-chapter-badge {
+  background: linear-gradient(135deg, #075e50 0%, #10b981 100%);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .guide-active-chapter-desc {
+  color: #d1fae5;
+}
+
+[data-theme="dark"] .guide-active-chapter-duration {
+  color: #86efac;
+}
+
+[data-theme="dark"] .guide-modal-footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .guide-action-btn--secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d1fae5;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="dark"] .guide-action-btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #2dd4bf;
+}
+
+/* 6. شريط فصول الفيديو الخمسة */
+.guide-chapters-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  margin-bottom: 6px;
+  scrollbar-width: thin;
+}
+
+.guide-chapter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(6, 78, 59, 0.2);
+  background: rgba(255, 255, 255, 0.7);
+  color: #065F46;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.guide-chapter-tab:hover {
+  border-color: #10b981;
+  background: #ffffff;
+}
+
+.guide-chapter-tab.is-selected {
+  background: linear-gradient(135deg, #075e50 0%, #10b981 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(7, 94, 80, 0.3);
+}
+
+.guide-chapter-tab-icon {
+  flex-shrink: 0;
+}
+
+/* 12. التجاوب والشاشات الصغيرة */
+@media (max-width: 640px) {
+  .how-it-works-guide-anchor {
+    width: 48px;
+    height: 48px;
+  }
+
+  .how-it-works-guide-anchor.is-docked {
+    left: 16px;
+    bottom: 80px;
+    top: calc(100vh - 80px - 48px);
+  }
+
+  @supports (height: 100dvh) {
+    .how-it-works-guide-anchor.is-docked {
+      top: calc(100dvh - 80px - 48px);
+    }
+  }
+
+  .how-it-works-guide-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .guide-modal-container {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .guide-modal-header h3 {
+    font-size: 18px;
+  }
+
+  .guide-chapter-tab {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .guide-active-chapter-line {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .guide-active-chapter-desc {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .guide-modal-footer {
+    flex-direction: column;
+  }
+
+  .guide-action-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-motion-trail,
+  .guide-trail-stream,
+  .guide-trail-glow-aura,
+  .guide-icon-pulse-beacon {
+    display: none;
+  }
+}

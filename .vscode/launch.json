@@ -1,4 +1,4 @@
-{
+ {
   "version": "0.2.0",
   "configurations": [
     {
@@ -9,7 +9,7 @@
       "serverReadyAction": {
         "pattern": "Local:\\s+(http://localhost:[0-9]+/)",
         "uriFormat": "%s",
-        "action": "debugWithEdge"
+        "action": "openExternally"
       }
     }
   ]

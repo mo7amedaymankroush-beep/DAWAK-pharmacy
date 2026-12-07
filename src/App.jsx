@@ -35,6 +35,7 @@ import MonthlyPrescriptionModal from "./components/MonthlyPrescriptionModal";
 import InsuranceCard from "./components/InsuranceCard";
 import PhoneLoginModal from "./components/PhoneLoginModal";
 import PharmacyChatbot from "./components/PharmacyChatbot";
+import HowItWorksGuide from "./components/HowItWorksGuide";
 import Footer from "./components/Footer";
 import AccountMenu from "./components/AccountMenu";
 import ReserveModal from "./components/ReserveModal";
@@ -849,7 +850,7 @@ export default function App() {
           }}
         />
 
-        <section className="categories-section">
+        <section className="categories-section" id="easy-shopping-section">
           <div className="section-heading">
             <div>
               <div className="heading-line"></div>
@@ -1523,6 +1524,23 @@ export default function App() {
             onAddToCart={addToCart}
           />
         )}
+        <HowItWorksGuide
+          targetId="easy-shopping-section"
+          isChatOpen={showSupportChat}
+          onOpenChat={() => setShowSupportChat(true)}
+          onStartShopping={() => {
+            if (view !== "home") {
+              navigate("home");
+              setTimeout(() => {
+                const el = document.getElementById("easy-shopping-section");
+                el?.scrollIntoView({ behavior: "smooth" });
+              }, 120);
+            } else {
+              const el = document.getElementById("easy-shopping-section");
+              el?.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+        />
         <PharmacyChatbot
           phone={userPhone}
           open={showSupportChat}
