@@ -7,13 +7,14 @@ import {
   Truck,
   ArrowRight,
   Search,
+  ShoppingBag,
   SlidersHorizontal,
 } from "lucide-react";
 import { pharmacies } from "../data/pharmacies";
 import { getRegisteredPharmacies } from "../api/pharmacyRegistry";
 import "./PharmaciesPage.css";
 
-export default function PharmaciesPage({ onOpenPharmacy, onSelectPharmacy, onBack, onNavigate }) {
+export default function PharmaciesPage({ onOpenPharmacy, onSelectPharmacy, onOrderFromPharmacy, onBack, onNavigate }) {
   const [query, setQuery] = useState("");
   const [areaFilter, setAreaFilter] = useState("all");
   // نقبل كل أسماء الـ props المحتملة حتى لا يتعطل أي زر في أي صفحة
@@ -98,7 +99,19 @@ export default function PharmaciesPage({ onOpenPharmacy, onSelectPharmacy, onBac
       {filtered.length > 0 ? (
         <div className="pharmacies-grid">
           {filtered.map((pharmacy) => (
-            <article className="pharmacy-tile" key={pharmacy.id}>
+            <article
+              className="pharmacy-tile"
+              key={pharmacy.id}
+              onClick={() => openPharmacy?.(pharmacy)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  openPharmacy?.(pharmacy);
+                }
+              }}
+            >
               <div className="pharmacy-tile-top">
                 <span className="pharmacy-tile-logo">
                   <Hospital size={22} />
@@ -131,13 +144,29 @@ export default function PharmaciesPage({ onOpenPharmacy, onSelectPharmacy, onBac
                 </span>
               </div>
 
-              <button
-                type="button"
-                className="pharmacy-tile-button"
-                onClick={() => openPharmacy?.(pharmacy.id)}
-              >
-                تصفح الصيدلية
-              </button>
+              <div className="pharmacy-tile-actions">
+                <button
+                  type="button"
+                  className="pharmacy-tile-button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    openPharmacy?.(pharmacy);
+                  }}
+                >
+                  تصفح الصيدلية
+                </button>
+                <button
+                  type="button"
+                  className="pharmacy-tile-order"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onOrderFromPharmacy?.(pharmacy);
+                  }}
+                >
+                  <ShoppingBag size={15} />
+                  اطلب من هذه الصيدلية
+                </button>
+              </div>
             </article>
           ))}
         </div>

@@ -46,11 +46,17 @@ export default function DrugResult({
   };
 
   const imageSrc = drug.image;
-  const availablePharmacies = pharmacies.filter((pharmacy) => pharmacy.isAvailable);
-  const unavailablePharmacies = pharmacies.filter((pharmacy) => !pharmacy.isAvailable);
+  const safePharmacies = Array.isArray(pharmacies) ? pharmacies : [];
+  const safeAltList = Array.isArray(alt?.alternatives)
+    ? alt.alternatives
+    : Array.isArray(alt)
+      ? alt
+      : [];
+  const availablePharmacies = safePharmacies.filter((pharmacy) => pharmacy.isAvailable);
+  const unavailablePharmacies = safePharmacies.filter((pharmacy) => !pharmacy.isAvailable);
   const available = availablePharmacies.length > 0;
   const canSortByDistance = locationChoice?.mode === "gps"
-    && pharmacies.some((pharmacy) => pharmacy.distanceMeters != null);
+    && safePharmacies.some((pharmacy) => pharmacy.distanceMeters != null);
   const selectedArea = locationChoice?.mode === "manual"
     ? [locationChoice.area, locationChoice.city, locationChoice.governorate].filter(Boolean).join("، ")
     : locationChoice?.mode === "gps" ? "موقعك الحالي" : "كل المناطق";
@@ -172,7 +178,7 @@ export default function DrugResult({
           )}
         </div>
 
-        {locationChoice?.mode === "gps" && pharmacies.some((pharmacy) => pharmacy.distanceMeters == null) && (
+        {locationChoice?.mode === "gps" && safePharmacies.some((pharmacy) => pharmacy.distanceMeters == null) && (
           <p className="dw-location-note"><MapPin size={15} />موقعك محدد، لكن مواقع الصيدليات التجريبية غير مسجلة؛ لذلك لا يمكن حساب المسافة أو ترتيبها جغرافيًا.</p>
         )}
         {locationChoice?.mode === "manual" && (
@@ -243,7 +249,7 @@ export default function DrugResult({
             <span>يمكنك طلب حجزه أو البحث في مناطق أخرى. بيانات الصيدليات والأسعار تجريبية.</span>
             <div className="dw-unavailable-actions">
               {unavailablePharmacies.length === 0 && (
-                <button type="button" onClick={() => startReserve({ drug, pharmacy: null, alternatives: alt })}>احجز لما يتوفر</button>
+                <button type="button" onClick={() => startReserve({ drug, pharmacy: null, alternatives: safeAltList })}>احجز لما يتوفر</button>
               )}
               {locationChoice.mode === "manual" && !showingOtherPharmacies && (
                 <button type="button" className="dw-other-pharmacies-button" onClick={onShowOtherPharmacies}>عرض صيدليات أخرى</button>
@@ -318,7 +324,7 @@ export default function DrugResult({
             استشر الصيدلي لتقييم الخيارات المناسبة.
           </p>
 
-        ) : alt.alternatives.length > 0 ? (
+        ) : safeAltList.length > 0 ? (
 
           <>
             <p className="dw-note">
@@ -327,7 +333,7 @@ export default function DrugResult({
               قبل الاستبدال.
             </p>
 
-            {alt.alternatives.map((a) => (
+            {safeAltList.map((a) => (
 
               <div className="dw-alt" key={a.id}>
 
@@ -345,7 +351,7 @@ export default function DrugResult({
                   {a.activeIngredient} · {a.strength} · {a.form}
                 </p>
 
-                {a.pharmacies.map((p) => (
+                {(Array.isArray(a.pharmacies) ? a.pharmacies : []).map((p) => (
 
                   <div
                     className="dw-row"

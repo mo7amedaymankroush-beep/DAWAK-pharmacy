@@ -75,7 +75,11 @@ export default function Footer({
               goTo("home");
             }}
           >
-            <img src="/dawak-logo.jpg" alt="" />
+            <img
+              src="/dawak-logo.jpg"
+              alt="شعار دواك"
+              className="dawak-footer-brand-logo"
+            />
             <span className="dawak-footer-brand-name">
               <strong>DAWAK</strong>
               <span>دواك</span>

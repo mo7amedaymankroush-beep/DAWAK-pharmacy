@@ -35,13 +35,14 @@ import MonthlyPrescriptionModal from "./components/MonthlyPrescriptionModal";
 import InsuranceCard from "./components/InsuranceCard";
 import PhoneLoginModal from "./components/PhoneLoginModal";
 import PharmacyChatbot from "./components/PharmacyChatbot";
-import HowItWorksGuide from "./components/HowItWorksGuide";
+import HowItWorksGuide, { HowItWorksInlineSection } from "./components/HowItWorksGuide";
 import Footer from "./components/Footer";
 import AccountMenu from "./components/AccountMenu";
 import ReserveModal from "./components/ReserveModal";
 import ScannerModal from "./components/ScannerModal";
 import AdvertiseBanner, { AdvertiseModal } from "./components/AdvertiseBanner";
 import HeroLeaves from "./components/HeroLeaves";
+import FallingLeavesEffect from "./components/FallingLeavesEffect";
 import LocationPickerModal from "./components/LocationPickerModal";
 import {
   readMonthlyRxList,
@@ -51,6 +52,7 @@ import { ToastProvider } from "./components/ToastProvider";
 import { runInkTransition } from "./utils/inkTransition";
 import { supportWhatsAppNumber, openWhatsAppMessage } from "./components/WhatsAppSupport";
 import PharmacyRegister from "./components/PharmacyRegister";
+import { Store } from "lucide-react";
 import {
   readSession as readCustomerSession,
   logout as logoutCustomer,
@@ -83,6 +85,19 @@ import AdminDashboard from "./pages/AdminDashboard";
 
 const initialArea = { governorate: "", city: "", area: "" };
 
+const SELECTED_PHARMACY_KEY = "dawak-selected-pharmacy";
+
+// الصيدلية المختارة للطلب — تُحفظ في LocalStorage لتبقى بعد إعادة التحميل
+function readSelectedPharmacy() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SELECTED_PHARMACY_KEY) || "null");
+    if (!parsed || !parsed.id) return null;
+    return { id: parsed.id, name: parsed.name || "" };
+  } catch {
+    return null;
+  }
+}
+
 // آخر موقع محفوظ (محافظة/حي) — يُستخدم كقيمة ابتدائية لنافذة تحديد الموقع
 function readLocationChoice() {
   try {
@@ -105,6 +120,7 @@ export default function App() {
   const [view, setView] = useState(() => window.location.hash.replace("#", "").split("?")[0] || "home");
   const [searchQuery, setSearchQuery] = useState("");
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dawak_dark_mode") === "true");
+  const [leavesBurstKey, setLeavesBurstKey] = useState(0);
   const [showLogin, setShowLogin] = useState(false);
   const [loginReason, setLoginReason] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -117,6 +133,21 @@ export default function App() {
   const [reservingDrug, setReservingDrug] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedPharmacyId, setSelectedPharmacyId] = useState(null);
+  // الصيدلية التي اختارها العميل للطلب منها (شارة «الطلب حالياً من: ...»)
+  const [orderPharmacy, setOrderPharmacy] = useState(readSelectedPharmacy);
+
+  const saveOrderPharmacy = useCallback((pharmacy) => {
+    setOrderPharmacy(pharmacy);
+    try {
+      if (pharmacy?.id) {
+        localStorage.setItem(SELECTED_PHARMACY_KEY, JSON.stringify({ id: pharmacy.id, name: pharmacy.name }));
+      } else {
+        localStorage.removeItem(SELECTED_PHARMACY_KEY);
+      }
+    } catch {
+      /* التخزين غير متاح */
+    }
+  }, []);
   const [cart, setCart] = useState([]);
   const [checkoutState, setCheckoutState] = useState({ submitting: false, error: "", confirmation: null });
   const [chronicFilter, setChronicFilter] = useState("الكل");
@@ -126,6 +157,9 @@ export default function App() {
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   // فتح المساعد الصيدلي (شات الدعم) من الفوتر
   const [showSupportChat, setShowSupportChat] = useState(false);
+  // إظهار قسم دليل الاستخدام المدمج (حالة مؤقتة في الذاكرة فقط)
+  const [showInlineGuide, setShowInlineGuide] = useState(false);
+  const [guideScrollTicket, setGuideScrollTicket] = useState(0);
   // نافذة «صوّر العلبة / الباركود»
   const [showScanner, setShowScanner] = useState(false);
   const [locationChoice, setLocationChoice] = useState(readLocationChoice);
@@ -340,6 +374,8 @@ export default function App() {
     [cart]
   );
 
+  // «اطلب من هذه الصيدلية» — التعريف بعد دالة navigate (انظر الأسفل)
+
   // تأكيد الطلب من صفحة العربة
   const submitCartOrder = async (customer, options = {}) => {
     if (!cart.length || checkoutState.submitting) return;
@@ -348,7 +384,8 @@ export default function App() {
       const order = await submitOrder({
         customer,
         items: cart.map((item) => ({ productId: item.id, quantity: item.quantity })),
-        pharmacyId: options.pharmacyId ?? null,
+        // الصيدلية المختارة من صفحة الصيدليات لها الأولوية على اختيار العربة
+        pharmacyId: options.pharmacyId ?? orderPharmacy?.id ?? null,
         orderSource: options.orderSource || "cart",
         applyLoyaltyDiscount: Boolean(options.applyLoyaltyDiscount),
         monthlyRepeat: Boolean(options.monthlyRepeat),
@@ -427,6 +464,15 @@ export default function App() {
     }
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
+  };
+
+  // «اطلب من هذه الصيدلية»: حفظ الاختيار + الرجوع للرئيسية مع التركيز على البحث
+  const orderFromPharmacy = (pharmacy) => {
+    if (!pharmacy?.id) return;
+    saveOrderPharmacy({ id: pharmacy.id, name: pharmacy.name });
+    showToast(`سيتم الطلب حالياً من: ${pharmacy.name}`);
+    setFocusSearchTicket((ticket) => ticket + 1);
+    navigate("home");
   };
 
   const handleSearchSubmit = (q = searchQuery) => {
@@ -585,6 +631,12 @@ export default function App() {
           customerId={customerId}
           customerPhone={userPhone}
           customerName={customer?.fullName || ""}
+          selectedPharmacyId={orderPharmacy?.id ?? null}
+          selectedPharmacyName={orderPharmacy?.name || ""}
+          onClearSelectedPharmacy={() => {
+            saveOrderPharmacy(null);
+            showToast("تم إلغاء تحديد الصيدلية — ستعود للطلب العام");
+          }}
           customerAddress={(() => {
             const saved = customerId ? getAddresses(customerId) : [];
             const preferred = saved.find((item) => item.isDefault) || saved[0];
@@ -696,7 +748,13 @@ export default function App() {
     if (view === "pharmacies") {
       return (
         <PharmaciesPage
-          onSelectPharmacy={(id) => {
+          onOpenPharmacy={(pharmacy) => {
+            const id = typeof pharmacy === "object" ? pharmacy.id : pharmacy;
+            setSelectedPharmacyId(id);
+            navigate("pharmacy-details");
+          }}
+          onSelectPharmacy={(pharmacy) => {
+            const id = typeof pharmacy === "object" ? pharmacy.id : pharmacy;
             setSelectedPharmacyId(id);
             navigate("pharmacy-details");
           }}
@@ -706,7 +764,13 @@ export default function App() {
       );
     }
     if (view === "pharmacy-details" && selectedPharmacyId) {
-      return <PharmacyDetails pharmacyId={selectedPharmacyId} onBack={() => navigate("pharmacies")} />;
+      return (
+        <PharmacyDetails
+          pharmacyId={selectedPharmacyId}
+          onBack={() => navigate("pharmacies")}
+          onOrderFromPharmacy={orderFromPharmacy}
+        />
+      );
     }
     if (view === "register-pharmacy") {
       return (
@@ -738,8 +802,31 @@ export default function App() {
                 onQuickOrder={bookProduct}
                 initialLocation={locationChoice}
                 inputRef={heroInputRef}
+                focusTicket={focusSearchTicket}
               />
             </div>
+
+            {/* شارة «الطلب حالياً من: [الصيدلية]» أسفل مربع البحث مباشرة */}
+            {orderPharmacy?.id && (
+              <div className="hero-pharmacy-badge" role="status">
+                <Store size={15} />
+                <span>
+                  الطلب حالياً من: <strong>{orderPharmacy.name}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="hero-pharmacy-badge-close"
+                  aria-label="إلغاء تحديد الصيدلية والعودة للطلب العام"
+                  title="إلغاء التحديد"
+                  onClick={() => {
+                    saveOrderPharmacy(null);
+                    showToast("تم إلغاء تحديد الصيدلية — ستعود للطلب العام");
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            )}
 
             {/* الجملة التنظيمية: أسفل شريط البحث مباشرة، منتصف الهيرو */}
             <p className="hero-compliance">
@@ -1240,9 +1327,22 @@ export default function App() {
   return (
     <ToastProvider>
       <div className="app-shell">
+        <FallingLeavesEffect burstKey={leavesBurstKey} isDark={darkMode} />
         <nav className="navbar">
-          <div className="brand" onClick={() => navigate("home")} style={{ cursor: "pointer" }}>
-            <img src="/dawak-logo.jpg" alt="Logo" />
+          <div
+            className="brand"
+            onClick={() => {
+              navigate("home");
+              const isDark =
+                darkMode ||
+                document.documentElement.getAttribute("data-theme") === "dark";
+              if (isDark) {
+                setLeavesBurstKey((key) => key + 1);
+              }
+            }}
+            style={{ cursor: "pointer" }}
+          >
+            <img src="/dawak-logo.jpg" alt="شعار دواك" className="brand-logo" />
             <span style={{ fontWeight: 800 }}>دواك - DAWAK</span>
           </div>
 
@@ -1412,6 +1512,25 @@ export default function App() {
 
         <main>{renderContent()}</main>
 
+        <HowItWorksInlineSection
+          open={showInlineGuide}
+          scrollTicket={guideScrollTicket}
+          onClose={() => setShowInlineGuide(false)}
+          onOpenChat={() => setShowSupportChat(true)}
+          onStartShopping={() => {
+            if (view !== "home") {
+              navigate("home");
+              setTimeout(() => {
+                const el = document.getElementById("easy-shopping-section");
+                el?.scrollIntoView({ behavior: "smooth" });
+              }, 120);
+            } else {
+              const el = document.getElementById("easy-shopping-section");
+              el?.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+        />
+
         <RateDawakBanner />
 
         <section className="pharmacy-cta">
@@ -1525,20 +1644,10 @@ export default function App() {
           />
         )}
         <HowItWorksGuide
-          targetId="easy-shopping-section"
           isChatOpen={showSupportChat}
-          onOpenChat={() => setShowSupportChat(true)}
-          onStartShopping={() => {
-            if (view !== "home") {
-              navigate("home");
-              setTimeout(() => {
-                const el = document.getElementById("easy-shopping-section");
-                el?.scrollIntoView({ behavior: "smooth" });
-              }, 120);
-            } else {
-              const el = document.getElementById("easy-shopping-section");
-              el?.scrollIntoView({ behavior: "smooth" });
-            }
+          onOpenGuide={() => {
+            setShowInlineGuide(true);
+            setGuideScrollTicket((ticket) => ticket + 1);
           }}
         />
         <PharmacyChatbot

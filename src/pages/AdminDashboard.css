@@ -11,7 +11,110 @@
   padding: 0 18px;
   color: var(--text-primary);
   font-family: "Cairo", "Inter", sans-serif;
+  position: relative;
 }
+
+/* ============================================================
+   رسالة الترحيب المتحركة «Hi, Sir»
+   تنطلق من أسفل يمين الشاشة ثم تستقر أعلى منتصفها وتتلاشى بعد 3.5 ثانية
+   ============================================================ */
+.adm-welcome-toast {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0e7a63, #14a385 60%, #2dd4a7);
+  color: #ffffff;
+  box-shadow: 0 18px 44px rgba(6, 72, 63, 0.35);
+  pointer-events: none;
+  white-space: nowrap;
+  /* حجم ثابت ومضغوط دائمًا — موضع الأساس أعلى المنتصف */
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  height: auto;
+  top: 84px;
+  left: 50%;
+  bottom: auto;
+  right: auto;
+  animation:
+    adm-welcome-move 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    adm-welcome-fade 0.6s ease-in 2.9s forwards;
+}
+
+/* الحركة باستخدام transform فقط: من أسفل يمين الشاشة إلى أعلى المنتصف
+   (لا نغير top/bottom في الـ keyframes حتى لا تتمدد البطاقة) */
+@keyframes adm-welcome-move {
+  0% {
+    opacity: 0;
+    transform: translate(calc(50vw - 100% - 24px), calc(100vh - 160px)) scale(0.9);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(calc(50vw - 100% - 24px), calc(100vh - 160px)) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* تتلاشى بنعومة بعد استقرارها 3.5 ثوانٍ من دخول اللوحة */
+@keyframes adm-welcome-fade {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.94);
+    visibility: hidden;
+  }
+}
+
+.adm-welcome-wave {
+  font-size: 22px;
+  animation: adm-welcome-wave 0.9s ease-in-out 0.4s 3;
+}
+
+@keyframes adm-welcome-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(18deg); }
+  75% { transform: rotate(-14deg); }
+}
+
+.adm-welcome-text {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.adm-welcome-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+/* شارات نشاط العميل (طلبات / حجوزات / استشارات / تقييمات) في جدول العملاء */
+.adm-activity-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.adm-activity-pill--orders { background: #e6f7f1; color: #0e7a63; }
+.adm-activity-pill--reservations { background: #fef3dc; color: #b45309; }
+.adm-activity-pill--consultations { background: #e4efff; color: #1d4ed8; }
+.adm-activity-pill--ratings { background: #f3e8ff; color: #7e22ce; }
+
+[data-theme="dark"] .adm-activity-pill--orders { background: rgba(20, 163, 133, 0.18); color: #5eead4; }
+[data-theme="dark"] .adm-activity-pill--reservations { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+[data-theme="dark"] .adm-activity-pill--consultations { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+[data-theme="dark"] .adm-activity-pill--ratings { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
 
 /* ---------- شاشات القفل / عدم التصريح ---------- */
 .adm-gate-card {

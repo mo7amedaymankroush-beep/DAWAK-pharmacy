@@ -163,26 +163,43 @@
   transform: translateY(-1px);
 }
 
-/* الأقسام والماركات الظاهرة */
+/* الأقسام والماركات الظاهرة - Height limited to show ~10 items with scroll */
 .shop-dashboard-categories {
   display: grid;
   gap: 4px;
-  max-height: none;
-  overflow: visible;
-  overflow-y: visible;
+  max-height: 365px;
+  overflow-y: auto;
+  padding-inline-end: 6px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
-.shop-sidebar-section {
-  display: grid;
-  gap: 8px;
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
+.shop-dashboard-categories::-webkit-scrollbar {
+  width: 6px;
+}
+
+.shop-dashboard-categories::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 3px;
+  outline: 1px solid slategray;
 }
 
 .shop-dashboard-list {
-  max-height: none;
-  overflow: visible;
-  overflow-y: visible;
+  max-height: 365px;
+  overflow-y: auto;
+  padding-inline-end: 6px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shop-dashboard-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.shop-dashboard-list::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 3px;
+  outline: 1px solid slategray;
 }
 
 .shop-dashboard-price-box {
@@ -750,18 +767,143 @@
 }
 
 /* --- أزرار إضافة للعربة (Light Mode) --- */
-.dw-add-to-cart {
-  padding: 12px 24px;
-  border: 0;
-  border-radius: 12px;
-  background: #075e50;
-  color: #ffffff;
-  font-family: "Cairo", "Inter", sans-serif;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  box-shadow: 0 4px 12px rgba(6, 72, 63, 0.15);
+/* ===== Products Page Dark Mode ===== */
+
+/* Main layout - burgundy background with subtle border */
+[data-theme="dark"] .shop-dashboard-layout,
+.dark .shop-dashboard-layout {
+  background: #0f1d32 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 20px !important;
+}
+
+/* Header bar "Manage and Display Products" */
+[data-theme="dark"] .shop-header-bar,
+.dark .shop-header-bar {
+  background: #0f1d32 !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
+  padding: 20px 24px !important;
+}
+
+/* Sidebar "Products Panel" */
+[data-theme="dark"] .shop-sidebar,
+.dark .shop-sidebar {
+  background: #0f1d32 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  padding: 20px !important;
+}
+
+/* Make titles clear in dark mode */
+[data-theme="dark"] .shop-header-title-group h1,
+.dark .shop-header-title-group h1 {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .shop-sidebar-brand strong,
+.dark .shop-sidebar-brand strong {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .shop-sidebar-subtitle,
+.dark .shop-sidebar-subtitle {
+  color: #cbd5e1 !important;
+}
+
+/* Search fields, sorting, and filter buttons */
+[data-theme="dark"] .shop-header-search,
+.dark .shop-header-search {
+  background: #162945 !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .shop-header-search input,
+.dark .shop-header-search input {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .shop-sort select,
+.dark .shop-sort select {
+  background: #162945 !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+[data-theme="dark"] .shop-filters-toggle,
+.dark .shop-filters-toggle {
+  background: #162945 !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+/* Category items in dark mode */
+[data-theme="dark"] .shop-category-item,
+.dark .shop-category-item {
+  color: #cbd5e1 !important;
+  border: 1px solid transparent !important;
+}
+
+[data-theme="dark"] .shop-category-item:hover,
+.dark .shop-category-item:hover {
+  background: #162945 !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+[data-theme="dark"] .shop-category-item.active,
+.dark .shop-category-item.active {
+  background: #0f1d32 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: #f8fafc !important;
+}
+
+/* Remove white background from product grid in dark mode */
+[data-theme="dark"] .shop-grid,
+.dark .shop-grid {
+  background: transparent !important;
+}
+
+/* ===== Scrollbar styles for sidebar lists ===== */
+.shop-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.shop-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 3px;
+  outline: 1px solid slategray;
+}
+
+.shop-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.3) slategray;
+}
+
+/* Brand list items in dark mode */
+[data-theme="dark"] .shop-options .shop-option,
+.dark .shop-options .shop-option {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .shop-options .shop-option:hover,
+.dark .shop-options .shop-option:hover {
+  background: #162945 !important;
+  color: #f8fafc !important;
+}
+
+/* Quick filter buttons in dark mode */
+[data-theme="dark"] .shop-quick-btn,
+.dark .shop-quick-btn {
+  background: #162945 !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+[data-theme="dark"] .shop-quick-btn.active,
+.dark .shop-quick-btn.active {
+  background: #0f1d32 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 2px 8px rgba(22, 167, 131, 0.15) !important;
 }
 
 .dw-add-to-cart:hover {

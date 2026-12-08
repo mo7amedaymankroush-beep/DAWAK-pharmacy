@@ -289,69 +289,45 @@
   }
 }
 
-/* 5. نافذة الفيديو التوضيحي المنبثقة */
-.guide-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(3, 28, 22, 0.35);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  animation: guideModalFadeIn 0.25s ease-out;
-  direction: rtl;
-}
-
-@keyframes guideModalFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* الحاوية بالخلفية الخضراء الفاتحة المتدرجة */
-/* الحاوية بالخلفية الخضراء الفاتحة المتدرجة — كارت كبير بدون سكرول */
-.guide-modal-container {
+/* 5. قسم دليل الاستخدام المدمج داخل الصفحة */
+.guide-inline-section {
   position: relative;
-  width: min(920px, 95vw);
-  max-height: none;
-  overflow: visible;
+  width: 100%;
+  max-width: 1120px;
+  margin: 56px auto;
+  padding: 28px 28px 26px;
   border-radius: 22px;
   background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
   border: 1px solid #A7F3D0;
   box-shadow:
-    0 24px 65px rgba(2, 20, 16, 0.4),
-    0 0 0 1px rgba(16, 185, 129, 0.2);
-  padding: 20px 24px;
-  animation: guideModalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    0 18px 46px rgba(6, 78, 59, 0.12),
+    0 0 0 1px rgba(16, 185, 129, 0.12);
+  direction: rtl;
+  scroll-margin-top: 24px;
+  animation: guideInlineSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes guideModalSlideUp {
+@keyframes guideInlineSlideIn {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.97);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-/* زر إغلاق النافذة */
-.guide-modal-close-btn {
+/* زر إغلاق القسم المدمج */
+.guide-inline-close-btn {
   position: absolute;
-  top: 18px;
-  left: 18px;
-  width: 36px;
-  height: 36px;
+  top: 20px;
+  left: 20px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 1px solid rgba(6, 78, 59, 0.2);
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   color: #064E3B;
   display: grid;
   place-items: center;
@@ -360,66 +336,64 @@
   z-index: 10;
 }
 
-.guide-modal-close-btn:hover {
+.guide-inline-close-btn:hover {
   background: #ffffff;
   color: #065F46;
   transform: rotate(90deg);
 }
 
-.guide-modal-close-btn:focus-visible {
+.guide-inline-close-btn:focus-visible {
   outline: 2px solid #10b981;
+  outline-offset: 2px;
 }
 
-/* ترويسة النافذة */
-.guide-modal-header {
-  margin-bottom: 12px;
-  padding-inline-end: 44px;
-}
-
-.guide-modal-header p {
-  display: none;
+/* ترويسة القسم المدمج */
+.guide-inline-header {
+  margin-bottom: 18px;
+  padding-inline-end: 48px;
 }
 
 .guide-modal-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
   background: rgba(6, 78, 59, 0.1);
   color: #064E3B;
   border: 1px solid rgba(6, 78, 59, 0.15);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
-.guide-modal-header h3 {
+.guide-inline-header h2 {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: clamp(20px, 2.4vw, 24px);
   font-weight: 800;
   color: #064E3B;
   line-height: 1.35;
 }
 
-.guide-modal-header p {
+.guide-inline-header p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: #047857;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 /* 7. إطار عرض الفيديو */
 .guide-video-player-wrap {
   width: 100%;
   aspect-ratio: 16 / 9;
+  max-height: 520px;
   border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
   position: relative;
-  box-shadow: 0 10px 30px rgba(6, 78, 59, 0.15);
+  box-shadow: 0 10px 30px rgba(6, 78, 59, 0.14);
   border: 1.5px solid #A7F3D0;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .guide-video-element {
@@ -437,7 +411,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px 16px 12px;
+  gap: 14px;
+  padding: 18px 22px;
   background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
   color: #064E3B;
   box-sizing: border-box;
@@ -519,9 +494,10 @@
   color: #ffffff;
 }
 
+.guide-scene-content h3,
 .guide-scene-content h4 {
-  margin: 0 0 5px;
-  font-size: 15.5px;
+  margin: 0 0 6px;
+  font-size: 16.5px;
   font-weight: 800;
   color: #064E3B;
 }
@@ -621,12 +597,12 @@
 }
 
 /* 10. أزرار الإجراءات */
-.guide-modal-footer {
+.guide-inline-footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  padding-top: 6px;
+  padding-top: 14px;
   border-top: 1px solid rgba(6, 78, 59, 0.12);
 }
 
@@ -673,40 +649,42 @@
   border-color: rgba(16, 185, 129, 0.55);
 }
 
-[data-theme="dark"] .guide-modal-overlay {
-  background: rgba(3, 15, 28, 0.82);
-}
-
-[data-theme="dark"] .guide-modal-container {
+[data-theme="dark"] .guide-inline-section,
+.dark-mode .guide-inline-section {
   background: linear-gradient(145deg, #0b2a24 0%, #06231d 100%);
   border-color: rgba(45, 212, 191, 0.3);
   box-shadow:
-    0 24px 65px rgba(0, 0, 0, 0.6),
+    0 20px 52px rgba(0, 0, 0, 0.48),
     0 0 0 1px rgba(45, 212, 191, 0.15);
 }
 
-[data-theme="dark"] .guide-modal-close-btn {
+[data-theme="dark"] .guide-inline-close-btn,
+.dark-mode .guide-inline-close-btn {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.15);
   color: #a7f3d0;
 }
 
-[data-theme="dark"] .guide-modal-close-btn:hover {
+[data-theme="dark"] .guide-inline-close-btn:hover,
+.dark-mode .guide-inline-close-btn:hover {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
 
-[data-theme="dark"] .guide-modal-badge {
+[data-theme="dark"] .guide-modal-badge,
+.dark-mode .guide-modal-badge {
   background: rgba(16, 185, 129, 0.16);
   color: #6ee7b7;
   border-color: rgba(45, 212, 191, 0.3);
 }
 
-[data-theme="dark"] .guide-modal-header h3 {
+[data-theme="dark"] .guide-inline-header h2,
+.dark-mode .guide-inline-header h2 {
   color: #ffffff;
 }
 
-[data-theme="dark"] .guide-modal-header p {
+[data-theme="dark"] .guide-inline-header p,
+.dark-mode .guide-inline-header p {
   color: #86efac;
 }
 
@@ -759,7 +737,10 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
 }
 
-[data-theme="dark"] .guide-scene-content h4 {
+[data-theme="dark"] .guide-scene-content h3,
+[data-theme="dark"] .guide-scene-content h4,
+.dark-mode .guide-scene-content h3,
+.dark-mode .guide-scene-content h4 {
   color: #ffffff;
 }
 
@@ -806,7 +787,8 @@
   color: #86efac;
 }
 
-[data-theme="dark"] .guide-modal-footer {
+[data-theme="dark"] .guide-inline-footer,
+.dark-mode .guide-inline-footer {
   border-top-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -821,28 +803,27 @@
   border-color: #2dd4bf;
 }
 
-/* 6. شريط فصول الفيديو الخمسة */
+/* 6. شريط فصول الفيديو الأربعة */
 .guide-chapters-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 4px 2px 10px;
-  margin-bottom: 6px;
-  scrollbar-width: thin;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 6px 0 8px;
+  margin-bottom: 16px;
 }
 
 .guide-chapter-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-shrink: 0;
-  padding: 8px 14px;
+  padding: 10px 16px;
   border-radius: 999px;
   border: 1px solid rgba(6, 78, 59, 0.2);
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.78);
   color: #065F46;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -890,18 +871,38 @@
     border-radius: 14px;
   }
 
-  .guide-modal-container {
-    padding: 18px 16px;
+  .guide-inline-section {
+    margin: 40px auto;
+    padding: 20px 16px;
     border-radius: 18px;
   }
 
-  .guide-modal-header h3 {
+  .guide-inline-close-btn {
+    top: 14px;
+    left: 14px;
+  }
+
+  .guide-inline-header h2 {
     font-size: 18px;
   }
 
+  .guide-chapters-bar {
+    gap: 8px;
+  }
+
   .guide-chapter-tab {
-    padding: 7px 12px;
+    padding: 8px 12px;
     font-size: 12px;
+  }
+
+  .guide-video-player-wrap {
+    aspect-ratio: auto;
+    min-height: 290px;
+  }
+
+  .guide-interactive-screen {
+    padding: 14px;
+    gap: 12px;
   }
 
   .guide-active-chapter-line {
@@ -914,7 +915,7 @@
     order: 3;
   }
 
-  .guide-modal-footer {
+  .guide-inline-footer {
     flex-direction: column;
   }
 

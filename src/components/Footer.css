@@ -37,28 +37,49 @@
 .dawak-footer-brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   margin-bottom: 17px;
+  text-decoration: none;
 }
 
+.dawak-footer-brand-logo,
 .dawak-footer-brand-link img {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  flex: 0 0 auto;
+  padding: 3px;
+  box-sizing: content-box;
   border-radius: 12px;
-  object-fit: cover;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(167, 243, 208, 0.55);
+  box-shadow: 0 3px 12px rgba(2, 24, 20, 0.28), 0 0 0 3px rgba(16, 185, 129, 0.16);
+  image-rendering: -webkit-optimize-contrast;
+  transition: box-shadow 0.2s ease;
+}
+
+.dawak-footer-brand-link:hover .dawak-footer-brand-logo,
+.dawak-footer-brand-link:hover img {
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.34), 0 0 0 3px rgba(16, 185, 129, 0.24);
 }
 
 .dawak-footer-brand-name {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 19px;
+  color: #ffffff;
+  font-size: 20px;
   font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .dawak-footer-brand-name strong {
   font-family: Inter, sans-serif;
+  letter-spacing: -0.7px;
+  font-weight: 800;
 }
 
 .dawak-footer-brand h2 {

@@ -178,6 +178,122 @@ function nextCustomerId(list) {
 }
 
 // ---------------------------------------------------------------------------
+// المزامنة الكاملة مع لوحة تحكم الأدمن (Full Sync)
+// ---------------------------------------------------------------------------
+
+/**
+ * يضيف/يحدّث بيانات العميل تلقائيًا في قائمة العملاء المسجلين (dawak-customers)
+ * عند كل تسجيل دخول (هاتف / بريد / Google) — بدون أي إدخال يدوي من الأدمن.
+ * يعيد بيانات العميل بعد الحفظ ويطلق حدث التحديث ليُحدّث اللوحة لحظيًا.
+ */
+export function upsertCustomer({ fullName, phone, email, provider = "" } = {}) {
+  const cleanPhone = phone ? normalizePhone(phone) : "";
+  const cleanEmail = normalizeEmail(email);
+  if (!cleanPhone && !cleanEmail) return null;
+
+  const list = readCustomers();
+  const index = list.findIndex((item) => {
+    const itemPhone = item.phone ? normalizePhone(item.phone) : "";
+    if (cleanPhone && itemPhone) return itemPhone === cleanPhone;
+    if (cleanEmail && item.email) return normalizeEmail(item.email) === cleanEmail;
+    return false;
+  });
+
+  const now = Date.now();
+  if (index >= 0) {
+    const updated = {
+      ...list[index],
+      fullName: String(fullName || "").trim() || list[index].fullName || "عميل دواك",
+      // نكمل الهوية الناقصة (Google قد يضيف بريدًا لحساب رقم موجود والعكس)
+      phone: list[index].phone || cleanPhone,
+      email: list[index].email || cleanEmail,
+      provider: provider || list[index].provider || "",
+      lastLoginAt: now,
+      updatedAt: now,
+    };
+    list[index] = updated;
+    saveCustomers(list);
+    return updated;
+  }
+
+  const created = {
+    id: nextCustomerId(list),
+    fullName: String(fullName || "").trim() || "عميل دواك",
+    phone: cleanPhone,
+    email: cleanEmail,
+    provider,
+    addresses: [],
+    createdAt: now,
+    lastLoginAt: now,
+  };
+  saveCustomers([...list, created]);
+  return created;
+}
+
+/** عدّادات تفاعلات كل عميل: طلبات + حجوزات + استشارات + تقييمات */
+export function getCustomerActivityStats(customer) {
+  const cleanPhone = customer?.phone ? normalizePhone(customer.phone) : "";
+  const customerId = customer?.id || "";
+  const name = String(customer?.fullName || "").trim().toLowerCase();
+
+  const readList = (key) => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const matchesId = (value) => value && customerId && String(value) === String(customerId);
+  const matchesPhone = (value) => {
+    if (!cleanPhone || !value) return false;
+    const clean = String(value).replace(/\D+/g, "");
+    return clean && (clean === cleanPhone.replace(/\D+/g, "") || clean.endsWith(cleanPhone.replace(/\D+/g, "")));
+  };
+  const matchesName = (value) => !!name && String(value || "").trim().toLowerCase() === name;
+
+  const orders = readList("dawak-orders");
+  const reservations = readList("dawak-reservations");
+  const consultations = readList("pharmacy_consultations");
+  const ratings = readList("dawak-ratings");
+
+  const inList = (list, pick) =>
+    list.filter((item) => {
+      const fields = pick(item);
+      return matchesId(fields.id) || matchesPhone(fields.phone) || matchesName(fields.name);
+    }).length;
+
+  return {
+    orders: inList(orders, (o) => ({
+      id: o.customerId,
+      phone: o.customer?.phone,
+      name: o.customer?.name,
+    })),
+    reservations: inList(reservations, (r) => ({
+      id: r.customerId,
+      phone: r.customerPhone || r.alertPhone,
+      name: "",
+    })),
+    consultations: inList(consultations, (c) => ({
+      id: c.customerId,
+      phone: c.phone,
+      name: c.customerName,
+    })),
+    ratings: inList(ratings, (r) => ({
+      id: r.customerId,
+      phone: r.phone,
+      name: r.name,
+    })),
+  };
+}
+
+/** إجمالي عدد العملاء المسجلين — يستخدمه عدّاد لوحة الأدمن */
+export function customersCount() {
+  return readCustomers().length;
+}
+
+// ---------------------------------------------------------------------------
 // حساب الروشتات الخاصة بكل عميل (تُستخدم في readMonthlyRxList)
 // ---------------------------------------------------------------------------
 

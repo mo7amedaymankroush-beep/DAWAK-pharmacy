@@ -31,9 +31,15 @@ export default function ReserveModal({
   const loggedInPhone =
     readCustomerSession()?.phone || getSessionPhone() || customerPhone || "";
 
+  const safeAlternatives = Array.isArray(alternatives)
+    ? alternatives
+    : Array.isArray(alternatives?.alternatives)
+      ? alternatives.alternatives
+      : [];
+
   // البدائل المتوفرة فعليًا — القسم يظهر فقط عند وجود بدائل حقيقية
-  const availableAlternatives = (alternatives || []).filter(
-    (item) => item.inStock !== false && item.id !== drug.id,
+  const availableAlternatives = safeAlternatives.filter(
+    (item) => item && item.inStock !== false && item.id !== drug?.id,
   );
 
   const [phone, setPhone] = useState(loggedInPhone);

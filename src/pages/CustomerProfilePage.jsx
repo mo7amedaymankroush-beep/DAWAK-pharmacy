@@ -39,8 +39,11 @@ import {
 import { getMyBookings } from "../api/bookingsApi";
 import { cancelReservation, linkGuestReservations } from "../api/mockApi";
 import {
+  addConsultationMessage,
+  buildConsultationThread,
   getCustomerConsultations,
   subscribeConsultations,
+  updateConsultation,
   consultationStatuses,
 } from "../api/consultationsApi";
 import {
@@ -112,6 +115,10 @@ export default function CustomerProfilePage({
   const [consultations, setConsultations] = useState([]);
   const [preview, setPreview] = useState(null);
   const [viewingRx, setViewingRx] = useState(null);
+  const [openConsultId, setOpenConsultId] = useState(null);
+  const [consultInput, setConsultInput] = useState("");
+  const [consultSending, setConsultSending] = useState(false);
+  const threadEndRef = useRef(null);
 
   // نموذج البيانات الشخصية
   const [profileForm, setProfileForm] = useState({
@@ -216,7 +223,10 @@ export default function CustomerProfilePage({
 
   useEffect(() => {
     const closeEscape = (event) => {
-      if (event.key === "Escape") setPreview(null);
+      if (event.key === "Escape") {
+        setOpenConsultId(null);
+        setPreview(null);
+      }
     };
     window.addEventListener("keydown", closeEscape);
     return () => window.removeEventListener("keydown", closeEscape);
@@ -349,6 +359,55 @@ export default function CustomerProfilePage({
       quantity: 1,
     });
     toast(`تمت إضافة "${item.name}" إلى السلة 🛒`);
+  }
+
+  // ------------------------------------------------ محادثات الاستشارات
+  const openConsult = consultations.find(
+    (item) => String(item.id) === String(openConsultId),
+  );
+  const openThread = useMemo(
+    () => (openConsult ? buildConsultationThread(openConsult) : []),
+    [openConsult],
+  );
+
+  // تمرير سجل المحادثة لآخر رسالة عند فتح النافذة أو وصول رد جديد
+  useEffect(() => {
+    if (openConsultId && threadEndRef.current) {
+      threadEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [openConsultId, openThread.length]);
+
+  function closeConsultModal() {
+    setOpenConsultId(null);
+    setConsultInput("");
+  }
+
+  function sendConsultMessage(event) {
+    event.preventDefault();
+    const text = consultInput.trim();
+    if (!text || !openConsult || consultSending) return;
+    setConsultSending(true);
+
+    // حفظ رسالة العميل داخل نفس الاستشارة في التخزين المحلي
+    addConsultationMessage(openConsult.id, { role: "customer", text });
+    setConsultInput("");
+
+    // رد مؤقت محاكى من الصيدلي/المساعد الذكي
+    // TODO: Connect to backend consultation reply API
+    setTimeout(() => {
+      try {
+        addConsultationMessage(openConsult.id, {
+          role: "pharmacist",
+          text:
+            "شكرًا لمتابعتك 🙏 تم إرسال استفسارك للصيدلي المختص بخصوص «" +
+            (openConsult.topic || openConsult.symptomLabel || "استشارتك") +
+            "»، وسيتواصل معك بالرد قريبًا. إذا كانت الأعراض شديدة أو تسوء فننصح بزيارة أقرب صيدلية أو طبيب فورًا.",
+        });
+        updateConsultation(openConsult.id, { status: "answered" });
+      } finally {
+        setConsultSending(false);
+      }
+    }, 1000);
   }
 
   function handleDeletePrescription(rx) {
@@ -494,26 +553,6 @@ export default function CustomerProfilePage({
         </div>
       </header>
 
-      <div className="profile-stats">
-        {stats.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              className={`profile-stat${tab === item.key ? " is-active" : ""}`}
-              onClick={() => setTab(item.key)}
-            >
-              <span className="profile-stat-icon">
-                <Icon size={18} />
-              </span>
-              <span className="profile-stat-value">{item.value}</span>
-              <span className="profile-stat-label">{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
       <div className="profile-tabs" role="tablist" aria-label="أقسام الحساب">
         {TABS.map((item) => {
           const Icon = item.icon;
@@ -528,6 +567,11 @@ export default function CustomerProfilePage({
             >
               <Icon size={16} />
               {item.label}
+              {stats.find((stat) => stat.key === item.key) && (
+                <span className="profile-tab-badge" aria-hidden="true">
+                  {stats.find((stat) => stat.key === item.key).value}
+                </span>
+              )}
             </button>
           );
         })}
@@ -1230,7 +1274,18 @@ export default function CustomerProfilePage({
                 const questionText = consult.question || consult.symptoms || "";
 
                 return (
-                  <li key={consult.id} className="profile-consult-card">
+                  <li key={consult.id}>
+                    <button
+                      type="button"
+                      className={`profile-consult-card is-clickable${String(openConsultId) === String(consult.id) ? " is-active" : ""}`}
+                      onClick={() => {
+                        setConsultInput("");
+                        setOpenConsultId(consult.id);
+                        updateConsultation(consult.id, {
+                          status: consult.status === "new" ? "seen" : consult.status,
+                        });
+                      }}
+                    >
                     <div className="profile-consult-top">
                       <div className="profile-consult-title-area">
                         <span className="profile-consult-icon" aria-hidden="true">
@@ -1248,7 +1303,9 @@ export default function CustomerProfilePage({
                     <div className="profile-consult-meta">
                       <span className="profile-consult-date">
                         <Clock3 size={13} />
-                        {formatDate(consult.createdAt)}
+                        {consult.lastMessageAt
+                          ? `آخر رسالة: ${formatDate(consult.lastMessageAt)}`
+                          : formatDate(consult.createdAt)}
                       </span>
                       {consult.reply && (
                         <span className="profile-consult-reply-badge">
@@ -1264,12 +1321,127 @@ export default function CustomerProfilePage({
                         <p>{consult.reply}</p>
                       </div>
                     )}
+
+                    <span className="profile-consult-cta" aria-hidden="true">
+                      اضغط لمتابعة المحادثة ←
+                    </span>
+                    </button>
                   </li>
                 );
               })}
             </ul>
           )}
         </section>
+      )}
+
+      {/* مودال محادثة الاستشارة */}
+      {openConsult && (
+        <div
+          className="profile-preview-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profile-consult-thread-title"
+          onClick={closeConsultModal}
+        >
+          <div
+            className="profile-preview profile-consult-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="profile-preview-head profile-consult-modal-head">
+              <div className="profile-consult-modal-title">
+                <span className="profile-consult-icon" aria-hidden="true">
+                  <Stethoscope size={16} />
+                </span>
+                <div>
+                  <strong id="profile-consult-thread-title">
+                    {openConsult.topic ||
+                      openConsult.symptomLabel ||
+                      "سؤال صحي عام"}
+                  </strong>
+                  <small>
+                    {formatDate(
+                      openConsult.lastMessageAt || openConsult.createdAt,
+                    )}
+                  </small>
+                </div>
+              </div>
+              <div className="profile-consult-modal-tools">
+                <span
+                  className={`profile-status profile-status--${
+                    openConsult.status === "answered"
+                      ? "green"
+                      : openConsult.status === "seen"
+                        ? "blue"
+                        : "amber"
+                  }`}
+                >
+                  {consultationStatuses[openConsult.status || "new"] ||
+                    "استشارة جديدة"}
+                </span>
+                <button
+                  type="button"
+                  onClick={closeConsultModal}
+                  aria-label="إغلاق المحادثة"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+            </div>
+
+            <div className="profile-consult-thread" dir="rtl">
+              {openThread.length === 0 ? (
+                <p className="profile-consult-thread-empty">
+                  لا توجد رسائل في هذه المحادثة بعد.
+                </p>
+              ) : (
+                openThread.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`profile-consult-msg profile-consult-msg--${message.role}`}
+                  >
+                    <span className="profile-consult-msg-sender">
+                      {message.role === "customer"
+                        ? "أنت"
+                        : message.role === "pharmacist"
+                          ? "الصيدلي / المساعد الذكي"
+                          : message.role}
+                    </span>
+                    <p>{message.text}</p>
+                    <small dir="ltr">
+                      {message.createdAt
+                        ? new Date(message.createdAt).toLocaleTimeString(
+                            "ar-EG",
+                            { hour: "2-digit", minute: "2-digit" },
+                          )
+                        : ""}
+                    </small>
+                  </div>
+                ))
+              )}
+              <div ref={threadEndRef} />
+            </div>
+
+            <form
+              className="profile-consult-composer"
+              onSubmit={sendConsultMessage}
+            >
+              <input
+                type="text"
+                value={consultInput}
+                maxLength={500}
+                placeholder="اكتب سؤالك أو متابعتك هنا..."
+                onChange={(event) => setConsultInput(event.target.value)}
+              />
+              <button
+                type="submit"
+                className="profile-btn profile-btn--primary"
+                disabled={consultSending || !consultInput.trim()}
+              >
+                {consultSending ? "جارٍ الإرسال..." : "إرسال"}
+              </button>
+            </form>
+          </div>
+        </div>
       )}
 
       {/* معاينة الروشتة المرفوعة */}

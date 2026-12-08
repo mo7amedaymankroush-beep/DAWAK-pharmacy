@@ -29,7 +29,8 @@ import {
   Phone,
   SlidersHorizontal,
 } from "lucide-react";
-import { readCustomers } from "../api/customerApi";
+import { readCustomers, getCustomerActivityStats } from "../api/customerApi";
+import { PLATFORM_ADMIN_NAME } from "../api/authService";
 import { pharmacies as defaultPharmacies } from "../data/pharmacies";
 import { getRegisteredPharmacies } from "../api/pharmacyRegistry";
 import { drugs as defaultDrugs } from "../data/drugs";
@@ -49,7 +50,9 @@ const PIN_SESSION_KEY = "dawak_admin_pin_unlocked";
 const DEFAULT_PIN = "2026";
 
 // مفاتيح التخزين المزامنة
-const CUSTOMERS_KEY = "dawak_customers";
+// مهم: مفتاح العملاء يجب أن يطابق مفتاح customerApi.js ("dawak-customers")
+// حتى تظهر العملاء المسجلون تلقائيًا عند تسجيل الدخول بدون إدخال يدوي.
+const CUSTOMERS_KEY = "dawak-customers";
 const PHARMACY_REG_KEY = "dawak-registered-pharmacies";
 const ORDERS_KEY = "dawak-orders";
 const RESERVATIONS_KEY = "dawak-reservations";
@@ -202,10 +205,42 @@ export default function AdminDashboard({ userPhone, onGoHome }) {
   useEffect(() => {
     if (isAuthorizedPhone && pinUnlocked) {
       refreshAllData();
+      // تزامن لحظي: أي تسجيل دخول/طلب/حجز/استشارة/تقييم جديد ينعكس فورًا
+      // في نفس التاب وأي تاب آخر (storage يعمل بين التابس، والأحداث داخل نفس الصفحة).
       const handleStorage = () => refreshAllData();
+      const syncEvents = [
+        "dawak:customer-updated",
+        "dawak:customer-session",
+        "dawak-session-change",
+        "dawak:orders-updated",
+        "dawak:reservations-updated",
+        "dawak-consultations-change",
+      ];
+      syncEvents.forEach((name) => window.addEventListener(name, refreshAllData));
       window.addEventListener("storage", handleStorage);
-      return () => window.removeEventListener("storage", handleStorage);
+      return () => {
+        syncEvents.forEach((name) =>
+          window.removeEventListener(name, refreshAllData),
+        );
+        window.removeEventListener("storage", handleStorage);
+      };
     }
+  }, [isAuthorizedPhone, pinUnlocked]);
+
+  // ----------------------------------------------------
+  // رسالة الترحيب المتحركة «Hi, Sir» — تنطلق من أسفل اليمين
+  // وتستقر أعلى منتصف الشاشة ثم تتلاشى بعد 3.5 ثانية.
+  // ----------------------------------------------------
+  const [showWelcome, setShowWelcome] = useState(false);
+  useEffect(() => {
+    if (!isAuthorizedPhone || !pinUnlocked) return;
+    setShowWelcome(true);
+    const hideTimer = setTimeout(() => setShowWelcome(false), 3500);
+    const removeTimer = setTimeout(() => setShowWelcome(false), 6000);
+    return () => {
+      clearTimeout(hideTimer);
+      clearTimeout(removeTimer);
+    };
   }, [isAuthorizedPhone, pinUnlocked]);
 
   // ----------------------------------------------------
@@ -663,6 +698,15 @@ export default function AdminDashboard({ userPhone, onGoHome }) {
   // ====================================================
   return (
     <main className="adm-page" dir="rtl">
+      {/* رسالة الترحيب المتحركة — تنطلق من أسفل اليمين وتستقر أعلى المنتصف */}
+      {showWelcome && (
+        <div className="adm-welcome-toast" role="status" aria-live="polite">
+          <span className="adm-welcome-wave" aria-hidden="true">👋</span>
+          <span className="adm-welcome-text">Hi, Sir</span>
+          <span className="adm-welcome-sub">أهلاً بك في لوحة تحكم مدير المنصة</span>
+        </div>
+      )}
+
       {/* الرأس الرئيسي */}
       <header className="adm-header">
         <div className="adm-header-info">
@@ -672,7 +716,7 @@ export default function AdminDashboard({ userPhone, onGoHome }) {
           <div>
             <h1 className="adm-header-title">لوحة تحكم مدير المنصة — DAWAK</h1>
             <p className="adm-header-sub">
-              صلاحية المطور المعتمد · متصل: {SUPER_ADMIN_PHONE}
+              {PLATFORM_ADMIN_NAME} · صلاحية المطور المعتمد · متصل: {SUPER_ADMIN_PHONE}
             </p>
           </div>
         </div>
@@ -879,6 +923,10 @@ export default function AdminDashboard({ userPhone, onGoHome }) {
                     <th>رقم الموبايل</th>
                     <th>البريد</th>
                     <th>المعرّف</th>
+                    <th>طلبات</th>
+                    <th>حجوزات</th>
+                    <th>استشارات</th>
+                    <th>تقييمات</th>
                     <th>الحالة</th>
                     <th>تاريخ الانضمام</th>
                     <th>الإجراءات</th>
@@ -895,6 +943,33 @@ export default function AdminDashboard({ userPhone, onGoHome }) {
                       <td>
                         <code>{cust.id}</code>
                       </td>
+                      {(() => {
+                        const stats = getCustomerActivityStats(cust);
+                        return (
+                          <>
+                            <td>
+                              <span className="adm-activity-pill adm-activity-pill--orders">
+                                {stats.orders}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="adm-activity-pill adm-activity-pill--reservations">
+                                {stats.reservations}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="adm-activity-pill adm-activity-pill--consultations">
+                                {stats.consultations}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="adm-activity-pill adm-activity-pill--ratings">
+                                {stats.ratings}
+                              </span>
+                            </td>
+                          </>
+                        );
+                      })()}
                       <td>
                         <span
                           className={`adm-badge ${cust.isBlocked ? "adm-badge--red" : "adm-badge--green"}`}
@@ -1237,6 +1312,7 @@ export default function AdminDashboard({ userPhone, onGoHome }) {
                     <th>رقم الطلب</th>
                     <th>العميل</th>
                     <th>الهاتف</th>
+                    <th>الصيدلية</th>
                     <th>العنوان</th>
                     <th>الأصناف</th>
                     <th>الإجمالي</th>
@@ -1252,6 +1328,28 @@ export default function AdminDashboard({ userPhone, onGoHome }) {
                       </td>
                       <td>{ord.customer?.name || "عميل دواك"}</td>
                       <td dir="ltr">{ord.customer?.phone || "—"}</td>
+                      <td>
+                        {ord.pharmacy?.name ? (
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                              padding: "3px 9px",
+                              borderRadius: 999,
+                              background: "rgba(16, 185, 129, 0.12)",
+                              color: "#047857",
+                              fontSize: 11.5,
+                              fontWeight: 800,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {ord.pharmacy.name}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td>
                         {ord.deliveryAddress || ord.customer?.address || "—"}
                       </td>

@@ -24,7 +24,7 @@ function readLocationChoice() {
   }
 }
 
-export default function SearchSection({ query = "", onQueryChange, onAddToCart, onQuickOrder, initialLocation, inputRef }) {
+export default function SearchSection({ query = "", onQueryChange, onAddToCart, onQuickOrder, initialLocation, inputRef, focusTicket = 0 }) {
   const [q, setQ] = useState(query);
   const internalInputRef = useRef(null);
   const resolvedInputRef = inputRef || internalInputRef;
@@ -135,6 +135,22 @@ export default function SearchSection({ query = "", onQueryChange, onAddToCart, 
     };
 
   }, [q, selected]);
+
+  // التركيز التلقائي على حقل البحث عند طلب ذلك من App (مثلاً: بعد اختيار صيدلية للطلب)
+  useEffect(() => {
+    if (!focusTicket) return;
+    const timer = setTimeout(() => {
+      const input = resolvedInputRef.current;
+      if (!input) return;
+      try {
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch {
+        input.scrollIntoView();
+      }
+      input.focus({ preventScroll: true });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [focusTicket]);
 
   // اختيار الدواء وعرض تفاصيله
   async function pick(drug) {

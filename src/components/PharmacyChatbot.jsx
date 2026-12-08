@@ -87,22 +87,13 @@ export default function PharmacyChatbot({
   // تنظيف المؤقتات عند الخروج
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
-  // عند فتح الشات من زر الفوتر نرجع لأول المحادثة ليجد الترحيب فورًا
-  useEffect(() => {
-    if (!open) return;
-    if (messages.length || stage !== "intro") {
-      timers.current.forEach((timer) => window.clearTimeout(timer));
-      timers.current = [];
-      setMessages([]);
-      setTyping(false);
-      setStage("intro");
-      setActiveGroup(null);
-      setAnswers({});
-      setDraft("");
-      setSavedRecord(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  // هل بدأ المستخدم المحادثة فعليًا؟ (اختيار استفسار سريع أو إرسال أول رسالة)
+  // نعتمد على وجود رسالة من المستخدم — يُشتق تلقائيًا ولا يحتاج مسحًا يدويًا
+  const conversationStarted = messages.some((message) => message.role === USER);
+
+  // وضع التوسيع: النافذة تنتقل لمنتصف الشاشة بعد بدء المحادثة
+  // (ومع الضغط على الخلفية تُغلق فقط — والرسائل تبقى محفوظة في الحالة)
+  const expanded = !fullPage && open && conversationStarted;
 
   // التمرير لآخر رسالة
   useEffect(() => {
@@ -358,12 +349,21 @@ export default function PharmacyChatbot({
       )}
 
       {open && (
-        <section
-          className={`chatbot-panel${fullPage ? " chatbot-panel--full" : ""}`}
-          role="dialog"
-          aria-label={chatbotGreeting.title}
-          aria-modal={fullPage ? undefined : false}
-        >
+        <>
+          {/* خلفية مظللة — الضغط عليها يرجع النافذة لزاوية الشاشة دون حذف المحادثة */}
+          {expanded && (
+            <div
+              className="chatbot-backdrop"
+              onClick={() => setOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+          <section
+            className={`chatbot-panel${fullPage ? " chatbot-panel--full" : ""}${expanded ? " chatbot-panel--expanded" : ""}`}
+            role="dialog"
+            aria-label={chatbotGreeting.title}
+            aria-modal={fullPage ? undefined : false}
+          >
           <header className="chatbot-header">
             <span className="chatbot-avatar" aria-hidden="true">
               <Bot size={20} />
@@ -489,7 +489,8 @@ export default function PharmacyChatbot({
               <p className="chatbot-disclaimer">{chatbotGreeting.disclaimer}</p>
             )}
           </footer>
-        </section>
+          </section>
+        </>
       )}
     </>
   );

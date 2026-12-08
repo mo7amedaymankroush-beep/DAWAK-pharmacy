@@ -1,4 +1,4 @@
-﻿.nearby-pharmacies-section { padding: 28px 0 24px; scroll-margin-top: 20px; }
+.nearby-pharmacies-section { padding: 28px 0 24px; scroll-margin-top: 20px; }
 .pharmacy-section-heading { align-items: flex-start; }
 .pharmacy-section-heading h2 { margin: 3px 0 6px; }
 .pharmacy-section-heading p { max-width: 650px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
@@ -16,7 +16,7 @@
 .pharmacy-card { min-width: 0; padding: 17px; border: 1px solid var(--border); border-radius: 13px; background: rgba(255,255,255,.95); box-shadow: 0 5px 16px rgba(6,72,63,.045); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .pharmacy-card:hover { transform: translateY(-2px); border-color: #b7dfd1; box-shadow: 0 11px 26px rgba(6,72,63,.09); }
 .pharmacy-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pharmacy-logo, .pharmacy-details-logo { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 11px; background: var(--mint); color: var(--green); }
+.pharmacy-logo { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 11px; background: var(--mint); color: var(--green); }
 .pharmacy-demo-label { color: #788e87; font-size: 10px; font-weight: 700; }
 .pharmacy-card h3 { margin: 13px 0 7px; color: var(--green-deep); font-size: 15px; font-weight: 800; }
 .pharmacy-address { display: flex; align-items: flex-start; gap: 6px; min-height: 38px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
@@ -37,38 +37,55 @@
 .pharmacy-error { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; color: #a23d32; }
 .pharmacy-error button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 12px; font-weight: 800; }
 .pharmacy-empty { color: #6a8179; }
-.pharmacy-details-page { max-width: 1180px; min-height: 58vh; margin: 32px auto 72px; padding: 0 18px; }
+.pharmacy-details-page { max-width: 960px; min-height: 58vh; margin: 40px auto 110px auto; padding: 0 18px; text-align: center; }
+.pharmacy-details-topbar { display: flex; align-items: center; justify-content: flex-start; margin-bottom: 18px; }
 .pharmacy-back-button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: white; color: var(--green-dark); font: inherit; font-size: 12px; font-weight: 800; }
 .pharmacy-back-button:hover { background: var(--mint-2); }
-.pharmacy-details-header { display: flex; align-items: center; gap: 15px; margin-top: 23px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
-.pharmacy-details-header h1 { margin: 4px 0 5px; color: var(--green-deep); font-size: clamp(22px, 3vw, 30px); }
-.pharmacy-details-header p { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--muted); font-size: 13px; }
-.pharmacy-details-header p svg { flex: 0 0 auto; }
-.pharmacy-details-facts { display: flex; flex-wrap: wrap; gap: 12px 22px; padding: 17px 0; border-bottom: 1px solid var(--border); }
-.pharmacy-details-facts span, .pharmacy-details-facts a { display: inline-flex; align-items: center; gap: 7px; color: #5e7971; font-size: 12px; }
-.pharmacy-inventory-section { padding-top: 25px; }
-.pharmacy-inventory-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.pharmacy-details-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 20px 30px; border: 1px solid var(--border); border-radius: 20px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 10px 30px rgba(6, 72, 63, 0.05); }
+.pharmacy-details-header { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; width: 100%; }
+.pharmacy-details-logo { display: grid; place-items: center; width: 64px; height: 64px; flex: 0 0 64px; border-radius: 18px; background: var(--mint); color: var(--green); border: 1px solid #cce8dd; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14); }
+.pharmacy-details-title-group { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+.pharmacy-details-header h1 { margin: 2px 0 4px; color: var(--green-deep); font-size: clamp(24px, 3.2vw, 32px); line-height: 1.35; }
+.pharmacy-details-header p { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+.pharmacy-details-header p svg { flex: 0 0 auto; color: var(--green); }
+.pharmacy-details-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 780px; margin: 20px auto 0; padding: 18px 0 22px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.pharmacy-fact-badge { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px; background: #f8fcfa; color: #45685f; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px rgba(6, 72, 63, 0.03); }
+.pharmacy-fact-badge svg { flex: 0 0 auto; color: var(--green); }
+a.pharmacy-fact-badge:hover { border-color: var(--green-bright); background: #eef9f4; }
+.pharmacy-details-actions { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; width: 100%; margin: 22px auto 0; }
+.pharmacy-inventory-section { margin-top: 24px; padding: 24px; border: 1px solid var(--border); border-radius: 18px; background: rgba(255, 255, 255, 0.88); text-align: start; animation: pharmacyInventoryReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes pharmacyInventoryReveal {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pharmacy-inventory-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
 .pharmacy-inventory-heading h2 { margin: 3px 0 0; color: var(--green-deep); font-size: 22px; }
-.pharmacy-inventory-search { width: min(390px, 100%); min-height: 43px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: white; color: #77918a; }
+.pharmacy-inventory-search { width: min(390px, 100%); min-height: 43px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: white; color: #77918a; }
 .pharmacy-inventory-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; }
-.pharmacy-inventory-list { display: grid; border-top: 1px solid var(--border); }
-.pharmacy-inventory-item { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 15px 3px; border-bottom: 1px solid var(--border); }
-.pharmacy-product-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: #f0f8f4; color: var(--green); overflow: hidden; }
+.pharmacy-inventory-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px; }
+.pharmacy-inventory-item { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: 15px; background: #ffffff; box-shadow: 0 6px 18px rgba(6, 72, 63, 0.045); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+.pharmacy-inventory-item:hover { transform: translateY(-2px); border-color: #b7dfd1; box-shadow: 0 12px 26px rgba(6, 72, 63, 0.09); }
+.pharmacy-inventory-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pharmacy-product-icon { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 12px; background: #f0f8f4; color: var(--green); overflow: hidden; }
 .pharmacy-product-icon img { width: 100%; height: 100%; object-fit: contain; }
-.pharmacy-inventory-product { min-width: 0; }
-.pharmacy-inventory-product h3 { margin: 0 0 3px; color: var(--green-deep); font-size: 14px; }
-.pharmacy-inventory-product > p { margin: 0 0 6px; color: var(--muted); font-size: 11px; }
-.inventory-availability { font-size: 11px; font-weight: 800; }
-.pharmacy-product-extra { margin-top: 8px; color: #607c75; font-size: 11px; line-height: 1.7; }
-.pharmacy-product-extra p { margin: 0 0 3px; }
-.pharmacy-inventory-actions { display: grid; justify-items: end; gap: 6px; }
-.pharmacy-inventory-actions strong { color: var(--green-deep); font-size: 14px; white-space: nowrap; }
-.pharmacy-text-button { padding: 2px 0; border: 0; background: transparent; color: #087d68; font: inherit; font-size: 11px; font-weight: 800; }
-.pharmacy-reserve-button { min-height: 34px; padding: 0 11px; border: 0; border-radius: 8px; background: var(--green); color: white; font: inherit; font-size: 11px; font-weight: 800; white-space: nowrap; }
-.pharmacy-hours { padding: 14px 0; color: var(--muted); font-size: 12px; }
-.pharmacy-hours h2 { margin: 0 0 6px; color: var(--green-deep); font-size: 15px; }
-.pharmacy-hours > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.pharmacy-hours p { display: flex; gap: 7px; margin: 0; padding: 7px 10px; border-radius: 8px; background: #f3f9f6; }
+.pharmacy-inventory-product { min-width: 0; flex: 1; }
+.pharmacy-inventory-product h3 { margin: 0 0 6px; color: var(--green-deep); font-size: 15px; font-weight: 800; line-height: 1.45; }
+.pharmacy-inventory-product > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.inventory-availability { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.inventory-availability.available { background: #eaf7f1; }
+.inventory-availability.unavailable { background: #fff5e4; }
+.pharmacy-product-extra { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); color: #607c75; font-size: 11px; line-height: 1.75; }
+.pharmacy-product-extra p { margin: 0 0 4px; }
+.pharmacy-inventory-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); }
+.pharmacy-inventory-actions strong { color: var(--green-deep); font-size: 15px; font-weight: 800; white-space: nowrap; }
+.pharmacy-inventory-buttons { display: inline-flex; align-items: center; gap: 10px; }
+.pharmacy-text-button { padding: 4px 6px; border: 0; background: transparent; color: #087d68; font: inherit; font-size: 11px; font-weight: 800; }
+.pharmacy-text-button:hover { text-decoration: underline; }
+.pharmacy-reserve-button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--green); color: white; font: inherit; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.pharmacy-hours { margin-top: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: rgba(255, 255, 255, 0.85); color: var(--muted); font-size: 12px; text-align: center; }
+.pharmacy-hours h2 { margin: 0 0 12px; color: var(--green-deep); font-size: 15px; }
+.pharmacy-hours > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pharmacy-hours p { display: flex; gap: 7px; margin: 0; padding: 7px 12px; border-radius: 8px; background: #f3f9f6; }
 .dw-availability-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dw-availability-heading h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; color: var(--green-dark); }
 .dw-location-change { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid #cce8dd; border-radius: 8px; background: #f0faf6; color: var(--green-dark); font: inherit; font-size: 11px; font-weight: 800; }
@@ -171,12 +188,118 @@
   .pharmacy-cards-grid { grid-template-columns: 1fr; }
   .pharmacy-inventory-heading { align-items: stretch; flex-direction: column; }
   .pharmacy-inventory-search { width: 100%; }
-  .pharmacy-inventory-item { grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 11px; }
-  .pharmacy-product-icon { width: 42px; height: 42px; }
-  .pharmacy-inventory-actions { grid-column: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; justify-items: unset; }
-  .pharmacy-inventory-actions strong { margin-inline-end: auto; }
-  .pharmacy-details-header { align-items: flex-start; }
+  .pharmacy-inventory-list { grid-template-columns: 1fr; }
+  .pharmacy-inventory-section { padding: 16px; }
+  .pharmacy-details-hero { padding: 22px 14px 24px; }
   .pharmacy-location-dialog { padding: 24px 18px 18px; }
   .dw-row { align-items: flex-start; }
   .dw-pharmacy-results-toolbar { align-items: flex-start; }
+}
+/* ===== صفحة تفاصيل الصيدلية: التقييم/التوصيل + الأزرار الرئيسية ===== */
+.pharmacy-details-facts .pharmacy-rating-fact {
+  color: #a56200;
+  background: #fff5e4;
+  border-color: #f6d9a6;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.pharmacy-details-facts .pharmacy-rating-fact svg {
+  fill: #f5a12a;
+  color: #f5a12a;
+}
+
+[data-theme="dark"] .pharmacy-details-facts .pharmacy-rating-fact,
+.dark-mode .pharmacy-details-facts .pharmacy-rating-fact {
+  background: rgba(245, 161, 42, 0.14);
+  border-color: rgba(251, 191, 36, 0.28);
+  color: #fbbf24;
+}
+
+.pharmacy-order-cta,
+.pharmacy-browse-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 210px;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.pharmacy-order-cta:hover,
+.pharmacy-browse-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.44);
+  filter: brightness(1.06);
+}
+
+.pharmacy-order-cta:active,
+.pharmacy-browse-toggle:active {
+  transform: scale(0.98);
+}
+
+.pharmacy-order-cta:focus-visible,
+.pharmacy-browse-toggle:focus-visible {
+  outline: 2px solid #065f46;
+  outline-offset: 3px;
+}
+
+.pharmacy-browse-toggle.is-open {
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 10px 26px rgba(5, 150, 105, 0.42);
+}
+
+.pharmacy-browse-chevron {
+  transition: transform 0.24s ease;
+}
+
+.pharmacy-browse-toggle.is-open .pharmacy-browse-chevron {
+  transform: rotate(180deg);
+}
+
+[data-theme="dark"] .pharmacy-details-hero,
+.dark-mode .pharmacy-details-hero,
+[data-theme="dark"] .pharmacy-inventory-section,
+.dark-mode .pharmacy-inventory-section,
+[data-theme="dark"] .pharmacy-hours,
+.dark-mode .pharmacy-hours {
+  background: rgba(15, 32, 58, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .pharmacy-fact-badge,
+.dark-mode .pharmacy-fact-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #d1e7e0;
+}
+
+[data-theme="dark"] .pharmacy-inventory-item,
+.dark-mode .pharmacy-inventory-item {
+  background: rgba(20, 40, 72, 0.88);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .pharmacy-inventory-search,
+.dark-mode .pharmacy-inventory-search {
+  background: rgba(10, 24, 46, 0.75);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] .pharmacy-hours p,
+.dark-mode .pharmacy-hours p {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
 }

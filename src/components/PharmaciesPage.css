@@ -393,3 +393,155 @@
 
 
 
+/* ===== تحسينات أدوات البحث والفلترة (متناسقة في الارتفاع والألوان + الوضع الليلي) ===== */
+.pharmacies-search,
+.pharmacies-area-filter {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 13px;
+  box-shadow: 0 10px 26px rgba(4, 62, 55, 0.22);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pharmacies-search:focus-within,
+.pharmacies-area-filter:focus-within {
+  border-color: #7ee0c4;
+  box-shadow: 0 10px 26px rgba(4, 62, 55, 0.28), 0 0 0 3px rgba(126, 224, 196, 0.25);
+}
+
+.pharmacies-search svg,
+.pharmacies-area-filter > svg {
+  flex: 0 0 auto;
+  color: #0d8f74;
+}
+
+.pharmacies-search input {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0b3b34;
+}
+
+.pharmacies-search input::placeholder {
+  color: #8aa9a1;
+}
+
+.pharmacies-area-filter select {
+  font-size: 13px;
+  padding-left: 6px;
+  color: #0b3b34;
+}
+
+.pharmacies-area-filter select:focus-visible {
+  outline: none;
+}
+
+/* الوضع الليلي لأدوات الصفحة */
+[data-theme="dark"] .pharmacies-search,
+[data-theme="dark"] .pharmacies-area-filter,
+.dark-mode .pharmacies-search,
+.dark-mode .pharmacies-area-filter {
+  background: #10201d;
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .pharmacies-search input,
+[data-theme="dark"] .pharmacies-area-filter select,
+.dark-mode .pharmacies-search input,
+.dark-mode .pharmacies-area-filter select {
+  color: #e6f5f0;
+  background: transparent;
+}
+
+[data-theme="dark"] .pharmacies-search svg,
+[data-theme="dark"] .pharmacies-area-filter > svg,
+.dark-mode .pharmacies-search svg,
+.dark-mode .pharmacies-area-filter > svg {
+  color: #34d399;
+}
+
+[data-theme="dark"] .pharmacies-search input::placeholder,
+.dark-mode .pharmacies-search input::placeholder {
+  color: #6f8d85;
+}
+
+[data-theme="dark"] .pharmacies-search:focus-within,
+[data-theme="dark"] .pharmacies-area-filter:focus-within,
+.dark-mode .pharmacies-search:focus-within,
+.dark-mode .pharmacies-area-filter:focus-within {
+  border-color: #34d399;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
+/* خيارات القائمة المنسدلة في الوضع الليلي */
+[data-theme="dark"] .pharmacies-area-filter select option,
+.dark-mode .pharmacies-area-filter select option {
+  background: #10201d;
+  color: #e6f5f0;
+}
+
+/* ===== كارت الصيدلية قابل للنقر بالكامل + أزرار الإجراءات ===== */
+.pharmacy-tile {
+  cursor: pointer;
+}
+
+.pharmacy-tile:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.pharmacy-tile-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pharmacy-tile-order {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  border: 1.5px solid var(--green);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.pharmacy-tile-order:hover {
+  background: var(--mint, #e6f5f0);
+  transform: translateY(-1px);
+}
+
+.pharmacy-tile-order:active {
+  transform: scale(0.97);
+}
+
+[data-theme="dark"] .pharmacy-tile-order,
+.dark-mode .pharmacy-tile-order {
+  color: #34d399;
+  border-color: #34d399;
+}
+
+[data-theme="dark"] .pharmacy-tile-order:hover,
+.dark-mode .pharmacy-tile-order:hover {
+  background: rgba(52, 211, 153, 0.12);
+}
+
+[data-theme="dark"] .pharmacy-tile,
+.dark-mode .pharmacy-tile {
+  background: #10201d;
+  border-color: rgba(16, 185, 129, 0.22);
+}
+
+[data-theme="dark"] .pharmacy-tile h2,
+.dark-mode .pharmacy-tile h2 {
+  color: #d1fae5;
+}

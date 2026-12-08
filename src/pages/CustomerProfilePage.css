@@ -109,75 +109,11 @@
   background: #fef3c7;
 }
 
-/* ---------- بطاقات الإحصاء ---------- */
-.profile-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 16px 0;
-}
-
-.profile-stat {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  align-items: center;
-  gap: 2px 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--card-bg);
-  color: var(--text-primary);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    border-color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.profile-stat:hover {
-  transform: translateY(-2px);
-  border-color: #9edac7;
-  box-shadow: 0 10px 24px rgba(6, 72, 63, 0.09);
-}
-
-.profile-stat.is-active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(7, 94, 80, 0.12);
-}
-
-.profile-stat-icon {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #eaf6f1;
-  color: #075e50;
-}
-
-.profile-stat-value {
-  font:
-    800 20px/1 Inter,
-    "Cairo",
-    sans-serif;
-  color: var(--text-primary);
-}
-
-.profile-stat-label {
-  color: var(--text-secondary);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
 /* ---------- التبويبات ---------- */
 .profile-tabs {
   display: flex;
   gap: 6px;
-  margin-bottom: 16px;
+  margin: 12px 0 16px;
   padding: 5px;
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -217,6 +153,28 @@
   color: #ffffff;
   background: linear-gradient(270deg, #075e50 0%, #0d9488 100%);
   box-shadow: 0 8px 18px rgba(7, 94, 80, 0.22);
+}
+
+/* شارة العداد داخل التبويب */
+.profile-tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(7, 94, 80, 0.12);
+  color: #075e50;
+  font:
+    800 10.5px/1 Inter,
+    "Cairo",
+    sans-serif;
+  direction: ltr;
+}
+
+.profile-tab.is-active .profile-tab-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
 }
 
 /* التبويبات النشطة تبقى بنصّ أبيض واضح دائمًا */
@@ -946,9 +904,6 @@
   .profile-hero {
     padding: 18px;
   }
-  .profile-stats {
-    grid-template-columns: 1fr;
-  }
   .profile-tab {
     flex: 0 0 auto;
   }
@@ -1214,6 +1169,214 @@
   font-size: 12.5px;
   line-height: 1.7;
   white-space: pre-wrap;
+}
+
+/* كارت الاستشارة قابل للنقر */
+button.profile-consult-card {
+  width: 100%;
+  text-align: right;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+button.profile-consult-card:hover,
+button.profile-consult-card.is-active {
+  border-color: #0d9488;
+  background: #f2faf7;
+  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.14);
+  transform: translateY(-1px);
+}
+
+button.profile-consult-card:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+
+.profile-consult-cta {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #0d9488;
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.85;
+  transition: opacity 0.18s ease;
+}
+
+button.profile-consult-card:hover .profile-consult-cta {
+  opacity: 1;
+}
+
+/* ---------- مودال محادثة الاستشارة ---------- */
+.profile-consult-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 94vw);
+  max-height: 82vh;
+  overflow: hidden;
+}
+
+.profile-consult-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.profile-consult-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.profile-consult-modal-title div {
+  display: grid;
+  min-width: 0;
+}
+
+.profile-consult-modal-title strong {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.profile-consult-modal-title small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.profile-consult-modal-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-consult-modal-tools button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.profile-consult-modal-tools button:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.profile-consult-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 220px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(246, 251, 249, 0.75);
+  border: 1px solid var(--border);
+}
+
+.profile-consult-thread-empty {
+  margin: auto;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.profile-consult-msg {
+  display: grid;
+  gap: 3px;
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.profile-consult-msg p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.profile-consult-msg small {
+  color: inherit;
+  opacity: 0.65;
+  font-size: 10px;
+}
+
+.profile-consult-msg-sender {
+  font-size: 10.5px;
+  font-weight: 800;
+  opacity: 0.75;
+}
+
+.profile-consult-msg--customer {
+  align-self: flex-start;
+  background: #e6f7ef;
+  border: 1px solid #b7ebd5;
+  color: #123d38;
+  border-start-start-radius: 4px;
+}
+
+.profile-consult-msg--pharmacist {
+  align-self: flex-end;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #1e2a5c;
+  border-start-end-radius: 4px;
+}
+
+.profile-consult-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.profile-consult-composer input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.profile-consult-composer input:focus {
+  outline: none;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+.profile-consult-composer button {
+  flex: 0 0 auto;
+  min-height: 42px;
+}
+
+.profile-consult-composer button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 

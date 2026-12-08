@@ -58,6 +58,8 @@ export default function CartPage({
   orderSource = "cart",
   customerId = "",
   initialPharmacyId = null,
+  selectedPharmacyName = "",
+  onClearSelectedPharmacy,
   customerPhone = "",
   customerName = "",
   customerAddress = "",
@@ -270,11 +272,35 @@ export default function CartPage({
         {onBack && <button type="button" className="pharmacy-back-button" onClick={onBack}>رجوع</button>}
       </header>
 
+      {/* شارة الصيدلية المختارة من صفحة «جميع الصيدليات» */}
+      {selectedPharmacyName && (
+        <div className="cart-pharmacy-badge" role="status">
+          <Store size={16} />
+          <span>
+            الطلب حالياً من: <strong>{selectedPharmacyName}</strong>
+          </span>
+          {onClearSelectedPharmacy && (
+            <button
+              type="button"
+              className="cart-pharmacy-badge-close"
+              aria-label="إلغاء تحديد الصيدلية والعودة للطلب العام"
+              title="إلغاء التحديد"
+              onClick={onClearSelectedPharmacy}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      )}
+
       {cart.length === 0 ? (
         <section className="cart-empty">
           <ShoppingBag size={32} />
           <h2>العربة فارغة</h2>
           <p>أضف المنتجات التي تحتاجها، وستظهر هنا للمراجعة.</p>
+          {selectedPharmacyName && (
+            <p className="cart-pharmacy-note">الطلب حالياً من: <strong>{selectedPharmacyName}</strong></p>
+          )}
           {onContinueShopping && (
             <button type="button" className="info-submit" onClick={onContinueShopping}>
               تصفّح المنتجات

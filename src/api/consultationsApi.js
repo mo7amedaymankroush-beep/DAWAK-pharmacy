@@ -89,6 +89,79 @@ export function updateConsultationStatus(id, status) {
   return list;
 }
 
+/**
+ * إضافة رسالة جديدة (من العميل أو من الصيدلي) داخل استشارة موجودة
+ * وتحديث وقت آخر نشاط لها.
+ * @param {number|string} id
+ * @param {{ role: "customer"|"pharmacist", text: string }} message
+ */
+export function addConsultationMessage(id, message) {
+  const now = Date.now();
+  const list = readConsultations().map((entry) => {
+    if (String(entry.id) !== String(id)) return entry;
+    const messages = Array.isArray(entry.messages) ? [...entry.messages] : [];
+    messages.push({
+      id: `m${now}-${messages.length + 1}`,
+      role: message.role,
+      text: String(message.text || "").trim(),
+      createdAt: now,
+    });
+    return {
+      ...entry,
+      messages,
+      lastMessage: String(message.text || "").trim(),
+      lastMessageAt: now,
+    };
+  });
+  writeConsultations(list);
+  return list;
+}
+
+/** تحديث حقول استشارة محددة (مثل الحالة أو الرد). */
+export function updateConsultation(id, patch) {
+  const list = readConsultations().map((entry) =>
+    String(entry.id) === String(id) ? { ...entry, ...patch } : entry,
+  );
+  writeConsultations(list);
+  return list;
+}
+
+/**
+ * بناء سجل المحادثة الكامل لاستشارة معينة:
+ * رسالة العميل الأصلية + رد الصيدلي (إن وجد) + الرسائل المتبادلة لاحقًا.
+ */
+export function buildConsultationThread(consultation) {
+  if (!consultation) return [];
+  const messages = Array.isArray(consultation.messages)
+    ? [...consultation.messages]
+    : [];
+
+  const question = (consultation.question || consultation.symptoms || "").trim();
+  if (question && !messages.some((m) => m.text === question)) {
+    messages.unshift({
+      id: "seed-question",
+      role: "customer",
+      text: question,
+      createdAt: consultation.createdAt,
+    });
+  }
+
+  const reply = (consultation.reply || "").trim();
+  if (reply && !messages.some((m) => m.text === reply)) {
+    const questionIndex = messages.findIndex((m) => m.role === "customer");
+    messages.splice(questionIndex + 1, 0, {
+      id: "seed-reply",
+      role: "pharmacist",
+      text: reply,
+      createdAt: consultation.replyAt || consultation.createdAt,
+    });
+  }
+
+  return messages.sort(
+    (first, second) => (first.createdAt || 0) - (second.createdAt || 0),
+  );
+}
+
 export function removeConsultation(id) {
   const list = readConsultations().filter((entry) => entry.id !== id);
   writeConsultations(list);

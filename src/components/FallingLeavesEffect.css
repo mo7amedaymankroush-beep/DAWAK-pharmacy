@@ -1,0 +1,78 @@
+/* FallingLeavesEffect.css — تأثير تساقط أوراق الشجر الخضراء في الوضع الليلي */
+
+.falling-leaves-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  animation: fallingLeavesFadeWindow 5s ease-out forwards;
+}
+
+@keyframes fallingLeavesFadeWindow {
+  0% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.falling-leaf-wrap {
+  position: fixed;
+  top: -64px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: fallingLeafDrop var(--fall-duration, 4.2s) cubic-bezier(0.32, 0.08, 0.56, 0.94) var(--fall-delay, 0s) forwards;
+}
+
+.falling-leaf-sway {
+  display: block;
+  will-change: transform;
+  animation: fallingLeafSway var(--sway-duration, 2.2s) ease-in-out var(--fall-delay, 0s) infinite alternate;
+}
+
+.falling-leaf-svg {
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.42));
+}
+
+@keyframes fallingLeafDrop {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--leaf-opacity, 0.92);
+  }
+  85% {
+    opacity: var(--leaf-opacity, 0.92);
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 36px), calc(100vh + 110px), 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fallingLeafSway {
+  0% {
+    transform: translateX(calc(var(--sway-x, 26px) * -1)) rotate(var(--rot-start, -24deg)) scale(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--rot-start, -24deg) + var(--rot-end, 36deg)) / 2)) scale(0.95);
+  }
+  100% {
+    transform: translateX(var(--sway-x, 26px)) rotate(var(--rot-end, 36deg)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falling-leaf-wrap,
+  .falling-leaf-sway {
+    animation-duration: 1.5s;
+  }
+}

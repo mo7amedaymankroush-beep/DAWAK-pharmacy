@@ -627,3 +627,68 @@
   font-weight: 800;
   line-height: 1.7;
 }
+
+/* ==========================================================================
+   نمط موحّد — الخطوة الأولى (هوية واحدة) + زر Google + الفاصل
+   ========================================================================== */
+
+/* الفاصل «أو» */
+.phone-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  color: rgba(244, 244, 245, 0.55);
+  font-size: 12.5px;
+}
+
+.phone-login-divider::before,
+.phone-login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.phone-login-divider span {
+  padding: 0 2px;
+}
+
+/* زر المتابعة باستخدام حساب Google */
+.phone-login-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 11px;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.phone-login-google:hover:not(:disabled) {
+  background: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.phone-login-google:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.phone-login-google svg {
+  flex: 0 0 auto;
+}
+
+/* الحقل الموحّد: حالة «مكتوب» لتلوين الإطار */
+.phone-login-field.is-filled {
+  border-color: #10b981;
+}

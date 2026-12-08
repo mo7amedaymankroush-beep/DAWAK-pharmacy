@@ -13,6 +13,7 @@ import {
   readSession as readCustomerSession,
   getCustomerById,
 } from "../api/customerApi";
+import { isPlatformAdminPhone, PLATFORM_ADMIN_NAME } from "../api/authService";
 import "./account-menu.css";
 
 // زر الحساب في الهيدر: يعرض اسم العميل عند الدخول، أو "تسجيل دخول" عند عدم وجود مستخدم مسجل
@@ -49,8 +50,17 @@ export default function AccountMenu({
     );
   }
 
-  const label = shortName(displayName) || formatPhone(currentPhone) || "حسابي";
-  const initial = (displayName || label || "د").trim().charAt(0);
+  // مدير المنصة: يظهر اسمه المعتمد فقط داخل صفحات الأدمن
+  const isPlatformAdmin =
+    window.location.hash.startsWith("#admin") &&
+    (isPlatformAdminPhone(currentPhone) ||
+      isPlatformAdminPhone(currentCustomer?.phone || ""));
+  const label = isPlatformAdmin
+    ? PLATFORM_ADMIN_NAME
+    : shortName(displayName) || formatPhone(currentPhone) || "حسابي";
+  const initial = isPlatformAdmin
+    ? PLATFORM_ADMIN_NAME.charAt(0)
+    : (displayName || label || "د").trim().charAt(0);
 
   function go(section) {
     if (onOpenSection) onOpenSection(section);
