@@ -150,7 +150,8 @@ export async function verifyOtpService(code) {
   // أو تُحدّث بياناته (آخر دخول / الاسم) — يظهر فورًا في تبويب
   // إدارة العملاء وعداد العملاء في لوحة تحكم الأدمن بدون إدخال يدوي.
   // TODO: Connect to backend API here — الـ Backend هو من يُوفر upsert
-  customer = upsertCustomer({
+  // إنشاء/تحديث عميل تجريبي (mock) بالرقم المُدخل — أي رمز صحيح الطول يُسجّل الدخول
+  const customer = upsertCustomer({
     fullName: pending.fullName,
     phone: pending.phone,
     email: pending.email,
