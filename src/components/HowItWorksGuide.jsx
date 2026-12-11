@@ -64,7 +64,9 @@ const VIDEO_CHAPTERS = [
 export default function HowItWorksGuide({
   isChatOpen = false,
   onOpenGuide,
+  lang = "ar",
 }) {
+  const isEnglish = lang === "en";
   const handleTriggerGuide = useCallback(() => {
     onOpenGuide?.();
   }, [onOpenGuide]);
@@ -79,8 +81,8 @@ export default function HowItWorksGuide({
         type="button"
         className="how-it-works-guide-btn"
         onClick={handleTriggerGuide}
-        title="دليل استخدام دواك"
-        aria-label="دليل استخدام دواك"
+        title={isEnglish ? "DAWAK Usage Guide" : "دليل استخدام دواك"}
+        aria-label={isEnglish ? "DAWAK Usage Guide" : "دليل استخدام دواك"}
       >
         <div className="guide-btn-icons-inner" aria-hidden="true">
           <Play size={18} fill="currentColor" className="guide-btn-play" />
@@ -99,10 +101,12 @@ export default function HowItWorksGuide({
 export function HowItWorksInlineSection({
   open = false,
   scrollTicket = 0,
+  lang = "ar",
   onClose,
   onOpenChat,
   onStartShopping,
 }) {
+  const isEnglish = lang === "en";
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
   const [videoErrors, setVideoErrors] = useState({});
   const [isSimPlaying, setIsSimPlaying] = useState(true);
@@ -193,6 +197,35 @@ export function HowItWorksInlineSection({
 
   const ChapterIcon = currentChapter.icon;
 
+  const chaptersData = [
+    {
+      id: 0,
+      title: isEnglish ? "Registration & Ordering" : "طريقة التسجيل وطلب منتج",
+      desc: isEnglish ? "Quick mobile login, adding items to cart or reserving out-of-stock items for immediate notification." : "تسجيل الدخول السريع برقم الموبايل، وإضافة الأدوية للعربة أو حجز النواقص لتوفيرها وإبلاغك فور وصولها.",
+      badge: isEnglish ? "Part 1 · Registration & Order" : "الجزء 1 · التسجيل والطلب",
+    },
+    {
+      id: 1,
+      title: isEnglish ? "Uploading Prescription" : "رفع روشتة طبية",
+      desc: isEnglish ? "Photographing prescription paper and pharmacist review, plus scheduling monthly prescriptions." : "تصوير الروشتة الورقية ومراجعتها مع الصيدلي، وجدولة الروشتة الشهرية لتصلك أدويتك تلقائياً.",
+      badge: isEnglish ? "Part 2 · Prescriptions" : "الجزء 2 · الروشتات",
+    },
+    {
+      id: 2,
+      title: isEnglish ? "Medical Insurance Order" : "الطلب بالتأمين الطبي",
+      desc: isEnglish ? "Choosing insurance provider, uploading insurance card and prescription for discounts and co-pay." : "اختيار شركة التأمين أو النقابة، ورفع الكارنيه والروشتة للاستفادة من نسب التحمل والخصومات.",
+      badge: isEnglish ? "Part 3 · Insurance" : "الجزء 3 · التأمين",
+    },
+    {
+      id: 3,
+      title: isEnglish ? "Medical Consultation" : "طريقة الاستشارة الطبية",
+      desc: isEnglish ? "Direct chat with smart pharmacist to inquire about doses, alternatives, and previous orders." : "التحدث المباشر مع الصيدلي الذكي للاستفسار عن الجرعات والبدائل ومراجعة طلباتك السابقة.",
+      badge: isEnglish ? "Part 4 · Consultation" : "الجزء 4 · الاستشارة",
+    },
+  ];
+
+  const currentChapterInfo = chaptersData[activeChapterIndex];
+
   return (
     <section
       id="how-it-works-inline-section"
@@ -204,8 +237,8 @@ export function HowItWorksInlineSection({
         type="button"
         className="guide-inline-close-btn"
         onClick={handleClose}
-        title="إغلاق الدليل"
-        aria-label="إغلاق قسم دليل الاستخدام"
+        title={isEnglish ? "Close guide" : "إغلاق الدليل"}
+        aria-label={isEnglish ? "Close usage guide section" : "إغلاق قسم دليل الاستخدام"}
       >
         <X size={20} />
       </button>
@@ -213,16 +246,17 @@ export function HowItWorksInlineSection({
       <header className="guide-inline-header">
         <span className="guide-modal-badge">
           <Sparkles size={14} />
-          <span>فيديوهات صيدلية دواك التوضيحية</span>
+          <span>{isEnglish ? "DAWAK Explanatory Videos" : "فيديوهات صيدلية دواك التوضيحية"}</span>
         </span>
-        <h2 id="guide-inline-title">دليل استخدام منصة دواك خطوة بخطوة</h2>
-        <p>اختر الخطوة التوضيحية للتعرف على كافة خدمات دواك وميزات الطلب السريع.</p>
+        <h2 id="guide-inline-title">{isEnglish ? "DAWAK Platform Step-by-Step Guide" : "دليل استخدام منصة دواك خطوة بخطوة"}</h2>
+        <p>{isEnglish ? "Choose a tutorial step to learn about all DAWAK services and fast ordering features." : "اختر الخطوة التوضيحية للتعرف على كافة خدمات دواك وميزات الطلب السريع."}</p>
       </header>
 
-      <nav className="guide-chapters-bar" aria-label="فصول الفيديو التوضيحي">
+      <nav className="guide-chapters-bar" aria-label={isEnglish ? "Video chapters" : "فصول الفيديو التوضيحي"}>
         {VIDEO_CHAPTERS.map((chapter, idx) => {
           const Icon = chapter.icon;
           const isSelected = activeChapterIndex === idx;
+          const chapInfo = chaptersData[idx];
           return (
             <button
               key={chapter.id}
@@ -231,7 +265,7 @@ export function HowItWorksInlineSection({
               onClick={() => handleSelectChapter(idx)}
             >
               <Icon size={15} className="guide-chapter-tab-icon" />
-              <span>{chapter.title}</span>
+              <span>{chapInfo.title}</span>
             </button>
           );
         })}
@@ -255,14 +289,16 @@ export function HowItWorksInlineSection({
               <div className="guide-missing-head">
                 <FileVideo size={22} className="guide-missing-icon" />
                 <div>
-                  <strong>ملف الفيديو التوضيحي:</strong>{" "}
+                  <strong>{isEnglish ? "Tutorial video file:" : "ملف الفيديو التوضيحي:"}</strong>{" "}
                   <code className="guide-missing-file-tag">
                     public/videos/{currentChapter.videoFile}
                   </code>
                 </div>
               </div>
               <p className="guide-missing-text">
-                أضف ملف الفيديو بصيغة MP4 داخل المجلد ليتم تشغيله تلقائيًا هنا. المحاكاة التفاعلية تعمل كبديل الآن:
+                {isEnglish
+                  ? "Add the MP4 video file inside the folder to play it automatically here. Interactive simulation works as a fallback now:"
+                  : "أضف ملف الفيديو بصيغة MP4 داخل المجلد ليتم تشغيله تلقائيًا هنا. المحاكاة التفاعلية تعمل كبديل الآن:"}
               </p>
             </div>
 
@@ -270,8 +306,8 @@ export function HowItWorksInlineSection({
               <div className="guide-scene-icon-bubble">
                 <ChapterIcon size={42} className="guide-scene-icon" />
               </div>
-              <h3>{currentChapter.title}</h3>
-              <p>{currentChapter.desc}</p>
+              <h3>{currentChapterInfo.title}</h3>
+              <p>{currentChapterInfo.desc}</p>
             </div>
 
             <div className="guide-player-controls">
@@ -279,7 +315,7 @@ export function HowItWorksInlineSection({
                 type="button"
                 className="guide-ctrl-btn"
                 onClick={() => setIsSimPlaying((v) => !v)}
-                aria-label={isSimPlaying ? "إيقاف مؤقت" : "تشغيل"}
+                aria-label={isSimPlaying ? (isEnglish ? "Pause" : "إيقاف مؤقت") : (isEnglish ? "Play" : "تشغيل")}
               >
                 {isSimPlaying ? <Pause size={16} /> : <Play size={16} fill="currentColor" />}
               </button>
@@ -288,7 +324,7 @@ export function HowItWorksInlineSection({
                 type="button"
                 className="guide-ctrl-btn"
                 onClick={handleRestart}
-                aria-label="إعادة التشغيل"
+                aria-label={isEnglish ? "Restart" : "إعادة التشغيل"}
               >
                 <RotateCcw size={15} />
               </button>
@@ -309,8 +345,8 @@ export function HowItWorksInlineSection({
       </div>
 
       <div className="guide-active-chapter-line">
-        <span className="guide-active-chapter-badge">{currentChapter.badge}</span>
-        <span className="guide-active-chapter-desc">{currentChapter.desc}</span>
+        <span className="guide-active-chapter-badge">{currentChapterInfo.badge}</span>
+        <span className="guide-active-chapter-desc">{currentChapterInfo.desc}</span>
         <span className="guide-active-chapter-duration">{currentChapter.duration}</span>
       </div>
 
@@ -322,7 +358,7 @@ export function HowItWorksInlineSection({
             onStartShopping?.();
           }}
         >
-          <span>ابدأ التسوق وتصفح الأدوية</span>
+          <span>{isEnglish ? "Start shopping & browse medicines" : "ابدأ التسوق وتصفح الأدوية"}</span>
           <ArrowLeft size={16} />
         </button>
 
@@ -334,7 +370,7 @@ export function HowItWorksInlineSection({
           }}
         >
           <MessageCircle size={16} />
-          <span>استشر الصيدلي الذكي</span>
+          <span>{isEnglish ? "Consult Smart Pharmacist" : "استشر الصيدلي الذكي"}</span>
         </button>
       </footer>
     </section>

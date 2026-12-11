@@ -25,7 +25,8 @@ const INSURERS = [
   "أخرى",
 ];
 
-export default function InsuranceCard({ isLoggedIn, onRequireLogin }) {
+export default function InsuranceCard({ isLoggedIn, onRequireLogin, lang = "ar" }) {
+  const isEnglish = lang === "en";
   const toast = useToast();
   const [insurer, setInsurer] = useState("");
   const [files, setFiles] = useState([]);
@@ -103,14 +104,16 @@ export default function InsuranceCard({ isLoggedIn, onRequireLogin }) {
 
         <span className="insurance-badge">
           <CreditCard size={12} />
-          تأمين ونقابات
+          {isEnglish ? "Insurance & Syndicates" : "تأمين ونقابات"}
         </span>
       </div>
 
-      <h2 id="insurance-card-title">اطلب بالتأمين الطبي</h2>
+      <h2 id="insurance-card-title">{isEnglish ? "Order with Medical Insurance" : "اطلب بالتأمين الطبي"}</h2>
 
       <p className="insurance-sub">
-        ارفع صورة كارنيه التأمين والروشتة، وهنوصلك بأقرب صيدلية متعاقدة.
+        {isEnglish
+          ? "Upload your insurance card and prescription, and we'll connect you with the nearest contracted pharmacy."
+          : "ارفع صورة كارنيه التأمين والروشتة، وهنوصلك بأقرب صيدلية متعاقدة."}
       </p>
 
       {submitted ? (
@@ -118,22 +121,23 @@ export default function InsuranceCard({ isLoggedIn, onRequireLogin }) {
           <FileCheck2 size={26} />
 
           <strong>
-            تم استلام طلب التأمين وجاري التحقق من التغطية مع الصيدلية المتعاقدة
-            ✅
+            {isEnglish
+              ? "Insurance order received — verifying coverage with the contracted pharmacy ✅"
+              : "تم استلام طلب التأمين وجاري التحقق من التغطية مع الصيدلية المتعاقدة ✅"}
           </strong>
 
           <span>
-            {insurer} · {files.length} ملف مرفوع
+            {insurer} · {files.length} {isEnglish ? "file(s) uploaded" : "ملف مرفوع"}
           </span>
 
           <button type="button" className="insurance-again" onClick={resetForm}>
-            إرسال طلب آخر
+            {isEnglish ? "Submit another order" : "إرسال طلب آخر"}
           </button>
         </div>
       ) : (
         <div className="insurance-form">
           <label className="insurance-select-label" htmlFor="insurer-select">
-            شركة التأمين / النقابة
+            {isEnglish ? "Insurance Company / Syndicate" : "شركة التأمين / النقابة"}
           </label>
 
           <select
@@ -145,7 +149,7 @@ export default function InsuranceCard({ isLoggedIn, onRequireLogin }) {
               setError("");
             }}
           >
-            <option value="">اختر شركة التأمين أو النقابة</option>
+            <option value="">{isEnglish ? "Select insurance company or syndicate" : "اختر شركة التأمين أو النقابة"}</option>
             {INSURERS.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -174,7 +178,9 @@ export default function InsuranceCard({ isLoggedIn, onRequireLogin }) {
             <span>
               {files.length
                 ? files.map((file) => file.name).join(" · ")
-                : "اضغط لرفع صورة الكارنيه + الروشتة"}
+                : isEnglish
+                  ? "Tap to upload insurance card + prescription"
+                  : "اضغط لرفع صورة الكارنيه + الروشتة"}
             </span>
           </button>
 
@@ -206,7 +212,7 @@ export default function InsuranceCard({ isLoggedIn, onRequireLogin }) {
             className="insurance-submit"
             onClick={submitRequest}
           >
-            إرسال طلب التأمين 🏥
+            {isEnglish ? "Submit Insurance Order 🏥" : "إرسال طلب التأمين 🏥"}
             <Send size={15} />
           </button>
         </div>

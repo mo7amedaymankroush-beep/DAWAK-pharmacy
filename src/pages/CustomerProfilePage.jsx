@@ -81,10 +81,10 @@ const formatDate = (timestamp) =>
 const MONTHLY_DISCOUNT = 0.05;
 
 const TABS = [
-  { key: "personal", label: "البيانات الشخصية", icon: UserRound },
-  { key: "prescriptions", label: "الروشتات المحفوظة", icon: FileText },
-  { key: "orders", label: "طلباتي وحجوزاتي", icon: ClipboardList },
-  { key: "consultations", label: "استشاراتي", icon: MessageSquareText },
+  { key: "personal", label: "البيانات الشخصية", labelEn: "Personal Info", icon: UserRound },
+  { key: "prescriptions", label: "الروشتات المحفوظة", labelEn: "Saved Prescriptions", icon: FileText },
+  { key: "orders", label: "طلباتي وحجوزاتي", labelEn: "My Orders & Reservations", icon: ClipboardList },
+  { key: "consultations", label: "استشاراتي", labelEn: "My Consultations", icon: MessageSquareText },
 ];
 
 function monthlyRoleLabel(rx) {
@@ -104,7 +104,9 @@ export default function CustomerProfilePage({
   onGoConsultation,
   onOpenMonthlyRx,
   onRefreshCustomer,
+  lang = "ar",
 }) {
+  const isEnglish = lang === "en";
   const toast = useToast();
   const [tab, setTab] = useState(initialTab);
   const [localCustomer, setLocalCustomer] = useState(customer);
@@ -246,19 +248,19 @@ export default function CustomerProfilePage({
     () => [
       {
         key: "prescriptions",
-        label: "روشتات محفوظة",
+        label: isEnglish ? "Saved Prescriptions" : "روشتات محفوظة",
         value: prescriptions.length,
         icon: FileText,
       },
       {
         key: "orders",
-        label: "طلبات وحجوزات",
+        label: isEnglish ? "Orders & Reservations" : "طلبات وحجوزات",
         value: orders.length + reservations.length,
         icon: ClipboardList,
       },
       {
         key: "consultations",
-        label: "استشاراتي",
+        label: isEnglish ? "My Consultations" : "استشاراتي",
         value: consultations.length,
         icon: MessageSquareText,
       },
@@ -276,14 +278,14 @@ export default function CustomerProfilePage({
       <main className="profile-page">
         <section className="profile-locked">
           <UserRound size={34} />
-          <h1>سجّل دخولك لعرض صفحتك</h1>
-          <p>صفحة العميل تعرض بياناتك وروشتاتك وطلباتك وعناوينك المحفوظة.</p>
+          <h1>{isEnglish ? "Sign in to view your profile" : "سجّل دخولك لعرض صفحتك"}</h1>
+          <p>{isEnglish ? "The customer page shows your details, prescriptions, orders and saved addresses." : "صفحة العميل تعرض بياناتك وروشتاتك وطلباتك وعناوينك المحفوظة."}</p>
           <button
             type="button"
             className="profile-btn profile-btn--primary"
             onClick={onRequireLogin}
           >
-            تسجيل الدخول / إنشاء حساب
+            {isEnglish ? "Sign In / Create Account" : "تسجيل الدخول / إنشاء حساب"}
           </button>
         </section>
       </main>
@@ -519,7 +521,7 @@ export default function CustomerProfilePage({
   }
 
   return (
-    <main className="profile-page">
+    <main className="profile-page" dir={isEnglish ? "ltr" : "rtl"}>
       {/* رأس الصفحة */}
       <header className="profile-hero">
         <div className="profile-identity">
@@ -527,7 +529,7 @@ export default function CustomerProfilePage({
             {displayName.trim().charAt(0) || "د"}
           </span>
           <div>
-            <h1>مرحباً، {shortName(displayName) || displayName}</h1>
+            <h1>{isEnglish ? "Welcome, " : "مرحباً، "}{shortName(displayName) || displayName}</h1>
             <p>
               {localCustomer?.phone ? (
                 <span dir="ltr">{formatPhone(localCustomer.phone)}</span>
@@ -540,7 +542,7 @@ export default function CustomerProfilePage({
 
         <div className="profile-hero-actions">
           <button type="button" className="profile-ghost-btn" onClick={onBack}>
-            متابعة التسوق
+            {isEnglish ? "Continue Shopping" : "متابعة التسوق"}
             <ArrowLeft size={15} />
           </button>
           <button
@@ -548,7 +550,7 @@ export default function CustomerProfilePage({
             className="profile-logout-btn"
             onClick={onLogout}
           >
-            تسجيل الخروج
+            {isEnglish ? "Log Out" : "تسجيل الخروج"}
           </button>
         </div>
       </header>
@@ -566,7 +568,7 @@ export default function CustomerProfilePage({
               onClick={() => setTab(item.key)}
             >
               <Icon size={16} />
-              {item.label}
+              {isEnglish ? item.labelEn : item.label}
               {stats.find((stat) => stat.key === item.key) && (
                 <span className="profile-tab-badge" aria-hidden="true">
                   {stats.find((stat) => stat.key === item.key).value}
@@ -591,11 +593,15 @@ export default function CustomerProfilePage({
                   <Gift size={20} />
                 </span>
                 <div>
-                  <h2>برنامج ولاء دواك 🎁</h2>
+                  <h2>{isEnglish ? "DAWAK Loyalty Program 🎁" : "برنامج ولاء دواك 🎁"}</h2>
                   <p>
                     {loyalty.isRewardUnlocked
-                      ? `مبروك! أكملت ${loyalty.target} طلبات واستحققت خصم ${loyalty.discountPercent}% على طلبك القادم من العربة.`
-                      : `اطلب ${loyalty.target} مرات واحصل على خصم ${loyalty.discountPercent}% — متبقي ${loyalty.remainingOrders} ${loyalty.remainingOrders === 1 ? "طلب" : loyalty.remainingOrders === 2 ? "طلبان" : loyalty.remainingOrders <= 10 ? "طلبات" : "طلب"}`}
+                      ? (isEnglish
+                          ? `Congratulations! You completed ${loyalty.target} orders and earned a ${loyalty.discountPercent}% discount on your next cart order.`
+                          : `مبروك! أكملت ${loyalty.target} طلبات واستحققت خصم ${loyalty.discountPercent}% على طلبك القادم من العربة.`)
+                      : (isEnglish
+                          ? `Order 10 times and get ${loyalty.discountPercent}% off — ${loyalty.remainingOrders} orders remaining`
+                          : `اطلب ${loyalty.target} مرات واحصل على خصم ${loyalty.discountPercent}% — متبقي ${loyalty.remainingOrders} ${loyalty.remainingOrders === 1 ? "طلب" : loyalty.remainingOrders === 2 ? "طلبان" : loyalty.remainingOrders <= 10 ? "طلبات" : "طلب"}`)}
                   </p>
                 </div>
               </div>
@@ -605,8 +611,8 @@ export default function CustomerProfilePage({
                 </strong>
                 <span>
                   {loyalty.isRewardUnlocked
-                    ? `خصم ${loyalty.discountPercent}% جاهز`
-                    : "طلبات"}
+                    ? (isEnglish ? `${loyalty.discountPercent}% discount ready` : `خصم ${loyalty.discountPercent}% جاهز`)
+                    : (isEnglish ? "Orders" : "طلبات")}
                 </span>
               </div>
             </div>
@@ -627,9 +633,9 @@ export default function CustomerProfilePage({
 
             <div className="profile-loyalty-scale">
               <span>0</span>
-              <span>5 طلبات</span>
+              <span>{isEnglish ? "5 orders" : "5 طلبات"}</span>
               <span>
-                {loyalty.target} طلبات · خصم {loyalty.discountPercent}%
+                {isEnglish ? `${loyalty.target} orders · ${loyalty.discountPercent}% off` : `${loyalty.target} طلبات · خصم ${loyalty.discountPercent}%`}
               </span>
             </div>
 
@@ -641,7 +647,7 @@ export default function CustomerProfilePage({
                   onClick={onGoCart}
                 >
                   <ShoppingBag size={15} />
-                  استخدم خصم {loyalty.discountPercent}% الآن في العربة
+                  {isEnglish ? `Use your ${loyalty.discountPercent}% discount now in the cart` : `استخدم خصم ${loyalty.discountPercent}% الآن في العربة`}
                 </button>
               </div>
             )}
@@ -650,14 +656,14 @@ export default function CustomerProfilePage({
           <section className="profile-panel" role="tabpanel">
           <div className="profile-panel-head">
             <h2>
-              <UserRound size={18} /> البيانات الشخصية
+              <UserRound size={18} /> {isEnglish ? "Personal Information" : "البيانات الشخصية"}
             </h2>
-            <p>حدّث اسمك وبيانات التواصل المرتبطة بحسابك.</p>
+            <p>{isEnglish ? "Update your name and contact details linked to your account." : "حدّث اسمك وبيانات التواصل المرتبطة بحسابك."}</p>
           </div>
 
           <form className="profile-form" onSubmit={saveProfile} noValidate>
             <label>
-              الاسم الكامل
+              {isEnglish ? "Full Name" : "الاسم الكامل"}
               <input
                 type="text"
                 value={profileForm.fullName}
@@ -668,11 +674,11 @@ export default function CustomerProfilePage({
                     fullName: event.target.value,
                   }))
                 }
-                placeholder="الاسم الكامل"
+                placeholder={isEnglish ? "Full Name" : "الاسم الكامل"}
               />
             </label>
             <label>
-              رقم الموبايل
+              {isEnglish ? "Mobile Number" : "رقم الموبايل"}
               <input
                 type="tel"
                 dir="ltr"
@@ -688,7 +694,7 @@ export default function CustomerProfilePage({
               />
             </label>
             <label>
-              البريد الإلكتروني
+              {isEnglish ? "Email Address" : "البريد الإلكتروني"}
               <input
                 type="email"
                 dir="ltr"
@@ -717,7 +723,7 @@ export default function CustomerProfilePage({
                 disabled={savingProfile}
               >
                 <Save size={15} />
-                {savingProfile ? "جارٍ الحفظ..." : "حفظ التعديلات"}
+                {savingProfile ? (isEnglish ? "Saving..." : "جارٍ الحفظ...") : (isEnglish ? "Save Changes" : "حفظ التعديلات")}
               </button>
               <button
                 type="button"
@@ -732,31 +738,31 @@ export default function CustomerProfilePage({
                 }}
               >
                 <Pencil size={15} />
-                تراجع
+                {isEnglish ? "Reset" : "تراجع"}
               </button>
             </div>
           </form>
 
           <div className="profile-account-facts">
             <div>
-              <span>معرّف الحساب</span>
+              <span>{isEnglish ? "Account ID" : "معرّف الحساب"}</span>
               <strong dir="ltr">{customerId}</strong>
             </div>
             <div>
-              <span>تاريخ الانضمام</span>
+              <span>{isEnglish ? "Join Date" : "تاريخ الانضمام"}</span>
               <strong>
                 {localCustomer?.createdAt
                   ? new Date(localCustomer.createdAt).toLocaleDateString(
-                      "ar-EG",
+                      isEnglish ? "en-GB" : "ar-EG",
                     )
                   : "—"}
               </strong>
             </div>
             <div>
-              <span>العنوان الافتراضي</span>
+              <span>{isEnglish ? "Default Address" : "العنوان الافتراضي"}</span>
               <strong>
                 {formatAddress(addresses.find((item) => item.isDefault)) ||
-                  "لم يُحدد بعد"}
+                  (isEnglish ? "Not set yet" : "لم يُحدد بعد")}
               </strong>
             </div>
           </div>
@@ -766,9 +772,9 @@ export default function CustomerProfilePage({
             <div className="profile-embedded-head">
               <div>
                 <h3 className="profile-embedded-title">
-                  <MapPin size={18} /> العناوين والمواقع المحفوظة
+                  <MapPin size={18} /> {isEnglish ? "Saved Addresses & Locations" : "العناوين والمواقع المحفوظة"}
                 </h3>
-                <p className="profile-embedded-desc">احفظ أكثر من عنوان واختر العنوان الافتراضي للتوصيل.</p>
+                <p className="profile-embedded-desc">{isEnglish ? "Save multiple addresses and pick the default one for delivery." : "احفظ أكثر من عنوان واختر العنوان الافتراضي للتوصيل."}</p>
               </div>
               <button
                 type="button"
@@ -776,7 +782,7 @@ export default function CustomerProfilePage({
                 onClick={() => setShowAddressForm((current) => !current)}
               >
                 <Plus size={15} />
-                إضافة موقع جديد
+                {isEnglish ? "Add New Location" : "إضافة موقع جديد"}
               </button>
             </div>
 
@@ -784,12 +790,12 @@ export default function CustomerProfilePage({
               <form className="profile-address-form" onSubmit={saveAddress}>
                 <div className="profile-address-top">
                   <label>
-                    اسم العنوان
+                    {isEnglish ? "Address Label" : "اسم العنوان"}
                     <input
                       type="text"
                       value={addressForm.label}
                       maxLength={40}
-                      placeholder="مثال: المنزل / العمل"
+                      placeholder={isEnglish ? "e.g. Home / Work" : "مثال: المنزل / العمل"}
                       onChange={(event) =>
                         setAddressForm((current) => ({
                           ...current,
@@ -799,12 +805,12 @@ export default function CustomerProfilePage({
                     />
                   </label>
                   <label className="profile-address-details">
-                    تفاصيل العنوان
+                    {isEnglish ? "Address Details" : "تفاصيل العنوان"}
                     <textarea
                       rows={2}
                       value={addressForm.details}
                       maxLength={300}
-                      placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"
+                      placeholder={isEnglish ? "Street, building number, floor, landmark" : "الشارع، رقم العمارة، الدور، علامة مميزة"}
                       onChange={(event) =>
                         setAddressForm((current) => ({
                           ...current,
@@ -833,7 +839,7 @@ export default function CustomerProfilePage({
                     disabled={locating}
                   >
                     <LocateFixed size={15} />
-                    {locating ? "جارٍ تحديد الموقع..." : "استخدم موقعي الحالي"}
+                    {locating ? (isEnglish ? "Locating..." : "جارٍ تحديد الموقع...") : (isEnglish ? "Use My Current Location" : "استخدم موقعي الحالي")}
                   </button>
                   {Number.isFinite(addressForm.latitude) &&
                     Number.isFinite(addressForm.longitude) && (
@@ -853,7 +859,7 @@ export default function CustomerProfilePage({
                         }))
                       }
                     />
-                    تعيين كعنوان افتراضي
+                    {isEnglish ? "Set as default address" : "تعيين كعنوان افتراضي"}
                   </label>
                 </div>
 
@@ -869,14 +875,14 @@ export default function CustomerProfilePage({
                     className="profile-btn profile-btn--primary"
                   >
                     <Save size={15} />
-                    حفظ العنوان
+                    {isEnglish ? "Save Address" : "حفظ العنوان"}
                   </button>
                   <button
                     type="button"
                     className="profile-btn"
                     onClick={() => setShowAddressForm(false)}
                   >
-                    إلغاء
+                    {isEnglish ? "Cancel" : "إلغاء"}
                   </button>
                 </div>
               </form>
@@ -886,8 +892,9 @@ export default function CustomerProfilePage({
               <div className="profile-empty">
                 <MapPin size={26} />
                 <p>
-                  لا توجد عناوين محفوظة. أضف موقعك الحالي أو اكتب عنوانًا تفصيليًا
-                  ليُحفظ في حسابك.
+                  {isEnglish
+                    ? "No saved addresses yet. Add your current location or write a detailed address to save it to your account."
+                    : (<>لا توجد عناوين محفوظة. أضف موقعك الحالي أو اكتب عنوانًا تفصيليًا ليُحفظ في حسابك.</>)}
                 </p>
               </div>
             ) : (
@@ -908,7 +915,7 @@ export default function CustomerProfilePage({
                       <div>
                         <strong>{address.label}</strong>
                         {address.isDefault && (
-                          <span className="profile-default-badge">افتراضي</span>
+                          <span className="profile-default-badge">{isEnglish ? "Default" : "افتراضي"}</span>
                         )}
                       </div>
                     </div>
@@ -921,7 +928,7 @@ export default function CustomerProfilePage({
                           onClick={() => makeDefault(address.id)}
                         >
                           <Star size={14} />
-                          تعيين افتراضي
+                          {isEnglish ? "Set Default" : "تعيين افتراضي"}
                         </button>
                       )}
                       <button
@@ -930,7 +937,7 @@ export default function CustomerProfilePage({
                         onClick={() => deleteAddress(address.id)}
                       >
                         <Trash2 size={14} />
-                        حذف
+                        {isEnglish ? "Delete" : "حذف"}
                       </button>
                     </div>
                   </li>

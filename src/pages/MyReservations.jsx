@@ -86,7 +86,8 @@ function alertAsCartItem(alert) {
   };
 }
 
-export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse }) {
+export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse, lang = "ar" }) {
+  const isEnglish = lang === "en";
   const toast = useToast();
   const [activeTab, setActiveTab] = useState("orders"); // orders | alerts | reservations
   const [phone, setPhone] = useState(() => getSessionPhone());
@@ -171,11 +172,11 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
 
   const stats = useMemo(
     () => [
-      { key: "orders", label: "طلبات التوصيل", value: orders.length, icon: ShoppingBag },
-      { key: "alerts", label: "إشعارات التوفر", value: alerts.length, icon: BellRing },
+      { key: "orders", label: isEnglish ? "Delivery Orders" : "طلبات التوصيل", value: orders.length, icon: ShoppingBag },
+      { key: "alerts", label: isEnglish ? "Stock Alerts" : "إشعارات التوفر", value: alerts.length, icon: BellRing },
       {
         key: "reservations",
-        label: "حجوزاتي",
+        label: isEnglish ? "My Reservations" : "حجوزاتي",
         value: reservations.length,
         icon: Pill,
       },
@@ -231,7 +232,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
   const isGuest = !customer || !customer.customerId;
 
   return (
-    <main className="mrz-page" dir="rtl">
+    <main className="mrz-page" dir={isEnglish ? "ltr" : "rtl"}>
       <div className="mrz-container">
         {/* رأس الصفحة */}
         <header className="mrz-head">
@@ -240,26 +241,25 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
               <CalendarClock size={24} />
             </span>
             <div className="mrz-head-copy">
-              <span className="mrz-kicker">سجل العميل</span>
-              <h1>حجوزاتي وطلباتي</h1>
+              <span className="mrz-kicker">{isEnglish ? "Customer Record" : "سجل العميل"}</span>
+              <h1>{isEnglish ? "My Reservations & Orders" : "حجوزاتي وطلباتي"}</h1>
               <p>
                 {isGuest ? (
                   <>
-                    متابعة حجوزات الأدوية وطلبات التوصيل على جهازك —{" "}
-                    <strong>الزائر</strong>
+                    {isEnglish ? (<>Tracking medicine reservations and delivery orders on your device — <strong>Guest</strong></>) : (<>متابعة حجوزات الأدوية وطلبات التوصيل على جهازك — <strong>الزائر</strong></>)}
                     {onLogin ? (
                       <>
                         {" · "}
                         <button type="button" className="mrz-inline-link" onClick={onLogin}>
-                          سجّل دخولك
+                          {isEnglish ? "Sign in" : "سجّل دخولك"}
                         </button>{" "}
-                        لربطها بحسابك
+                        {isEnglish ? "to link them to your account" : "لربطها بحسابك"}
                       </>
                     ) : null}
                   </>
                 ) : (
                   <>
-                    مرحباً <strong>{greetName}</strong>
+                    {isEnglish ? (<>Welcome <strong>{greetName}</strong></>) : (<>مرحباً <strong>{greetName}</strong></>)}
                     {customer?.phone ? (
                       <>
                         {" · "}
@@ -276,13 +276,13 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
             {!isGuest && onOpenProfile && (
               <button type="button" className="mrz-btn mrz-btn--ghost" onClick={onOpenProfile}>
                 <ClipboardList size={15} />
-                الملف الشخصي
+                {isEnglish ? "Profile" : "الملف الشخصي"}
               </button>
             )}
             {onBrowse && (
               <button type="button" className="mrz-btn mrz-btn--primary" onClick={onBrowse}>
                 <ShoppingBag size={15} />
-                متابعة التسوق
+                {isEnglish ? "Continue Shopping" : "متابعة التسوق"}
               </button>
             )}
           </div>
@@ -324,7 +324,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                 <div className="mrz-section-head">
                   <h2 id="mrz-orders-title">
                     <Store size={18} />
-                    طلبات التوصيل والسلة
+                    {isEnglish ? "Delivery Orders & Cart" : "طلبات التوصيل والسلة"}
                   </h2>
                   <span className="mrz-count">{orders.length}</span>
                 </div>
@@ -334,8 +334,8 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                     <ShoppingBag size={22} />
                     <p>
                       {isGuest
-                        ? "يرجى تسجيل الدخول لعرض طلبات التوصيل السابقة ومتابعتها."
-                        : "لا توجد طلبات توصيل مسجلة على حسابك بعد."}
+                        ? (isEnglish ? "Please sign in to view and track your previous delivery orders." : "يرجى تسجيل الدخول لعرض طلبات التوصيل السابقة ومتابعتها.")
+                        : (isEnglish ? "No delivery orders registered on your account yet." : "لا توجد طلبات توصيل مسجلة على حسابك بعد.")}
                     </p>
                     {isGuest && onLogin && (
                       <button
@@ -344,7 +344,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                         onClick={onLogin}
                         style={{ marginTop: "10px" }}
                       >
-                        تسجيل الدخول
+                        {isEnglish ? "Sign In" : "تسجيل الدخول"}
                       </button>
                     )}
                   </div>
@@ -453,7 +453,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                 <div className="mrz-section-head">
                   <h2 id="mrz-alerts-title">
                     <BellRing size={18} />
-                    إشعارات توفر الأدوية المفعّلة
+                    {isEnglish ? "Activated Stock Alerts" : "إشعارات توفر الأدوية المفعّلة"}
                   </h2>
                   <span className="mrz-count">{alerts.length}</span>
                 </div>
@@ -462,8 +462,9 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                   <div className="mrz-empty">
                     <Bell size={22} />
                     <p>
-                      لا توجد إشعارات مفعّلة. اضغط زر الجرس بجوار منتج غير متوفر
-                      وسيظهر هنا فورًا لتتابع توفره.
+                      {isEnglish
+                        ? "No active stock alerts. Click the bell icon next to an out-of-stock product to track its availability."
+                        : (<>لا توجد إشعارات مفعّلة. اضغط زر الجرس بجوار منتج غير متوفر وسيظهر هنا فورًا لتتابع توفره.</>)}
                     </p>
                   </div>
                 ) : (
@@ -558,7 +559,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                   <div className="mrz-section-head">
                     <h2 id="mrz-reservations-title">
                       <Pill size={18} />
-                      الحجوزات النشطة
+                      {isEnglish ? "Active Reservations" : "الحجوزات النشطة"}
                     </h2>
                     <span className="mrz-count">{activeReservations.length}</span>
                   </div>
@@ -569,8 +570,8 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                         <Pill size={22} />
                         <p>
                           {isGuest
-                            ? "يرجى تسجيل الدخول لعرض حجوزات الأدوية ومتابعتها."
-                            : "لا توجد حجوزات أدوية نشطة حاليًا. احجز منتجًا غير متوفر من بطاقته وسيظهر هنا."}
+                            ? (isEnglish ? "Please sign in to view and track your medicine reservations." : "يرجى تسجيل الدخول لعرض حجوزات الأدوية ومتابعتها.")
+                            : (isEnglish ? "No active medicine reservations right now. Reserve an out-of-stock product from its card and it will appear here." : "لا توجد حجوزات أدوية نشطة حاليًا. احجز منتجًا غير متوفر من بطاقته وسيظهر هنا.")}
                         </p>
                         {isGuest && onLogin && (
                           <button
@@ -579,7 +580,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                             onClick={onLogin}
                             style={{ marginTop: "10px" }}
                           >
-                            تسجيل الدخول
+                            {isEnglish ? "Sign In" : "تسجيل الدخول"}
                           </button>
                         )}
                       </div>
@@ -689,7 +690,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                     <div className="mrz-section-head">
                       <h2 id="mrz-history-title">
                         <ClipboardList size={18} />
-                        سجل الحجوزات السابقة
+                        {isEnglish ? "Past Reservations" : "سجل الحجوزات السابقة"}
                       </h2>
                       <span className="mrz-count">{historyReservations.length}</span>
                     </div>

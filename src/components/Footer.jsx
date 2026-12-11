@@ -9,19 +9,19 @@ import {
 import "./Footer.css";
 
 const quickLinks = [
-  { label: "الرئيسية", page: "home" },
-  { label: "الأدوية والمنتجات", page: "products" },
-  { label: "حجوزاتي", page: "reservations" },
-  { label: "استشارة صيدلي", page: "consultation" },
+  { label: "الرئيسية", labelEn: "Home", page: "home" },
+  { label: "الأدوية والمنتجات", labelEn: "Medicines & Products", page: "products" },
+  { label: "حجوزاتي", labelEn: "My Reservations", page: "reservations" },
+  { label: "استشارة صيدلي", labelEn: "Pharmacist Consultation", page: "consultation" },
 ];
 
 const supportLinks = [
-  { label: "تواصل معنا", page: "contact" },
-  { label: "الأسئلة الشائعة", page: "faq" },
-  { label: "سياسة الخصوصية", page: "privacy" },
-  { label: "الشروط والأحكام", page: "terms" },
-  { label: "سجّل صيدليتك", page: "register-pharmacy" },
-  { label: "دخول الصيدليات", page: "pharmacist" },
+  { label: "تواصل معنا", labelEn: "Contact Us", page: "contact" },
+  { label: "الأسئلة الشائعة", labelEn: "FAQ", page: "faq" },
+  { label: "سياسة الخصوصية", labelEn: "Privacy Policy", page: "privacy" },
+  { label: "الشروط والأحكام", labelEn: "Terms & Conditions", page: "terms" },
+  { label: "سجّل صيدليتك", labelEn: "Register Your Pharmacy", page: "register-pharmacy" },
+  { label: "دخول الصيدليات", labelEn: "Pharmacy Login", page: "pharmacist" },
 ];
 
 export default function Footer({
@@ -29,7 +29,9 @@ export default function Footer({
   onOpenSupportChat,
   onOpenWhatsAppSupport,
   supportWhatsAppNumber = "",
+  lang = "ar",
 }) {
+  const isEnglish = lang === "en";
   const pageUrl = typeof window === "undefined" ? "" : window.location.href;
   const shareText = encodeURIComponent("اكتشف منصة دواك للأدوية والمنتجات الطبية");
   const shareUrl = encodeURIComponent(pageUrl);
@@ -47,7 +49,7 @@ export default function Footer({
     document.body.scrollTop = 0;
   }
 
-  function renderPageLink({ label, page }) {
+  function renderPageLink({ label, labelEn, page }) {
     return (
       <li key={page}>
         <a
@@ -57,16 +59,16 @@ export default function Footer({
             goTo(page);
           }}
         >
-          {label}
+          {isEnglish && labelEn ? labelEn : label}
         </a>
       </li>
     );
   }
 
   return (
-    <footer className="dawak-footer" dir="rtl">
+    <footer className="dawak-footer" dir={isEnglish ? "ltr" : "rtl"}>
       <div className="dawak-footer-main">
-        <section className="dawak-footer-brand" aria-label="عن دواك">
+        <section className="dawak-footer-brand" aria-label={isEnglish ? "About DAWAK" : "عن دواك"}>
           <a
             className="dawak-footer-brand-link"
             href="#home"
@@ -77,43 +79,44 @@ export default function Footer({
           >
             <img
               src="/dawak-logo.jpg"
-              alt="شعار دواك"
+              alt={isEnglish ? "DAWAK logo" : "شعار دواك"}
               className="dawak-footer-brand-logo"
             />
             <span className="dawak-footer-brand-name">
               <strong>DAWAK</strong>
-              <span>دواك</span>
+              <span>{isEnglish ? "DAWAK" : "دواك"}</span>
             </span>
           </a>
-          <h2>صحتك تهمنا، وراحتك هدفنا</h2>
+          <h2>{isEnglish ? "Your health matters, your comfort is our goal" : "صحتك تهمنا، وراحتك هدفنا"}</h2>
           <p>
-            منصة دواك بتسهّل عليك الوصول للأدوية والمنتجات الطبية وحجز احتياجاتك
-            والتواصل مع الصيدلي.
+            {isEnglish
+              ? "DAWAK platform makes it easy to access medicines and medical products, book your needs, and reach a pharmacist."
+              : "منصة دواك بتسهّل عليك الوصول للأدوية والمنتجات الطبية وحجز احتياجاتك والتواصل مع الصيدلي."}
           </p>
         </section>
 
-        <nav className="dawak-footer-column" aria-label="روابط سريعة">
-          <h2>روابط سريعة</h2>
+        <nav className="dawak-footer-column" aria-label={isEnglish ? "Quick links" : "روابط سريعة"}>
+          <h2>{isEnglish ? "Quick Links" : "روابط سريعة"}</h2>
           <ul>{quickLinks.map(renderPageLink)}</ul>
         </nav>
 
-        <nav className="dawak-footer-column" aria-label="دعم العملاء">
-          <h2>دعم العملاء</h2>
+        <nav className="dawak-footer-column" aria-label={isEnglish ? "Customer support" : "دعم العملاء"}>
+          <h2>{isEnglish ? "Customer Support" : "دعم العملاء"}</h2>
           <ul>
             {supportLinks.map(renderPageLink)}
           </ul>
         </nav>
 
         <section className="dawak-footer-social" aria-labelledby="dawak-footer-social-title">
-          <h2 id="dawak-footer-social-title">تابعنا وشارك دواك</h2>
-          <p>يسعدنا أن تكون دواك جزءًا من يومك.</p>
+          <h2 id="dawak-footer-social-title">{isEnglish ? "Follow & share DAWAK" : "تابعنا وشارك دواك"}</h2>
+          <p>{isEnglish ? "We'd love for DAWAK to be part of your day." : "يسعدنا أن تكون دواك جزءًا من يومك."}</p>
           <div className="dawak-footer-social-links">
             <a
               href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
               target="_blank"
               rel="noreferrer"
-              aria-label="مشاركة دواك على فيسبوك"
-              title="مشاركة على فيسبوك"
+              aria-label={isEnglish ? "Share DAWAK on Facebook" : "مشاركة دواك على فيسبوك"}
+              title={isEnglish ? "Share on Facebook" : "مشاركة على فيسبوك"}
             >
               <Facebook size={19} aria-hidden="true" />
             </a>
@@ -121,8 +124,8 @@ export default function Footer({
               href="https://www.instagram.com/"
               target="_blank"
               rel="noreferrer"
-              aria-label="زيارة إنستغرام"
-              title="إنستغرام"
+              aria-label={isEnglish ? "Visit Instagram" : "زيارة إنستغرام"}
+              title="Instagram"
             >
               <Instagram size={19} aria-hidden="true" />
             </a>
@@ -130,8 +133,8 @@ export default function Footer({
               href={`https://wa.me/?text=${shareText}%20${shareUrl}`}
               target="_blank"
               rel="noreferrer"
-              aria-label="مشاركة دواك على واتساب"
-              title="مشاركة على واتساب"
+              aria-label={isEnglish ? "Share DAWAK on WhatsApp" : "مشاركة دواك على واتساب"}
+              title={isEnglish ? "Share on WhatsApp" : "مشاركة على واتساب"}
             >
               <MessageCircle size={19} aria-hidden="true" />
             </a>
@@ -140,7 +143,7 @@ export default function Footer({
       </div>
 
       <div className="dawak-footer-bottom">
-        <p>© 2026 DAWAK – جميع الحقوق محفوظة</p>
+        <p>© 2026 DAWAK – {isEnglish ? "All rights reserved" : "جميع الحقوق محفوظة"}</p>
       </div>
 
       {/* زر شات الدعم الفني داخل الفوتر (بديل الزر العائم أسفل الشاشة) */}
@@ -150,8 +153,8 @@ export default function Footer({
             <Headset size={20} />
           </span>
           <div>
-            <h2 id="dawak-footer-support-title">محتاج مساعدة في طلبك؟</h2>
-            <p>فريق الدعم الفني متاح للرد على استفساراتك عن الطلبات والحجوزات.</p>
+            <h2 id="dawak-footer-support-title">{isEnglish ? "Need help with your order?" : "محتاج مساعدة في طلبك؟"}</h2>
+            <p>{isEnglish ? "Our technical support team is available to answer your order and booking questions." : "فريق الدعم الفني متاح للرد على استفساراتك عن الطلبات والحجوزات."}</p>
           </div>
         </div>
         <div className="dawak-footer-support-actions">
@@ -161,7 +164,7 @@ export default function Footer({
             onClick={() => onOpenSupportChat?.()}
           >
             <Send size={17} aria-hidden="true" />
-            شات الدعم الفني
+            {isEnglish ? "Support chat" : "شات الدعم الفني"}
             <ArrowLeft size={15} aria-hidden="true" />
           </button>
           {onOpenWhatsAppSupport && (
@@ -171,7 +174,7 @@ export default function Footer({
               onClick={() => onOpenWhatsAppSupport?.()}
             >
               <MessageCircle size={17} aria-hidden="true" />
-              واتساب{supportWhatsAppNumber ? ` · ${supportWhatsAppNumber}` : ""}
+              {isEnglish ? "WhatsApp" : "واتساب"}{supportWhatsAppNumber ? ` · ${supportWhatsAppNumber}` : ""}
             </button>
           )}
         </div>

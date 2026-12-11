@@ -132,7 +132,9 @@ export default function MonthlyPrescriptionModal({
   onRxCountChange,
   phone = "",
   scope = "",
+  lang = "ar",
 }) {
+  const isEnglish = lang === "en";
   const customerScope = resolveCustomerScope(scope || phone);
 
   useEffect(() => {
@@ -259,7 +261,7 @@ export default function MonthlyPrescriptionModal({
   function addManual() {
     const name = manualName.trim();
     if (!name) {
-      setError("اكتب اسم الدواء أولًا");
+      setError(isEnglish ? "Write the medicine name first" : "اكتب اسم الدواء أولًا");
       return;
     }
     setError("");
@@ -291,7 +293,7 @@ export default function MonthlyPrescriptionModal({
     if (!file) return;
     const isAllowed = file.type.startsWith("image/") || file.type === "application/pdf";
     if (!isAllowed) {
-      setError("من فضلك اختر صورة للروشتة أو ملف PDF فقط");
+      setError(isEnglish ? "Please choose a prescription image or a PDF file only" : "من فضلك اختر صورة للروشتة أو ملف PDF فقط");
       return;
     }
     setError("");
@@ -316,7 +318,7 @@ export default function MonthlyPrescriptionModal({
 
   async function handleSave({ silent = false } = {}) {
     if (!items.length && !uploadedRxFile) {
-      setError("أضف دواء واحد على الأقل أو صوّر الروشتة للاشتراك");
+      setError(isEnglish ? "Add at least one medicine or capture the prescription to subscribe" : "أضف دواء واحد على الأقل أو صوّر الروشتة للاشتراك");
       return;
     }
 
@@ -326,8 +328,8 @@ export default function MonthlyPrescriptionModal({
         savedUploaded = await saveUploadedPrescription(uploadedRxFile, {
           scope: customerScope,
           note: items.length
-            ? `مرفقة مع روشتة شهرية (${items.length} صنف)`
-            : "روشتة مصورة جديدة",
+            ? (isEnglish ? `Attached with a monthly prescription (${items.length} items)` : `مرفقة مع روشتة شهرية (${items.length} صنف)`)
+            : (isEnglish ? "New captured prescription" : "روشتة مصورة جديدة"),
         });
       } catch {
         /* تجاهل الخطأ في الرفع إذا فشل */
@@ -351,10 +353,10 @@ export default function MonthlyPrescriptionModal({
     if (!silent) {
       onNotice?.(
         uploadedRxFile && items.length
-          ? "تم حفظ روشتتك الشهرية والصورة المرفوعة بنجاح 💚"
+          ? (isEnglish ? "Your monthly prescription and the uploaded image were saved successfully 💚" : "تم حفظ روشتتك الشهرية والصورة المرفوعة بنجاح 💚")
           : uploadedRxFile
-            ? "تم حفظ وتصوير الروشتة بنجاح في حسابك 📄"
-            : "تم حفظ روشتتك الشهرية بنجاح 💚",
+            ? (isEnglish ? "The prescription was captured and saved to your account successfully 📄" : "تم حفظ وتصوير الروشتة بنجاح في حسابك 📄")
+            : (isEnglish ? "Your monthly prescription was saved successfully 💚" : "تم حفظ روشتتك الشهرية بنجاح 💚"),
       );
       setTab("history");
     }
@@ -363,7 +365,7 @@ export default function MonthlyPrescriptionModal({
 
   async function handleOrderMonthlyNow() {
     if (!items.length && !uploadedRxFile) {
-      setError("أضف دواء واحد على الأقل أو صوّر الروشتة للاشتراك");
+      setError(isEnglish ? "Add at least one medicine or capture the prescription to subscribe" : "أضف دواء واحد على الأقل أو صوّر الروشتة للاشتراك");
       return;
     }
 
@@ -375,9 +377,9 @@ export default function MonthlyPrescriptionModal({
       } else {
         items.forEach((item) => onAddToCart?.(item));
       }
-      onNotice?.("تم حفظ وطلب روشتتك الشهرية بخصم 5% بنجاح 🛒");
+      onNotice?.(isEnglish ? "Your monthly prescription was saved and ordered with 5% off successfully 🛒" : "تم حفظ وطلب روشتتك الشهرية بخصم 5% بنجاح 🛒");
     } else {
-      onNotice?.("تم إرسال الروشتة المصورة للصيدلي للمراجعة والتواصل معك 📄");
+      onNotice?.(isEnglish ? "The captured prescription was sent to the pharmacist for review and they will contact you 📄" : "تم إرسال الروشتة المصورة للصيدلي للمراجعة والتواصل معك 📄");
     }
     onClose?.();
   }
@@ -402,18 +404,18 @@ export default function MonthlyPrescriptionModal({
         },
       ]);
     }
-    onNotice?.(`تمت إضافة "${item.name}" إلى السلة بنجاح 🛒`);
+    onNotice?.(isEnglish ? `"${item.name}" was added to the cart successfully 🛒` : `تمت إضافة "${item.name}" إلى السلة بنجاح 🛒`);
   }
 
   // طلب الروشتة بالكامل
   function handleOrderEntireRx(rx) {
     if (rx.kind === "uploaded") {
-      onNotice?.("تم إرسال الروشتة المرفوعة للصيدلي للمراجعة والتواصل 📄");
+      onNotice?.(isEnglish ? "The uploaded prescription was sent to the pharmacist for review and contact 📄" : "تم إرسال الروشتة المرفوعة للصيدلي للمراجعة والتواصل 📄");
       return;
     }
     const rxItems = rx.items || [];
     if (!rxItems.length) {
-      onNotice?.("الروشتة لا تحتوي على أدوية للطلب");
+      onNotice?.(isEnglish ? "This prescription has no medicines to order" : "الروشتة لا تحتوي على أدوية للطلب");
       return;
     }
     if (onAddMonthlyToCart) {
@@ -421,13 +423,13 @@ export default function MonthlyPrescriptionModal({
     } else {
       rxItems.forEach((it) => onAddToCart?.(it));
     }
-    onNotice?.(`تمت إضافة ${rxItems.length} دواء من الروشتة إلى العربة 🛒`);
+    onNotice?.(isEnglish ? `${rxItems.length} medicines from the prescription were added to the cart 🛒` : `تمت إضافة ${rxItems.length} دواء من الروشتة إلى العربة 🛒`);
   }
 
   function handleDelete(rx) {
     deleteSavedPrescription(rx, customerScope);
     refreshPrescriptions();
-    onNotice?.("تم حذف الروشتة من السجل");
+    onNotice?.(isEnglish ? "The prescription was deleted from your record" : "تم حذف الروشتة من السجل");
   }
 
   return (
@@ -440,25 +442,26 @@ export default function MonthlyPrescriptionModal({
     >
       <div
         className={`mpx-modal${shake ? " is-shaking" : ""}`}
+        dir={isEnglish ? "ltr" : "rtl"}
         onClick={(event) => event.stopPropagation()}
       >
         <header className="mpx-head">
           <div className="mpx-head-text">
-            <h2 id="mpx-title">الروشتة</h2>
-            <p>سجّل أدويتك مرة واحدة.. ونوصلهالك كل شهر بخصم 5%</p>
+            <h2 id="mpx-title">{isEnglish ? "Prescription" : "الروشتة"}</h2>
+            <p>{isEnglish ? "Register your medicines once.. and we deliver them monthly with 5% off." : "سجّل أدويتك مرة واحدة.. ونوصلهالك كل شهر بخصم 5%"}</p>
           </div>
           <button
             type="button"
             className="mpx-close"
             onClick={onClose}
-            aria-label="إغلاق النافذة"
+            aria-label={isEnglish ? "Close" : "إغلاق النافذة"}
           >
             <X size={17} />
           </button>
         </header>
 
         {/* التبويبات: السجل / إضافة روشتة جديدة */}
-        <div className="mpx-tabs" role="tablist" aria-label="الروشتة الشهرية">
+        <div className="mpx-tabs" role="tablist" aria-label={isEnglish ? "Monthly prescription" : "الروشتة الشهرية"}>
           <button
             type="button"
             role="tab"
@@ -467,7 +470,7 @@ export default function MonthlyPrescriptionModal({
             onClick={() => setTab("history")}
           >
             <ClipboardList size={15} />
-            سجل روشتاتي السابقة 📋
+            {isEnglish ? "My Previous Prescriptions" : "سجل روشتاتي السابقة 📋"}
             {unifiedPrescriptions.length > 0 && (
               <em className="mpx-tab-count">{unifiedPrescriptions.length}</em>
             )}
@@ -480,7 +483,7 @@ export default function MonthlyPrescriptionModal({
             onClick={() => setTab("new")}
           >
             <Plus size={15} />
-            إضافة روشتة جديدة
+            {isEnglish ? "+ Add New Prescription" : "إضافة روشتة جديدة"}
           </button>
         </div>
 
@@ -490,10 +493,10 @@ export default function MonthlyPrescriptionModal({
             {unifiedPrescriptions.length === 0 ? (
               <div className="mpx-empty">
                 <ClipboardList size={22} />
-                <p>لا توجد روشتات محفوظة في حسابك بعد.</p>
+                <p>{isEnglish ? "No prescriptions saved to your account yet." : "لا توجد روشتات محفوظة في حسابك بعد."}</p>
                 <button type="button" onClick={() => setTab("new")}>
                   <Plus size={15} />
-                  إنشاء روشتة شهرية جديدة
+                  {isEnglish ? "Create a new monthly prescription" : "إنشاء روشتة شهرية جديدة"}
                 </button>
               </div>
             ) : (
@@ -521,18 +524,18 @@ export default function MonthlyPrescriptionModal({
                         {isMonthly ? (
                           <span className="mpx-chip mpx-chip--monthly">
                             <Repeat size={12} />
-                            🔄 روشتة شهرية (خصم 5%)
+                            🔄 {isEnglish ? "Monthly Prescription (5% off)" : "روشتة شهرية (خصم 5%)"}
                           </span>
                         ) : (
                           <span className="mpx-chip mpx-chip--uploaded">
                             <FileText size={12} />
-                            📄 روشتة مرفوعة
+                            📄 {isEnglish ? "Uploaded Prescription" : "روشتة مرفوعة"}
                           </span>
                         )}
                         <span className="mpx-card-date">
                           {rx.createdAt
                             ? new Date(rx.createdAt).toLocaleDateString(
-                                "ar-EG",
+                                isEnglish ? "en-GB" : "ar-EG",
                                 {
                                   year: "numeric",
                                   month: "short",
@@ -548,25 +551,25 @@ export default function MonthlyPrescriptionModal({
                           <>
                             <h4 className="mpx-history-title">
                               <CalendarDays size={14} />
-                              موعد التوصيل الشهري: يوم {rx.deliveryDay || 15} من
-                              كل شهر
-                              {rx.paused ? " · (موقوفة مؤقتاً)" : ""}
+                              {isEnglish
+                                ? `Monthly delivery date: Day ${rx.deliveryDay || 15} of each month${rx.paused ? " · (paused)" : ""}`
+                                : `موعد التوصيل الشهري: يوم ${rx.deliveryDay || 15} من كل شهر${rx.paused ? " · (موقوفة مؤقتاً)" : ""}`}
                             </h4>
                             <p className="mpx-history-desc">
-                              {rxItems.length} أدوية مسجلة:{" "}
-                              {rxItems.map((item) => item.name).join("، ") ||
-                                "لا توجد أدوية"}
+                              {isEnglish ? `${rxItems.length} registered medicines: ` : `${rxItems.length} أدوية مسجلة: `}
+                              {rxItems.map((item) => item.name).join(isEnglish ? ", " : "، ") ||
+                                (isEnglish ? "No medicines" : "لا توجد أدوية")}
                             </p>
                             <div className="mpx-history-meta">
                               <span>
-                                الإجمالي بعد الخصم (5%):{" "}
+                                {isEnglish ? "Total after discount (5%): " : "الإجمالي بعد الخصم (5%): "}{" "}
                                 <strong>
-                                  {rxTotal.toLocaleString("ar-EG")} ج.م
+                                  {rxTotal.toLocaleString(isEnglish ? "en-GB" : "ar-EG")} {isEnglish ? "EGP" : "ج.م"}
                                 </strong>
                               </span>
                               {rx.remindBefore && (
                                 <span className="mpx-remind-tag">
-                                  <BellRing size={11} /> تذكير قبل الموعد بيومين
+                                  <BellRing size={11} /> {isEnglish ? "Remind 2 days before" : "تذكير قبل الموعد بيومين"}
                                 </span>
                               )}
                             </div>
@@ -575,16 +578,16 @@ export default function MonthlyPrescriptionModal({
                           <>
                             <h4 className="mpx-history-title">
                               <FileText size={14} />
-                              {rx.name || "روشتة طبية مرفوعة"}
+                              {rx.name || (isEnglish ? "Uploaded medical prescription" : "روشتة طبية مرفوعة")}
                             </h4>
                             <p className="mpx-history-desc">
                               {rx.type === "pdf"
-                                ? "ملف PDF طبي"
-                                : "صورة روشتة علاجية"}
+                                ? (isEnglish ? "Medical PDF file" : "ملف PDF طبي")
+                                : (isEnglish ? "Prescription image" : "صورة روشتة علاجية")}
                               {rx.size
-                                ? ` · ${(rx.size / 1024 / 1024).toFixed(2)} ميجابايت`
+                                ? ` · ${(rx.size / 1024 / 1024).toFixed(2)} ${isEnglish ? "MB" : "ميجابايت"}`
                                 : ""}
-                              {rx.note ? ` · ملاحظة: ${rx.note}` : ""}
+                              {rx.note ? ` · ${isEnglish ? "Note: " : "ملاحظة: "}${rx.note}` : ""}
                             </p>
                           </>
                         )}
@@ -599,7 +602,7 @@ export default function MonthlyPrescriptionModal({
                             onClick={() => setPreviewRx(rx)}
                           >
                             <Eye size={14} />
-                            استعراض الروشتة
+                            {isEnglish ? "View Prescription" : "استعراض الروشتة"}
                           </button>
                         )}
 
@@ -611,7 +614,7 @@ export default function MonthlyPrescriptionModal({
                             onClick={() => setViewingRx(rx)}
                           >
                             <ListPlus size={14} />
-                            عرض المحتويات
+                            {isEnglish ? "View Contents" : "عرض المحتويات"}
                           </button>
                         )}
 
@@ -622,17 +625,17 @@ export default function MonthlyPrescriptionModal({
                           onClick={() => handleOrderEntireRx(rx)}
                         >
                           <RotateCcw size={14} />
-                          {isMonthly ? "طلب الروشتة بالكامل" : "إعادة إرسال"}
+                          {isMonthly ? (isEnglish ? "Order Full Prescription" : "طلب الروشتة بالكامل") : (isEnglish ? "Resend" : "إعادة إرسال")}
                         </button>
 
                         <button
                           type="button"
                           className="mpx-history-delete"
-                          aria-label="حذف الروشتة"
+                          aria-label={isEnglish ? "Delete prescription" : "حذف الروشتة"}
                           onClick={() => handleDelete(rx)}
                         >
                           <Trash2 size={14} />
-                          حذف
+                          {isEnglish ? "Delete" : "حذف"}
                         </button>
                       </div>
                     </li>
@@ -649,7 +652,7 @@ export default function MonthlyPrescriptionModal({
               <div className="mpx-section-header-row">
                 <h3>
                   <Pill size={15} />
-                  أدويتك الشهرية
+                  {isEnglish ? "Your Monthly Medicines" : "أدويتك الشهرية"}
                 </h3>
                 <div className="mpx-upload-btn-wrapper">
                   <input
@@ -661,7 +664,7 @@ export default function MonthlyPrescriptionModal({
                   />
                   <label htmlFor="mpx-camera-input" className="mpx-camera-btn">
                     <Camera size={15} />
-                    <span>صوّر الروشتة</span>
+                    <span>{isEnglish ? "Capture Prescription" : "صوّر الروشتة"}</span>
                   </label>
                 </div>
               </div>
@@ -673,7 +676,7 @@ export default function MonthlyPrescriptionModal({
                     {uploadedRxPreview ? (
                       <img
                         src={uploadedRxPreview}
-                        alt="معاينة الروشتة"
+                        alt={isEnglish ? "Prescription preview" : "معاينة الروشتة"}
                         className="mpx-uploaded-thumb"
                       />
                     ) : (
@@ -683,13 +686,13 @@ export default function MonthlyPrescriptionModal({
                     )}
                     <div className="mpx-uploaded-meta">
                       <strong className="mpx-uploaded-name">
-                        {uploadedRxFile.name || "صورة الروشتة"}
+                        {uploadedRxFile.name || (isEnglish ? "Prescription image" : "صورة الروشتة")}
                       </strong>
                       <span className="mpx-uploaded-size">
                         {uploadedRxFile.type === "application/pdf"
-                          ? "ملف PDF"
-                          : "صورة روشتة"}{" "}
-                        · {(uploadedRxFile.size / 1024).toFixed(1)} ك.ب
+                          ? (isEnglish ? "PDF file" : "ملف PDF")
+                          : (isEnglish ? "Prescription image" : "صورة روشتة")}{" "}
+                        · {(uploadedRxFile.size / 1024).toFixed(1)} {isEnglish ? "KB" : "ك.ب"}
                       </span>
                     </div>
                   </div>
@@ -697,11 +700,11 @@ export default function MonthlyPrescriptionModal({
                     type="button"
                     className="mpx-uploaded-remove-btn"
                     onClick={handleRemoveUploadedFile}
-                    title="حذف الروشتة المصورة"
-                    aria-label="حذف الروشتة المصورة"
+                    title={isEnglish ? "Remove captured prescription" : "حذف الروشتة المصورة"}
+                    aria-label={isEnglish ? "Remove captured prescription" : "حذف الروشتة المصورة"}
                   >
                     <Trash2 size={14} />
-                    <span>إلغاء</span>
+                    <span>{isEnglish ? "Remove" : "إلغاء"}</span>
                   </button>
                 </div>
               )}
@@ -712,8 +715,8 @@ export default function MonthlyPrescriptionModal({
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="ابحث عن دواء من منتجات الموقع..."
-                  aria-label="بحث في الأدوية"
+                  placeholder={isEnglish ? "Search for a medicine from site products..." : "ابحث عن دواء من منتجات الموقع..."}
+                  aria-label={isEnglish ? "Search medicines" : "بحث في الأدوية"}
                 />
               </div>
 
@@ -726,7 +729,7 @@ export default function MonthlyPrescriptionModal({
                       onClick={() => addDrug(product)}
                     >
                       <strong>{product.name}</strong>
-                      <span>{product.price} ج.م</span>
+                      <span>{product.price} {isEnglish ? "EGP" : "ج.م"}</span>
                     </button>
                   ))}
                 </div>
@@ -743,12 +746,12 @@ export default function MonthlyPrescriptionModal({
                       addManual();
                     }
                   }}
-                  placeholder="أو اكتب اسم دواء غير متوفر يدويًا..."
-                  aria-label="اسم دواء يدوي"
+                  placeholder={isEnglish ? "Or type an unavailable medicine name manually..." : "أو اكتب اسم دواء غير متوفر يدويًا..."}
+                  aria-label={isEnglish ? "Manual medicine name" : "اسم دواء يدوي"}
                   maxLength={80}
                 />
                 <button type="button" onClick={addManual}>
-                  إضافة
+                  {isEnglish ? "Add" : "إضافة"}
                 </button>
               </div>
 
@@ -758,15 +761,15 @@ export default function MonthlyPrescriptionModal({
                     <li key={item.id}>
                       <span className="mpx-item-name">
                         {item.name}
-                        {item.manual ? " (يدوي)" : ""}
+                        {item.manual ? (isEnglish ? " (manual)" : " (يدوي)") : ""}
                       </span>
                       <span className="mpx-item-price">
-                        {item.price ? `${item.price} ج.م` : "سعر عند المراجعة"}
+                        {item.price ? `${item.price} ${isEnglish ? "EGP" : "ج.م"}` : (isEnglish ? "Price on review" : "سعر عند المراجعة")}
                       </span>
                       <div className="mpx-qty">
                         <button
                           type="button"
-                          aria-label="تقليل"
+                          aria-label={isEnglish ? "Decrease" : "تقليل"}
                           onClick={() => changeQuantity(item.id, -1)}
                         >
                           −
@@ -774,7 +777,7 @@ export default function MonthlyPrescriptionModal({
                         <span>{item.quantity}</span>
                         <button
                           type="button"
-                          aria-label="زيادة"
+                          aria-label={isEnglish ? "Increase" : "زيادة"}
                           onClick={() => changeQuantity(item.id, 1)}
                         >
                           +
@@ -783,7 +786,7 @@ export default function MonthlyPrescriptionModal({
                       <button
                         type="button"
                         className="mpx-remove"
-                        aria-label={`حذف ${item.name}`}
+                        aria-label={isEnglish ? `Delete ${item.name}` : `حذف ${item.name}`}
                         onClick={() => removeItem(item.id)}
                       >
                         <Trash2 size={14} />
@@ -798,7 +801,7 @@ export default function MonthlyPrescriptionModal({
             <section className="mpx-section">
               <h3>
                 <CalendarDays size={15} />
-                موعد التوصيل الشهري
+                {isEnglish ? "Monthly Delivery Date" : "موعد التوصيل الشهري"}
               </h3>
 
               <div className="mpx-days">
@@ -809,7 +812,7 @@ export default function MonthlyPrescriptionModal({
                     className={`mpx-day${deliveryDay === day ? " is-active" : ""}`}
                     onClick={() => setDeliveryDay(day)}
                   >
-                    يوم {day}
+                    {isEnglish ? `Day ${day}` : `يوم ${day}`}
                   </button>
                 ))}
               </div>
@@ -823,7 +826,7 @@ export default function MonthlyPrescriptionModal({
                 <span className="mpx-remind-mark">
                   <BellRing size={12} />
                 </span>
-                تذكيري قبل الموعد بيومين
+                {isEnglish ? "Remind me 2 days before the delivery date" : "تذكيري قبل الموعد بيومين"}
               </label>
             </section>
 
@@ -836,7 +839,7 @@ export default function MonthlyPrescriptionModal({
                   className="mpx-btn-view-draft"
                   onClick={() => {
                     if (!items.length) {
-                      setError("أضف دواء واحد على الأقل أولاً لعرض المحتويات");
+                      setError(isEnglish ? "Add at least one medicine first to view contents" : "أضف دواء واحد على الأقل أولاً لعرض المحتويات");
                       return;
                     }
                     setError("");
@@ -849,7 +852,7 @@ export default function MonthlyPrescriptionModal({
                   }}
                 >
                   <ListPlus size={15} />
-                  عرض محتويات الروشتة
+                  {isEnglish ? "View Prescription Contents" : "عرض محتويات الروشتة"}
                 </button>
 
                 <button
@@ -858,32 +861,32 @@ export default function MonthlyPrescriptionModal({
                   onClick={() => handleSave()}
                 >
                   <Save size={15} />
-                  حفظ الروشتة
+                  {isEnglish ? "Save Prescription" : "حفظ الروشتة"}
                 </button>
               </div>
 
               {/* كرت ملخص السعر والخصم */}
               <section className="mpx-summary">
                 <div className="mpx-summary-row">
-                  <span>إجمالي الأدوية ({items.length} صنف)</span>
+                  <span>{isEnglish ? `Medicines Total (${items.length} items)` : `إجمالي الأدوية (${items.length} صنف)`}</span>
                   <strong>
                     {total
-                      ? `${subtotal.toLocaleString("ar-EG")} ج.م`
-                      : "0 ج.م"}
+                      ? `${subtotal.toLocaleString(isEnglish ? "en-GB" : "ar-EG")} ${isEnglish ? "EGP" : "ج.م"}`
+                      : `0 ${isEnglish ? "EGP" : "ج.م"}`}
                   </strong>
                 </div>
                 <div className="mpx-summary-discount">
                   <span className="mpx-discount-badge">
-                    <Percent size={13} /> قيمة خصم الروشتة الشهرية (5%)
+                    <Percent size={13} /> {isEnglish ? "Monthly prescription discount (5%)" : "قيمة خصم الروشتة الشهرية (5%)"}
                   </span>
                   <strong className="mpx-discount-value">
-                    - {discount.toLocaleString("ar-EG")} ج.م
+                    - {discount.toLocaleString(isEnglish ? "en-GB" : "ar-EG")} {isEnglish ? "EGP" : "ج.م"}
                   </strong>
                 </div>
                 <div className="mpx-summary-total">
-                  <span>الإجمالي النهائي بعد الخصم</span>
+                  <span>{isEnglish ? "Final total after discount" : "الإجمالي النهائي بعد الخصم"}</span>
                   <strong className="mpx-total-highlight">
-                    {total ? `${total.toLocaleString("ar-EG")} ج.م` : "0 ج.م"}
+                    {total ? `${total.toLocaleString(isEnglish ? "en-GB" : "ar-EG")} ${isEnglish ? "EGP" : "ج.م"}` : `0 ${isEnglish ? "EGP" : "ج.م"}`}
                   </strong>
                 </div>
 
@@ -894,7 +897,7 @@ export default function MonthlyPrescriptionModal({
                   onClick={handleOrderMonthlyNow}
                 >
                   <ShoppingCart size={16} />
-                  اطلب روشتتي الشهرية الآن (بخصم 5%)
+                  {isEnglish ? "Order My Monthly Prescription Now (5% off)" : "اطلب روشتتي الشهرية الآن (بخصم 5%)"}
                 </button>
               </section>
             </div>
@@ -907,7 +910,7 @@ export default function MonthlyPrescriptionModal({
 
             {unsavedHint && (
               <p className="mpx-unsaved" role="status">
-                لديك تعديلات غير محفوظة — اضغط على زر ✕ للإغلاق
+                {isEnglish ? "You have unsaved changes — press the ✕ button to close" : "لديك تعديلات غير محفوظة — اضغط على زر ✕ للإغلاق"}
               </p>
             )}
           </>
@@ -926,13 +929,13 @@ export default function MonthlyPrescriptionModal({
               <header className="mpx-submodal-head">
                 <div className="mpx-submodal-title">
                   <ListPlus size={18} />
-                  <h3 id="mpx-contents-title">محتويات الروشتة</h3>
+                  <h3 id="mpx-contents-title">{isEnglish ? "Prescription Contents" : "محتويات الروشتة"}</h3>
                 </div>
                 <button
                   type="button"
                   className="mpx-submodal-close"
                   onClick={() => setViewingRx(null)}
-                  aria-label="إغلاق"
+                  aria-label={isEnglish ? "Close" : "إغلاق"}
                 >
                   <X size={16} />
                 </button>
@@ -940,8 +943,9 @@ export default function MonthlyPrescriptionModal({
 
               <div className="mpx-submodal-body">
                 <p className="mpx-submodal-desc">
-                  يمكنك طلب الروشتة كاملة بخصم 5% أو اختيار منتج واحد فقط
-                  لإضافته فوراً للسلة:
+                  {isEnglish
+                    ? "You can order the full prescription with 5% off or pick a single item to add to the cart right away:"
+                    : (<>يمكنك طلب الروشتة كاملة بخصم 5% أو اختيار منتج واحد فقط لإضافته فوراً للسلة:</>)}
                 </p>
 
                 <ul className="mpx-contents-list">
@@ -953,16 +957,16 @@ export default function MonthlyPrescriptionModal({
                         <div className="mpx-contents-info">
                           <strong className="mpx-contents-name">
                             {item.name}
-                            {item.manual ? " (يدوي)" : ""}
+                            {item.manual ? (isEnglish ? " (manual)" : " (يدوي)") : ""}
                           </strong>
                           <div className="mpx-contents-meta">
                             <span>
-                              السعر: {price ? `${price} ج.م` : "عند المراجعة"}
+                              {isEnglish ? "Price: " : "السعر: "}{price ? `${price} ${isEnglish ? "EGP" : "ج.م"}` : (isEnglish ? "On review" : "عند المراجعة")}
                             </span>
-                            <span>الكمية: {qty}</span>
+                            <span>{isEnglish ? "Qty: " : "الكمية: "}{qty}</span>
                             {price > 0 && (
                               <span>
-                                الإجمالي: {(price * qty).toFixed(2)} ج.م
+                                {isEnglish ? "Total: " : "الإجمالي: "}{(price * qty).toFixed(2)} {isEnglish ? "EGP" : "ج.م"}
                               </span>
                             )}
                           </div>
@@ -973,7 +977,7 @@ export default function MonthlyPrescriptionModal({
                           className="mpx-btn-add-single"
                           onClick={() => handleAddSingleItem(item)}
                         >
-                          <Plus size={14} />+ أضف للسلة
+                          <Plus size={14} />{isEnglish ? "+ Add to Cart" : "+ أضف للسلة"}
                         </button>
                       </li>
                     );
@@ -992,14 +996,14 @@ export default function MonthlyPrescriptionModal({
                   }}
                 >
                   <ShoppingCart size={15} />
-                  طلب كل أدوية الروشتة معاً (بخصم 5%)
+                  {isEnglish ? "Order All Prescription Medicines Together (5% off)" : "طلب كل أدوية الروشتة معاً (بخصم 5%)"}
                 </button>
                 <button
                   type="button"
                   className="mpx-btn-close-sub"
                   onClick={() => setViewingRx(null)}
                 >
-                  إغلاق
+                  {isEnglish ? "Close" : "إغلاق"}
                 </button>
               </footer>
             </div>
@@ -1023,14 +1027,14 @@ export default function MonthlyPrescriptionModal({
                 <div className="mpx-submodal-title">
                   <Eye size={18} />
                   <h3 id="mpx-preview-title">
-                    {previewRx.name || "معاينة الروشتة"}
+                    {previewRx.name || (isEnglish ? "Prescription preview" : "معاينة الروشتة")}
                   </h3>
                 </div>
                 <button
                   type="button"
                   className="mpx-submodal-close"
                   onClick={() => setPreviewRx(null)}
-                  aria-label="إغلاق"
+                  aria-label={isEnglish ? "Close" : "إغلاق"}
                 >
                   <X size={16} />
                 </button>
@@ -1062,14 +1066,14 @@ export default function MonthlyPrescriptionModal({
                   }}
                 >
                   <CheckCircle2 size={15} />
-                  إرسال للصيدلي للمراجعة
+                  {isEnglish ? "Send to Pharmacist for Review" : "إرسال للصيدلي للمراجعة"}
                 </button>
                 <button
                   type="button"
                   className="mpx-btn-close-sub"
                   onClick={() => setPreviewRx(null)}
                 >
-                  إغلاق
+                  {isEnglish ? "Close" : "إغلاق"}
                 </button>
               </footer>
             </div>

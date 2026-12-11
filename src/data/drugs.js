@@ -1335,8 +1335,65 @@ export const outOfStockProductIds = [3, 9, 16, 22, 27, 34, 40, 46, 52, 58, 65, 7
 
 const outOfStockIds = new Set(outOfStockProductIds);
 
+// ============================================================
+// الترجمة الإنجليزية لأسماء المنتجات (تُستخدم في البحث المزدوج والعرض)
+// nameEn: الاسم الإنجليزي، brandEn: البراند الإنجليزي، descEn: وصف إنجليزي قصير
+// ملاحظة: تُعرّف قبل export const drugs لأنها تُستدعى داخل catalog.map أدناه
+// ============================================================
+
+const drugEnNames = {
+  1: { nameEn: "Panadol", brandEn: "GSK", descEn: "Pain reliever and fever reducer." },
+  2: { nameEn: "Abimol", brandEn: "EIPICO", descEn: "Paracetamol-based analgesic." },
+  3: { nameEn: "Congestal", brandEn: "Novartis", descEn: "Cold and flu relief tablets." },
+  4: { nameEn: "Brufen", brandEn: "Abbott", descEn: "Ibuprofen pain and inflammation reliever." },
+  5: { nameEn: "Zyrtec", brandEn: "GSK", descEn: "Antihistamine for allergies." },
+  6: { nameEn: "Claritine", brandEn: "Bayer", descEn: "Loratadine allergy relief." },
+  7: { nameEn: "Otrivin", brandEn: "GSK", descEn: "Nasal decongestant spray." },
+  8: { nameEn: "ORS Rehydration Salts", brandEn: "Hikma", descEn: "Oral rehydration salts." },
+  9: { nameEn: "Omeprazole", brandEn: "Amoun", descEn: "Stomach acid reducer capsules." },
+  10: { nameEn: "Bepanthen", brandEn: "Bayer", descEn: "Skin and wound care ointment." },
+  51: { nameEn: "Augmentin 1g", brandEn: "GSK", descEn: "Broad-spectrum antibiotic." },
+  52: { nameEn: "Aspirin Protect", brandEn: "Bayer", descEn: "Low-dose aspirin heart protection." },
+};
+
+// أسماء إنجليزية عامة تُبنى تلقائيًا لبقية المنتجات من المادة الفعالة أو اسم عربي مُعرب
+function buildEnglishName(product) {
+  const manual = drugEnNames[product.id];
+  if (manual) return manual;
+  const ingredientMap = {
+    "باراسيتامول": "Paracetamol",
+    "ايبوبروفين": "Ibuprofen",
+    "ميتفورمين": "Metformin",
+    "أتورفاستاتين": "Atorvastatin",
+    "أملوديبين": "Amlodipine",
+    "ليفوثيروكسين": "Levothyroxine",
+    "إنزولين": "Insulin",
+    "كروميوم": "Chromium",
+  };
+  const ingredient = ingredientMap[product.activeIngredient];
+  const brandEnGuess = product.brand || "";
+  if (ingredient) {
+    return {
+      nameEn: `${ingredient} ${product.strength || ""}`.trim(),
+      brandEn: brandEnGuess,
+      descEn: `${ingredient} — ${product.form || ""} ${product.size || ""}`.trim(),
+    };
+  }
+  return {
+    nameEn: `${product.form || "Product"} ${product.strength || ""}`.trim() || `Product ${product.id}`,
+    brandEn: brandEnGuess,
+    descEn: product.detail || `${product.form || ""} ${product.size || ""}`.trim(),
+  };
+}
+
+export function getProductEnglishFields(product) {
+  return buildEnglishName(product);
+}
+
 export const drugs = catalog.map((product) => ({
   ...product,
+  // حقول الترجمة الإنجليزية للبحث المزدوج والعرض (nameEn / brandEn / descEn)
+  ...getProductEnglishFields(product),
   // حقل دواعي الاستعمال (Usage / Indication) — يُعرض كشارة واضحة في بطاقة المنتج
   indication: getIndication(product),
   inStock: !outOfStockIds.has(product.id),

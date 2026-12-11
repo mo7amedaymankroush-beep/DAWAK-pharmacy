@@ -347,6 +347,61 @@ a { color: inherit; text-decoration: none; }
   outline-offset: 2px;
 }
 
+/* زر تبديل اللغة (English / العربية) — بنفس تصميم زر الوضع الليلي */
+.nav-lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #dcebe6;
+  border-radius: 12px;
+  color: #075e50;
+  background: #eaf6f1;
+  font-weight: 800;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.nav-lang-toggle:hover {
+  background: #d9f0e7;
+  color: #043e37;
+  transform: translateY(-1px);
+}
+
+.nav-lang-toggle:focus-visible {
+  outline: 2px solid #075e50;
+  outline-offset: 2px;
+}
+
+.nav-lang-toggle svg { flex-shrink: 0; }
+
+/* الوضع الليلي لزر اللغة — مطابق لزر السمة */
+[data-theme="dark"] .nav-lang-toggle,
+.dark .nav-lang-toggle,
+body.dark-mode .nav-lang-toggle {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #34d399;
+}
+[data-theme="dark"] .nav-lang-toggle:hover,
+.dark .nav-lang-toggle:hover,
+body.dark-mode .nav-lang-toggle:hover {
+  background: rgba(16, 185, 129, 0.25);
+  color: #ffffff;
+}
+
+/* الموبايل: أيقونة فقط بدون نص */
+@media (max-width: 480px) {
+  .nav-lang-toggle { padding: 0; width: 38px; }
+  .nav-lang-toggle span { display: none; }
+}
+
 
 
 
@@ -1180,9 +1235,21 @@ a { color: inherit; text-decoration: none; }
   border: 0;
   background: transparent;
   color: inherit;
-  text-align: right;
+  text-align: start;
   cursor: pointer;
   border-radius: 10px;
+}
+
+/* الاتجاه LTR (الإنجليزية): محاذاة البطاقات والنصوص لليسار وفق الاتجاه */
+html[dir="ltr"] .product-card-open { text-align: left; }
+html[dir="ltr"] .product-card .product-price { text-align: left; }
+html[dir="ltr"] .product-footer { text-align: left; }
+html[dir="ltr"] .product-card .product-name,
+html[dir="ltr"] .product-card .product-brand,
+html[dir="ltr"] .product-card .product-spec,
+html[dir="ltr"] .product-card .product-indication,
+html[dir="ltr"] .product-card .product-ingredient-tag {
+  text-align: left;
 }
 .product-card-open:focus-visible, .product-add-button:focus-visible { outline: 3px solid var(--green-bright); outline-offset: 3px; }
 
@@ -1650,6 +1717,224 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 9px 20px rgba(245, 161, 42, .34);
 }
 .monthly-rx-button:hover svg { color: #3f2a00; }
+
+/* ============================================================
+   التحديد المتعدد بالضغط المطول لإضافة منتجات للروشتة الشهرية
+   ============================================================ */
+.product-card.select-none {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+
+.product-card.select-none .product-image-wrapper img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* الكارت المحدد أو في وضع التحديد */
+.product-card.is-in-selection .product-card-open {
+  cursor: pointer;
+}
+.product-card.is-selected {
+  outline: 2px solid var(--green-bright, #16a34a);
+  outline-offset: 1px;
+}
+
+/* مربع التحديد أعلى يسار الكارت */
+.product-select-checkbox {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 2px solid var(--border, #d7dfe2);
+  background: rgba(255, 255, 255, 0.94);
+  color: transparent;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.product-select-checkbox:hover {
+  border-color: var(--green-bright, #16a34a);
+}
+.product-card.is-selected .product-select-checkbox {
+  background: var(--green-bright, #16a34a);
+  border-color: var(--green-bright, #16a34a);
+  color: #fff;
+}
+
+/* الوضع الليلي: مربع تحديد داكن واضح */
+body.dark-mode .product-select-checkbox {
+  background: rgba(24, 32, 36, 0.92);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+body.dark-mode .product-card.is-selected .product-select-checkbox {
+  background: var(--green-bright, #16a34a);
+  border-color: var(--green-bright, #16a34a);
+  color: #fff;
+}
+
+/* هيدر قسم الأمراض المزمنة: العنوان يمين والأزرار في المنتصف قصاده */
+.products-section .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+/* شريط التحديد المتعدد — وسط الهيدر أفقياً على الشاشات الكبيرة */
+.rx-selection-bar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid var(--green-bright, #16a34a);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22);
+  z-index: 5;
+}
+.rx-selection-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 18px;
+  background: linear-gradient(270deg, var(--green-deep, #166534) 0%, var(--green-bright, #16a34a) 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rx-selection-add:hover { filter: brightness(1.08); }
+.rx-selection-cancel {
+  border: 1.5px solid var(--border, #d7dfe2);
+  border-radius: 999px;
+  padding: 11px 16px;
+  background: transparent;
+  color: var(--text-primary, #1c2b2d);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.rx-selection-cancel:hover { background: rgba(0, 0, 0, 0.05); }
+
+/* الوضع الليلي لشريط التحديد */
+[data-theme="dark"] .rx-selection-bar,
+.dark .rx-selection-bar,
+body.dark-mode .rx-selection-bar {
+  background: rgba(18, 26, 32, 0.97);
+  border-color: var(--green-bright, #16a34a);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+}
+[data-theme="dark"] .rx-selection-cancel,
+.dark .rx-selection-cancel,
+body.dark-mode .rx-selection-cancel {
+  color: #e8f0ee;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+[data-theme="dark"] .rx-selection-cancel:hover,
+.dark .rx-selection-cancel:hover,
+body.dark-mode .rx-selection-cancel:hover { background: rgba(255, 255, 255, 0.07); }
+
+/* الموبايل: الأزرار تنزل تحت العنوان في المنتصف */
+@media (max-width: 600px) {
+  .rx-selection-bar {
+    position: static;
+    transform: none;
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 10px;
+    order: 2;
+  }
+  .products-section .section-heading {
+    flex-wrap: wrap;
+  }
+  .rx-selection-add { font-size: 12.5px; padding: 10px 12px; }
+  .rx-selection-cancel { font-size: 12px; padding: 10px 14px; }
+}
+
+/* ============================================================
+   إصلاح تخطيط كروت الهيرو وسلايدر العروض في الوضع الإنجليزي (LTR)
+   كروت الهيرو الثلاثة (روشتة / تأمين / صيدليات السلايدر) تظهر بوضوح
+   وتناسق في الاتجاهين دون تراكب أو اختفاء
+   ============================================================ */
+
+/* حاوية كروت الهيرو: دائماً شبكة عمودين بعرض كامل متساوٍ مهما كان الاتجاه */
+.hero-cards-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+[dir="ltr"] .hero-cards-container,
+html[dir="ltr"] .hero-cards-container {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  direction: ltr;
+}
+
+[dir="ltr"] .hero-cards-container > *,
+html[dir="ltr"] .hero-cards-container > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* نصوص كروت الهيرو تتوسّط دائماً في الاتجاهين (الكروت متمركزة أصلاً) */
+[dir="ltr"] .prescription-card,
+[dir="ltr"] .insurance-card {
+  direction: ltr;
+  text-align: left;
+}
+[dir="ltr"] .prescription-card .rx-tabs,
+[dir="ltr"] .prescription-card .rx-comfort-msg,
+[dir="ltr"] .prescription-card .upload-area {
+  text-align: left;
+}
+
+/* سلايدر العروض (كارت «صيدليات معتمدة في خدمتك»): يظل مرنًا في الاتجاهين */
+[dir="ltr"] .promo-slider,
+html[dir="ltr"] .promo-slider {
+  direction: ltr;
+}
+[dir="ltr"] .promo-slide {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+}
+[dir="ltr"] .promo-slide-copy,
+[dir="ltr"] .promo-visual {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+[dir="ltr"] .promo-cta { text-align: left; }
+
+/* على الشاشات المتوسطة والموبايل: عمود واحد في الاتجاهين — لا تراكب */
+@media (max-width: 1024px) {
+  [dir="ltr"] .hero-cards-container,
+  html[dir="ltr"] .hero-cards-container {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 900px) {
+  [dir="ltr"] .promo-slide { grid-template-columns: 1fr; text-align: center; }
+  [dir="ltr"] .promo-slide-copy p { margin-inline: auto; }
+}
 
 /* empty - existing dark mode styles at lines 3432+ handle category-pill and section containers */
 

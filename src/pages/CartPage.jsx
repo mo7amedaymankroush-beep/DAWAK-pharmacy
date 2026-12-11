@@ -45,6 +45,7 @@ function readLocationChoice() {
 
 export default function CartPage({
   cart,
+  lang = "ar",
   subtotal,
   deliveryFee,
   discount,
@@ -70,6 +71,7 @@ export default function CartPage({
   isLoggedIn = false,
   onOpenLogin,
 }) {
+  const isEnglish = lang === "en";
   const toast = useToast();
   const session = readCustomerSession();
   const isUserLoggedIn = Boolean(isLoggedIn || session?.customerId || customerId);
@@ -265,11 +267,11 @@ export default function CartPage({
       <header className="cart-page-heading">
         <span className="info-page-icon"><ShoppingBag size={22} /></span>
         <div>
-          <span className="section-kicker">مراجعة الطلب</span>
-          <h1>{orderSource === "cart" ? "عربة التسوق" : "إتمام الطلب السريع"}</h1>
-          <p>راجع المخزون والصيدلية والتوصيل قبل تأكيد الطلب.</p>
+          <span className="section-kicker">{isEnglish ? "Order Review" : "مراجعة الطلب"}</span>
+          <h1>{orderSource === "cart" ? (isEnglish ? "Shopping Cart" : "عربة التسوق") : (isEnglish ? "Quick Order Checkout" : "إتمام الطلب السريع")}</h1>
+          <p>{isEnglish ? "Review stock, pharmacy, and delivery before confirming your order." : "راجع المخزون والصيدلية والتوصيل قبل تأكيد الطلب."}</p>
         </div>
-        {onBack && <button type="button" className="pharmacy-back-button" onClick={onBack}>رجوع</button>}
+        {onBack && <button type="button" className="pharmacy-back-button" onClick={onBack}>{isEnglish ? "Back" : "رجوع"}</button>}
       </header>
 
       {/* شارة الصيدلية المختارة من صفحة «جميع الصيدليات» */}
@@ -277,7 +279,7 @@ export default function CartPage({
         <div className="cart-pharmacy-badge" role="status">
           <Store size={16} />
           <span>
-            الطلب حالياً من: <strong>{selectedPharmacyName}</strong>
+            {isEnglish ? "Ordering from: " : "الطلب حالياً من: "}<strong>{selectedPharmacyName}</strong>
           </span>
           {onClearSelectedPharmacy && (
             <button
@@ -296,14 +298,14 @@ export default function CartPage({
       {cart.length === 0 ? (
         <section className="cart-empty">
           <ShoppingBag size={32} />
-          <h2>العربة فارغة</h2>
-          <p>أضف المنتجات التي تحتاجها، وستظهر هنا للمراجعة.</p>
+          <h2>{isEnglish ? "Your cart is empty" : "العربة فارغة"}</h2>
+          <p>{isEnglish ? "Add products you need and they will appear here for review." : "أضف المنتجات التي تحتاجها، وستظهر هنا للمراجعة."}</p>
           {selectedPharmacyName && (
-            <p className="cart-pharmacy-note">الطلب حالياً من: <strong>{selectedPharmacyName}</strong></p>
+            <p className="cart-pharmacy-note">{isEnglish ? "Ordering from: " : "الطلب حالياً من: "}<strong>{selectedPharmacyName}</strong></p>
           )}
           {onContinueShopping && (
             <button type="button" className="info-submit" onClick={onContinueShopping}>
-              تصفّح المنتجات
+              {isEnglish ? "Browse Products" : "تصفّح المنتجات"}
             </button>
           )}
         </section>
@@ -452,7 +454,7 @@ export default function CartPage({
               </div>
             )}
 
-            <h2>مراجعة الطلب والتوصيل</h2>
+            <h2>{isEnglish ? "Order & Delivery Review" : "مراجعة الطلب والتوصيل"}</h2>
             <form className="info-form" onSubmit={submit}>
               <label>
                 الاسم
@@ -589,12 +591,12 @@ export default function CartPage({
 }
 
 const trackingStages = [
-  { status: "pending", label: "وصلنا طلبك بنجاح! 🎉", desc: "طلبك قيد المراجعة الآن لدى أقرب صيدلية معتمدة.", icon: PackageCheck },
-  { status: "pharmacy_accepted", label: "الصيدلي اعتمد طلبك ✅", desc: "تم التأكد من توفر جميع الأصناف ومراجعة الجرعات.", icon: BadgeCheck },
-  { status: "preparing", label: "بنجهّز أدويتك بعناية 💊", desc: "يتم الآن تغليف طلبك بأمان وفق معايير الحفظ الطبية.", icon: Pill },
-  { status: "picked_up", label: "طلبك مع الكابتن وجاهز للانطلاق 🛵", desc: "تم تسليم الشحنة لمندوب التوصيل المختص.", icon: Truck },
-  { status: "out_for_delivery", label: "الطيار في طريقه إليك الآن 📍", desc: "دقائق معدودة ويكون دواءك عند باب البيت.", icon: MapPin },
-  { status: "delivered", label: "تم التوصيل بالسلامة! 💚", desc: "نتمنى لك دوام الصحة والعافية.", icon: Check },
+  { status: "pending", label: "وصلنا طلبك بنجاح! 🎉", label_en: "Order received successfully! 🎉", desc: "طلبك قيد المراجعة الآن لدى أقرب صيدلية معتمدة.", desc_en: "Your order is currently under review at the nearest certified pharmacy.", icon: PackageCheck },
+  { status: "pharmacy_accepted", label: "الصيدلي اعتمد طلبك ✅", label_en: "Pharmacist accepted your order ✅", desc: "تم التأكد من توفر جميع الأصناف ومراجعة الجرعات.", desc_en: "All items have been verified and dosages reviewed.", icon: BadgeCheck },
+  { status: "preparing", label: "بنجهّز أدويتك بعناية 💊", label_en: "Preparing your meds with care 💊", desc: "يتم الآن تغليف طلبك بأمان وفق معايير الحفظ الطبية.", desc_en: "Your order is being packed safely according to medical storage standards.", icon: Pill },
+  { status: "picked_up", label: "طلبك مع الكابتن وجاهز للانطلاق 🛵", label_en: "Order with the courier and ready to go 🛵", desc: "تم تسليم الشحنة لمندوب التوصيل المختص.", desc_en: "The shipment has been handed over to the courier.", icon: Truck },
+  { status: "out_for_delivery", label: "الطيار في طريقه إليك الآن 📍", label_en: "Courier is on the way to you now 📍", desc: "دقائق معدودة ويكون دواءك عند باب البيت.", desc_en: "Just a few minutes away from your doorstep.", icon: MapPin },
+  { status: "delivered", label: "تم التوصيل بالسلامة! 💚", label_en: "Delivered safely! 💚", desc: "نتمنى لك دوام الصحة والعافية.", desc_en: "We wish you good health and wellness.", icon: Check },
 ];
 
 const trackingStatusLabels = {
@@ -618,7 +620,9 @@ export function CustomerOrdersPage({
   isLoggedIn = false,
   onLogin,
   onTrackOrder,
+  lang = "ar",
 }) {
+  const isEnglish = lang === "en";
   const [orders, setOrders] = useState([]);
   const session = readCustomerSession();
   const hasUser = Boolean(isLoggedIn || session?.customerId || customerId || phone);
@@ -688,7 +692,7 @@ export function CustomerOrdersPage({
         <div className="orders-sidebar-header">
           <div className="orders-sidebar-icon"><LayoutGrid size={22} /></div>
           <div>
-            <strong>إدارة الطلبات</strong>
+            <strong>{isEnglish ? "Orders Management" : "إدارة الطلبات"}</strong>
             <span>DAWAK Pharmacy</span>
           </div>
         </div>
@@ -699,7 +703,7 @@ export function CustomerOrdersPage({
             onClick={() => setActiveTab("new")}
           >
             <ListOrdered size={18} />
-            طلباتي الجديدة
+            {isEnglish ? "New Orders" : "طلباتي الجديدة"}
             <span className="orders-count">{newOrders.length}</span>
           </button>
           <button
@@ -707,7 +711,7 @@ export function CustomerOrdersPage({
             onClick={() => setActiveTab("old")}
           >
             <History size={18} />
-            طلباتي القديمة
+            {isEnglish ? "Past Orders" : "طلباتي القديمة"}
             <span className="orders-count">{oldOrders.length}</span>
           </button>
           <button
@@ -716,7 +720,7 @@ export function CustomerOrdersPage({
             onClick={() => setActiveTab("tracking")}
           >
             <Clock3 size={18} />
-            متابعة الطلب
+            {isEnglish ? "Track Order" : "متابعة الطلب"}
           </button>
           <button
             className={`orders-nav-item ${activeTab === "details" ? "active" : ""}`}
@@ -724,27 +728,27 @@ export function CustomerOrdersPage({
             onClick={() => setActiveTab("details")}
           >
             <PackageCheck size={18} />
-            تفاصيل الطلب
+            {isEnglish ? "Order Details" : "تفاصيل الطلب"}
           </button>
         </nav>
 
-        <button className="orders-back-btn" onClick={onBack}>رجوع للرئيسية</button>
+        <button className="orders-back-btn" onClick={onBack}>{isEnglish ? "Back to Home" : "رجوع للرئيسية"}</button>
       </aside>
 
       {/* Main Area */}
       <section className="orders-main-area">
         <header className="orders-header-bar">
           <div>
-            <h1>{activeTab === "new" ? "الطلبات الحالية" : activeTab === "old" ? "سجل الطلبات" : activeTab === "tracking" ? "تتبع الطلب" : "تفاصيل الطلب"}</h1>
-            <p>لديك إجمالي {orders?.length || 0} طلب في السجل.</p>
+            <h1>{activeTab === "new" ? (isEnglish ? "Current Orders" : "الطلبات الحالية") : activeTab === "old" ? (isEnglish ? "Order History" : "سجل الطلبات") : activeTab === "tracking" ? (isEnglish ? "Track Order" : "تتبع الطلب") : (isEnglish ? "Order Details" : "تفاصيل الطلب")}</h1>
+            <p>{isEnglish ? `You have ${orders?.length || 0} total orders in your record.` : `لديك إجمالي ${orders?.length || 0} طلب في السجل.`}</p>
           </div>
         </header>
 
         {isGuest && onLogin && (
           <div className="orders-guest-banner" role="status">
             <UserRound size={17} />
-            <span>يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية</span>
-            <button type="button" onClick={onLogin}>تسجيل الدخول</button>
+            <span>{isEnglish ? "Please log in to view your previous and current orders" : "يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية"}</span>
+            <button type="button" onClick={onLogin}>{isEnglish ? "Login" : "تسجيل الدخول"}</button>
           </div>
         )}
 
@@ -755,10 +759,10 @@ export function CustomerOrdersPage({
                 <div className="orders-empty-msg" style={{ textAlign: "center", padding: "36px 16px" }}>
                   <PackageCheck size={36} style={{ opacity: 0.6, marginBottom: "10px" }} />
                   <p style={{ fontWeight: 700, fontSize: "16px", marginBottom: "8px" }}>
-                    يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية
+                    {isEnglish ? "Please log in to view your previous and current orders" : "يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية"}
                   </p>
                   <p style={{ opacity: 0.75, fontSize: "13px", marginBottom: "16px" }}>
-                    سجل دخولك برقم هاتفك للوصول الآمن لطلباتك وحفظ خصوصيتها.
+                    {isEnglish ? "Log in with your phone number for secure access to your orders and to save your privacy." : "سجل دخولك برقم هاتفك للوصول الآمن لطلباتك وحفظ خصوصيتها."}
                   </p>
                   {onLogin && (
                     <button
@@ -767,18 +771,18 @@ export function CustomerOrdersPage({
                       style={{ width: "auto", minWidth: "150px", margin: "0 auto", padding: "10px 24px" }}
                       onClick={onLogin}
                     >
-                      تسجيل الدخول
+                      {isEnglish ? "Login" : "تسجيل الدخول"}
                     </button>
                   )}
                 </div>
               ) : (
                 <>
-                  {orders === null && <p className="dw-sub">جارٍ تحميل الطلبات...</p>}
+                  {orders === null && <p className="dw-sub">{isEnglish ? "Loading orders..." : "جارٍ تحميل الطلبات..."}</p>}
                   {displayedOrders.length === 0 && orders !== null && (
                     <p className="orders-empty-msg">
                       {activeTab === "new"
-                        ? "لا توجد طلبات حالية. أضف منتجات للعربة وأكمل الطلب لتظهر هنا فورًا."
-                        : "لا توجد طلبات مكتملة أو ملغاة بعد."}
+                        ? (isEnglish ? "No current orders. Add products to your cart and complete an order to see it here immediately." : "لا توجد طلبات حالية. أضف منتجات للعربة وأكمل الطلب لتظهر هنا فورًا.")
+                        : (isEnglish ? "No completed or cancelled orders yet." : "لا توجد طلبات مكتملة أو ملغاة بعد.")}
                     </p>
                   )}
                   {displayedOrders.map((order) => {
@@ -787,10 +791,10 @@ export function CustomerOrdersPage({
                   <article className="order-row-card" key={order.id} onClick={() => handleShowDetails(order)}>
                     <div className="order-row-id">#{order.id}</div>
                     <div className="order-row-info">
-                      <strong>{order.pharmacy?.name || "صيدلية تجريبية"}</strong>
+                      <strong>{order.pharmacy?.name || (isEnglish ? "Trial Pharmacy" : "صيدلية تجريبية")}</strong>
                       <span>
-                        {new Date(order.createdAt).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })}
-                        {` · ${order.items?.length || 0} صنف`}
+                        {new Date(order.createdAt).toLocaleString(isEnglish ? "en-US" : "ar-EG", { dateStyle: "short", timeStyle: "short" })}
+                        {isEnglish ? ` · ${order.items?.length || 0} items` : ` · ${order.items?.length || 0} صنف`}
                       </span>
                     </div>
                     <div className="order-row-total">{currency(order.total)}</div>
@@ -800,8 +804,8 @@ export function CustomerOrdersPage({
                       </span>
                     </div>
                     <div className="order-row-actions">
-                      <button onClick={(e) => { e.stopPropagation(); handleTrackOrder(order); }} title="تتبع"><Clock3 size={16} /></button>
-                      <button onClick={(e) => { e.stopPropagation(); handleShowDetails(order); }} title="تفاصيل"><ChevronRight size={16} /></button>
+                      <button onClick={(e) => { e.stopPropagation(); handleTrackOrder(order); }} title={isEnglish ? "Track" : "تتبع"}><Clock3 size={16} /></button>
+                      <button onClick={(e) => { e.stopPropagation(); handleShowDetails(order); }} title={isEnglish ? "Details" : "تفاصيل"}><ChevronRight size={16} /></button>
                     </div>
                   </article>
                 );
@@ -814,7 +818,7 @@ export function CustomerOrdersPage({
           {activeTab === "details" && selectedOrder && (
             <div className="order-full-details">
               <div className="details-card">
-                <h2>محتويات الطلب #{selectedOrder.id}</h2>
+                <h2>{isEnglish ? `Order contents #${selectedOrder.id}` : `محتويات الطلب #${selectedOrder.id}`}</h2>
                 <div className="details-items">
                   {selectedOrder.items.map((item) => (
                     <div key={item.productId} className="details-item">
@@ -824,23 +828,23 @@ export function CustomerOrdersPage({
                   ))}
                 </div>
                 <div className="details-customer">
-                  <strong>العميل: {selectedOrder.customer.name}</strong>
-                  <span>الهاتف: {selectedOrder.customer.phone}</span>
-                  <span>العنوان: {selectedOrder.deliveryAddress}</span>
+                  <strong>{isEnglish ? `Customer: ${selectedOrder.customer.name}` : `العميل: ${selectedOrder.customer.name}`}</strong>
+                  <span>{isEnglish ? `Phone: ${selectedOrder.customer.phone}` : `الهاتف: ${selectedOrder.customer.phone}`}</span>
+                  <span>{isEnglish ? `Address: ${selectedOrder.deliveryAddress}` : `العنوان: ${selectedOrder.deliveryAddress}`}</span>
                 </div>
                 <div className="details-summary">
-                  <div><span>الصيدلية</span> <span>{selectedOrder.pharmacy?.name}</span></div>
-                  <div><span>رسوم التوصيل</span> <span>{currency(selectedOrder.deliveryFee)}</span></div>
-                  <div className="grand-total"><span>الإجمالي</span> <span>{currency(selectedOrder.total)}</span></div>
+                  <div><span>{isEnglish ? "Pharmacy" : "الصيدلية"}</span> <span>{selectedOrder.pharmacy?.name}</span></div>
+                  <div><span>{isEnglish ? "Delivery Fee" : "رسوم التوصيل"}</span> <span>{currency(selectedOrder.deliveryFee)}</span></div>
+                  <div className="grand-total"><span>{isEnglish ? "Total" : "الإجمالي"}</span> <span>{currency(selectedOrder.total)}</span></div>
                 </div>
-                <button className="details-track-btn" onClick={() => setActiveTab("tracking")}>تتبع مسار الطلب</button>
+                <button className="details-track-btn" onClick={() => setActiveTab("tracking")}>{isEnglish ? "Track order path" : "تتبع مسار الطلب"}</button>
               </div>
             </div>
           )}
 
           {activeTab === "tracking" && selectedOrder && (
             <div className="order-tracking-view">
-              <OrderTrackingContent order={selectedOrder} />
+              <OrderTrackingContent order={selectedOrder} isEnglish={isEnglish} />
             </div>
           )}
         </div>
@@ -849,10 +853,10 @@ export function CustomerOrdersPage({
   );
 }
 
-function OrderTrackingContent({ order, onBack }) {
+function OrderTrackingContent({ order, onBack, isEnglish = false }) {
   const isException = ["cancelled", "unavailable", "rejected"].includes(order.status);
   const currentStage = trackingStageIndex(order.status);
-  const pharmacyName = order.pharmacy?.name || "أقرب صيدلية معتمدة";
+  const pharmacyName = order.pharmacy?.name || (isEnglish ? "Nearest certified pharmacy" : "أقرب صيدلية معتمدة");
   const eta = order.deliveryService?.estimatedMinutes || order.delivery?.estimatedMinutes || 90;
 
   return (
@@ -864,7 +868,7 @@ function OrderTrackingContent({ order, onBack }) {
         {isException ? (
           <div className="tracking-exception-box">
             <AlertTriangle size={24} />
-            <p>{order.status === "cancelled" ? "تم إلغاء الطلب." : "تعذر توفير الطلب من قبل الصيدلية."}</p>
+            <p>{order.status === "cancelled" ? (isEnglish ? "Order cancelled." : "تم إلغاء الطلب.") : (isEnglish ? "Order unavailable from the pharmacy." : "تعذر توفير الطلب من قبل الصيدلية.")}</p>
           </div>
         ) : (
           <div className="tracking-timeline">
@@ -886,10 +890,10 @@ function OrderTrackingContent({ order, onBack }) {
 
                   <div className="step-body">
                     <div className="step-label">
-                      {stage.label}
-                      {current && <span className="step-current-badge">المرحلة الحالية</span>}
+                      {isEnglish ? stage.label_en || stage.label : stage.label}
+                      {current && <span className="step-current-badge">{isEnglish ? "Current Stage" : "المرحلة الحالية"}</span>}
                     </div>
-                    <div className="step-desc">{stage.desc}</div>
+                    <div className="step-desc">{isEnglish ? stage.desc_en || stage.desc : stage.desc}</div>
                   </div>
                 </div>
               );
@@ -899,7 +903,7 @@ function OrderTrackingContent({ order, onBack }) {
 
         <div className="tracking-footer">
           <Clock3 size={14} />
-          آخر تحديث: {new Date(order.updatedAt || order.createdAt).toLocaleString("ar-EG", {
+          {isEnglish ? "Last update: " : "آخر تحديث: "} {new Date(order.updatedAt || order.createdAt).toLocaleString(isEnglish ? "en-US" : "ar-EG", {
             dateStyle: "long",
             timeStyle: "short",
           })}
@@ -914,27 +918,27 @@ function OrderTrackingContent({ order, onBack }) {
 
           <span className="tracking-side-icon"><PackageCheck size={24} /></span>
 
-          <h3>ملخص الطلب</h3>
+          <h3>{isEnglish ? "Order Summary" : "ملخص الطلب"}</h3>
 
           <div className="tracking-side-facts">
-            <div><span>رقم الطلب</span><strong>#{order.id}</strong></div>
-            <div><span>الصيدلية المنفذة</span><strong>{pharmacyName}</strong></div>
-            <div><span>الحالة الحالية</span><strong>{trackingStatusLabels[order.status] || statusLabels[order.status] || order.status}</strong></div>
-            <div><span>وقت الوصول المتوقع</span><strong>{order.status === "delivered" ? "تم التوصيل ✅" : `~ ${eta} دقيقة`}</strong></div>
-            <div><span>إجمالي الطلب</span><strong>{currency(order.total)}</strong></div>
+            <div><span>{isEnglish ? "Order ID" : "رقم الطلب"}</span><strong>#{order.id}</strong></div>
+            <div><span>{isEnglish ? "Pharmacy" : "الصيدلية المنفذة"}</span><strong>{pharmacyName}</strong></div>
+            <div><span>{isEnglish ? "Current Status" : "الحالة الحالية"}</span><strong>{trackingStatusLabels[order.status] || statusLabels[order.status] || order.status}</strong></div>
+            <div><span>{isEnglish ? "Estimated Arrival" : "وقت الوصول المتوقع"}</span><strong>{order.status === "delivered" ? (isEnglish ? "Delivered ✅" : "تم التوصيل ✅") : `~ ${eta} ${isEnglish ? "mins" : "دقيقة"}`}</strong></div>
+            <div><span>{isEnglish ? "Order Total" : "إجمالي الطلب"}</span><strong>{currency(order.total)}</strong></div>
           </div>
 
           <div className="tracking-side-actions">
             {onBack && (
               <button type="button" className="tracking-side-btn tracking-side-btn--primary" onClick={onBack}>
-                العودة لطلباتي
+                {isEnglish ? "Back to my orders" : "العودة لطلباتي"}
               </button>
             )}
             <button
               className="tracking-side-btn tracking-side-btn--ghost"
               onClick={() => handleWhatsAppSupport(order)}
             >
-              تواصل معنا
+              {isEnglish ? "Contact Us" : "تواصل معنا"}
             </button>
           </div>
 
@@ -946,9 +950,10 @@ function OrderTrackingContent({ order, onBack }) {
   );
 }
 
-export function OrderTrackingPage({ orderId, onBack }) {
+export function OrderTrackingPage({ orderId, onBack, lang = "ar" }) {
   const [order, setOrder] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  const isEnglish = lang === "en";
 
   useEffect(() => {
     let active = true;
@@ -966,8 +971,8 @@ export function OrderTrackingPage({ orderId, onBack }) {
     };
   }, [orderId]);
 
-  if (!loaded) return <main className="cart-page"><p className="dw-sub">جارٍ تحميل تتبع الطلب...</p></main>;
-  if (!order) return <main className="cart-page"><section className="cart-empty"><PackageCheck size={30} /><h1>الطلب غير موجود</h1><button className="info-submit" onClick={onBack}>العودة إلى طلباتي</button></section></main>;
+  if (!loaded) return <main className="cart-page"><p className="dw-sub">{isEnglish ? "Loading tracking details..." : "جارٍ تحميل تتبع الطلب..."}</p></main>;
+  if (!order) return <main className="cart-page"><section className="cart-empty"><PackageCheck size={30} /><h1>{isEnglish ? "Order Not Found" : "الطلب غير موجود"}</h1><button className="info-submit" onClick={onBack}>{isEnglish ? "Back to my orders" : "العودة إلى طلباتي"}</button></section></main>;
 
   return (
     <main className="order-tracking-page">
@@ -976,8 +981,8 @@ export function OrderTrackingPage({ orderId, onBack }) {
         <div className="tracking-hero-info">
           <span className="tracking-hero-icon"><PackageCheck size={24} /></span>
           <div>
-            <span className="section-kicker">تتبع الشراء</span>
-            <h1>متابعة الطلب #{order.id}</h1>
+            <span className="section-kicker">{isEnglish ? "Order Tracking" : "تتبع الشراء"}</span>
+            <h1>{isEnglish ? `Tracking Order #${order.id}` : `متابعة الطلب #${order.id}`}</h1>
           </div>
         </div>
 
@@ -986,16 +991,16 @@ export function OrderTrackingPage({ orderId, onBack }) {
             <Clock3 size={13} />
             {trackingStatusLabels[order.status] || statusLabels[order.status] || order.status}
           </span>
-          {onBack && <button type="button" className="tracking-hero-back" onClick={onBack}>طلباتي</button>}
+          {onBack && <button type="button" className="tracking-hero-back" onClick={onBack}>{isEnglish ? "My Orders" : "طلباتي"}</button>}
         </div>
 
       </header>
 
-      <OrderTrackingContent order={order} onBack={onBack} />
+      <OrderTrackingContent order={order} onBack={onBack} isEnglish={isEnglish} />
 
       <footer className="tracking-page-date">
         <Clock3 size={14} />
-        تاريخ الطلب: {new Date(order.createdAt).toLocaleString("ar-EG", { dateStyle: "long", timeStyle: "short" })}
+        {isEnglish ? "Order Date: " : "تاريخ الطلب: "} {new Date(order.createdAt).toLocaleString(isEnglish ? "en-US" : "ar-EG", { dateStyle: "long", timeStyle: "short" })}
       </footer>
     </main>
   );

@@ -95,7 +95,8 @@ function StarRow({
   );
 }
 
-export default function RateDawakBanner({ customerName }) {
+export default function RateDawakBanner({ customerName, lang = "ar" }) {
+  const isEnglish = lang === "en";
   const [ratings, setRatings] = useState(loadRatings);
   const [formOpen, setFormOpen] = useState(false);
   const [stars, setStars] = useState(0);
@@ -104,7 +105,7 @@ export default function RateDawakBanner({ customerName }) {
   const [name, setName] = useState("");
   const [justSubmitted, setJustSubmitted] = useState(false);
 
-  const displayName = name.trim() || customerName || "عميل دواك";
+  const displayName = name.trim() || customerName || (isEnglish ? "DAWAK Client" : "عميل دواك");
 
   const average = useMemo(() => {
     if (!ratings.length) return 0;
@@ -115,7 +116,7 @@ export default function RateDawakBanner({ customerName }) {
 
   // فلترة التقييمات الإيجابية الحقيقية والمفيدة للعرض في الصفحة الرئيسية (4 أو 5 نجوم فأكثر مع استبعاد العشوائي والسلبي)
   const latest = useMemo(() => {
-    const invalidWords = ["جاضض", "سيء", "تعبان", "زفت", "وحش", "نصب", "تجربة سيئة", "test", "تست", "تجربة"];
+    const invalidWords = ["جاضض", "سيء", "تعبان", "زفت", "وحش", "نصب", "تجربة سيئة", "test", "تست", "تجربة", "bad", "terrible", "poor", "worst"];
     return [...ratings]
       .filter((item) => {
         // تقييم مرتفع (4 نجوم فأكثر من 7 أو من 5)
@@ -176,17 +177,19 @@ export default function RateDawakBanner({ customerName }) {
         <div className="rate-banner-copy">
           <span className="rate-banner-kicker">
             <Sparkles size={14} />
-            تقييم العملاء
+            {isEnglish ? "Customer Reviews" : "تقييم العملاء"}
           </span>
 
-          <h2 id="rate-banner-title">رأيك يهمنا.. قيّم تجربتك مع دواك ⭐</h2>
+          <h2 id="rate-banner-title">
+            {isEnglish ? "Your opinion matters.. Rate your experience with DAWAK ⭐" : "رأيك يهمنا.. قيّم تجربتك مع دواك ⭐"}
+          </h2>
 
-          <p>شاركنا تقييمك وساعدنا نطور خدماتنا عشان نوصلك أسرع وأفضل</p>
+          <p>{isEnglish ? "Share your rating and help us improve our services so we can serve you faster and better" : "شاركنا تقييمك وساعدنا نطور خدماتنا عشان نوصلك أسرع وأفضل"}</p>
 
           {justSubmitted && (
             <div className="rate-thanks" role="status">
               <Star size={16} />
-              شكرًا لك! تم حفظ تقييمك وسنستخدمه لتطوير خدمتنا 💚
+              {isEnglish ? "Thank you! Your rating has been saved and will be used to improve our service 💚" : "شكرًا لك! تم حفظ تقييمك وسنستخدمه لتطوير خدمتنا 💚"}
             </div>
           )}
 
@@ -199,31 +202,31 @@ export default function RateDawakBanner({ customerName }) {
             }}
           >
             <PenLine size={16} />
-            قيّم دواك الآن
+            {isEnglish ? "Rate DAWAK Now" : "قيّم دواك الآن"}
           </button>
         </div>
 
         <div className="rate-banner-score" aria-hidden="true">
           <span className="rate-score-number">{average || "—"}</span>
-          <span className="rate-score-of">من 7</span>
+          <span className="rate-score-of">{isEnglish ? "out of 7" : "من 7"}</span>
           <StarRow filled={Math.round(Number(average))} size={20} />
-          <span className="rate-score-count">{ratings.length} تقييم</span>
+          <span className="rate-score-count">{ratings.length} {isEnglish ? "reviews" : "تقييم"}</span>
         </div>
       </div>
 
       {/* نموذج التقييم — يتوسع بسلاسة داخل نفس الكارت */}
       <div className={`rate-form-wrap${formOpen ? " is-open" : ""}`}>
-        <div className="rate-form" role="form" aria-label="نموذج تقييم دواك">
+        <div className="rate-form" role="form" aria-label={isEnglish ? "DAWAK rating form" : "نموذج تقييم دواك"}>
           <button
             type="button"
             className="rate-form-close"
             onClick={closeForm}
-            aria-label="إغلاق نموذج التقييم"
+            aria-label={isEnglish ? "Close rating form" : "إغلاق نموذج التقييم"}
           >
             <X size={15} />
           </button>
 
-          <span className="rate-form-title">كم قيمتك لتجربتك؟</span>
+          <span className="rate-form-title">{isEnglish ? "How would you rate your experience?" : "كم قيمتك لتجربتك؟"}</span>
 
           <div className="rate-stars-block">
             <StarRow
@@ -243,7 +246,7 @@ export default function RateDawakBanner({ customerName }) {
                 ? (hoveredStar || stars) +
                   " — " +
                   STAR_DESCRIPTIONS[hoveredStar || stars]
-                : "مرّر على النجوم للتقييم"}
+                : (isEnglish ? "Hover over stars to rate" : "مرّر على النجوم للتقييم")}
             </span>
           </div>
 
@@ -253,8 +256,8 @@ export default function RateDawakBanner({ customerName }) {
             maxLength={300}
             value={comment}
             onChange={(event) => setComment(event.target.value)}
-            placeholder="اكتب تعليقك أو اقتراحك هنا (اختياري)..."
-            aria-label="تعليق اختياري"
+            placeholder={isEnglish ? "Write your comment or suggestion here (optional)..." : "اكتب تعليقك أو اقتراحك هنا (اختياري)..."}
+            aria-label={isEnglish ? "Optional comment" : "تعليق اختياري"}
           />
 
           <div className="rate-form-foot">
@@ -266,13 +269,13 @@ export default function RateDawakBanner({ customerName }) {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder={displayName}
-                aria-label="اسمك (اختياري)"
+                aria-label={isEnglish ? "Your name (optional)" : "اسمك (اختياري)"}
               />
             </label>
 
             <div className="rate-form-actions">
               <button type="button" className="rate-cancel" onClick={closeForm}>
-                إلغاء
+                {isEnglish ? "Cancel" : "إلغاء"}
               </button>
 
               <button
@@ -282,7 +285,7 @@ export default function RateDawakBanner({ customerName }) {
                 disabled={!stars}
               >
                 <Star size={15} />
-                إرسال التقييم
+                {isEnglish ? "Submit Rating" : "إرسال التقييم"}
               </button>
             </div>
           </div>
@@ -294,7 +297,7 @@ export default function RateDawakBanner({ customerName }) {
         <div className="rate-reviews">
           <div className="rate-reviews-head">
             <Quote size={15} />
-            آراء عملائنا
+            {isEnglish ? "Customer reviews" : "آراء عملائنا"}
           </div>
 
           <div className="rate-reviews-list">

@@ -152,7 +152,34 @@ export default function ProductsPage({
   onBookProduct,
   onQuickOrder,
   onOpenProduct,
+  isSelectionMode = false,
+  selectedRxProducts = {},
+  onToggleRxSelection,
+  onEnterSelectionMode,
+  lang = "ar",
 }) {
+  const isEnglish = lang === "en";
+  const categoryLabelsEn = {
+    "الأدوية": "Medicines",
+    "عناية بالبشرة": "Skin Care",
+    "الفيتامينات": "Vitamins",
+    "أجهزة طبية": "Medical Devices",
+    "إسعافات أولية": "First Aid",
+    "العروض": "Offers",
+    "المنتجات الأكثر طلباً": "Best Sellers",
+    "الأساسيات اليومية": "Daily Essentials",
+    "المكملات الغذائية": "Dietary Supplements",
+    "منتجات العناية بالشعر": "Hair Care",
+    "منتجات البشرة الأكثر مبيعاً": "Top Skin Products",
+    "خسارة الوزن": "Weight Loss",
+  };
+  const sortLabelsEn = {
+    relevance: "Most Relevant",
+    "price-asc": "Price: Low to High",
+    "price-desc": "Price: High to Low",
+    available: "Available Only",
+  };
+  const categoryLabel = (name) => (isEnglish ? (categoryLabelsEn[name] || name) : name);
   const availableIds = useMemo(() => getAvailableProductIds(), []);
   const resultsRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -225,7 +252,15 @@ export default function ProductsPage({
 
     return drugs.filter((product) =>
       matchesQuery(
-        [product.name, product.brand, product.activeIngredient, product.subCategory],
+        [
+          product.name,
+          product.brand,
+          product.activeIngredient,
+          product.subCategory,
+          // حقول الترجمة الإنجليزية للبحث المزدوج (عربي + إنجليزي في نفس الوقت)
+          product.nameEn,
+          product.brandEn,
+        ],
         queryNormalized,
       ),
     );
@@ -331,12 +366,12 @@ export default function ProductsPage({
       {/* Sidebar (Dashboard Navigation & Filters) */}
       <aside
         className={`shop-sidebar${filtersOpen ? " is-open" : ""}`}
-        aria-label="لوحة تحكم الأقسام والفلاتر"
+        aria-label={isEnglish ? "Categories & filters panel" : "لوحة تحكم الأقسام والفلاتر"}
       >
         <div className="shop-sidebar-brand">
           <div className="shop-sidebar-brand-icon"><LayoutGrid size={22} /></div>
           <div>
-            <strong>لوحة المنتجات</strong>
+            <strong>{isEnglish ? "Products Panel" : "لوحة المنتجات"}</strong>
             <span>DAWAK Pharmacy</span>
           </div>
           <button
@@ -351,7 +386,7 @@ export default function ProductsPage({
 
         {/* فلاتر سريعة */}
         <div className="shop-quick-filters">
-          <span className="shop-sidebar-subtitle">فلاتر سريعة</span>
+          <span className="shop-sidebar-subtitle">{isEnglish ? "Quick Filters" : "فلاتر سريعة"}</span>
           <div className="shop-quick-buttons">
             <button
               type="button"
@@ -365,20 +400,20 @@ export default function ProductsPage({
               className={`shop-quick-btn${quickFilter === "available" ? " active" : ""}`}
               onClick={() => setQuickFilter("available")}
             >
-              <CheckCircle2 size={14} /> المتوفر حالياً
+              <CheckCircle2 size={14} /> {isEnglish ? "In Stock" : "المتوفر حالياً"}
             </button>
             <button
               type="button"
               className={`shop-quick-btn${quickFilter === "offers" ? " active" : ""}`}
               onClick={() => setQuickFilter("offers")}
             >
-              <Tag size={14} /> العروض
+              <Tag size={14} /> {isEnglish ? "Offers" : "العروض"}
             </button>
           </div>
         </div>
 
         <div className="shop-sidebar-head">
-          <span className="shop-sidebar-subtitle">الأقسام والتصنيفات</span>
+          <span className="shop-sidebar-subtitle">{isEnglish ? "Categories" : "الأقسام والتصنيفات"}</span>
           {facetCount > 0 && (
             <button type="button" className="shop-clear-btn" onClick={clearFacets}>
               <RotateCcw size={13} />
@@ -401,7 +436,7 @@ export default function ProductsPage({
                 onClick={() => toggleValue(setCategories)(name)}
               >
                 <span className="shop-category-icon"><IconComponent size={18} /></span>
-                <span className="shop-category-label">{name}</span>
+                <span className="shop-category-label">{categoryLabel(name)}</span>
                 <span className="shop-category-count">{count}</span>
               </button>
             );
@@ -410,7 +445,7 @@ export default function ProductsPage({
 
         {/* قائمة الماركات الظاهرة */}
         <div className="shop-sidebar-section">
-          <span className="shop-sidebar-subtitle">الماركات</span>
+          <span className="shop-sidebar-subtitle">{isEnglish ? "Brands" : "الماركات"}</span>
           <div className="shop-options shop-options--scroll shop-dashboard-list">
             {facets.brand.map(([value, count]) => (
               <FilterOption
@@ -426,7 +461,7 @@ export default function ProductsPage({
 
         {/* قائمة السعر الظاهرة */}
         <div className="shop-sidebar-section">
-          <span className="shop-sidebar-subtitle">نطاق السعر</span>
+          <span className="shop-sidebar-subtitle">{isEnglish ? "Price Range" : "نطاق السعر"}</span>
           <div className="shop-price shop-dashboard-price-box">
             <div className="shop-price-values">
               <span>{money(minPrice)}</span>
@@ -445,7 +480,7 @@ export default function ProductsPage({
                 max={priceBounds[1]}
                 step={PRICE_STEP}
                 value={minPrice}
-                aria-label="أقل سعر"
+                aria-label={isEnglish ? "Min price" : "أقل سعر"}
                 onChange={(event) => setPriceRange([
                   Math.min(Number(event.target.value), maxPrice - PRICE_STEP),
                   maxPrice,
@@ -457,7 +492,7 @@ export default function ProductsPage({
                 max={priceBounds[1]}
                 step={PRICE_STEP}
                 value={maxPrice}
-                aria-label="أعلى سعر"
+                aria-label={isEnglish ? "Max price" : "أعلى سعر"}
                 onChange={(event) => setPriceRange([
                   minPrice,
                   Math.max(Number(event.target.value), minPrice + PRICE_STEP),
@@ -469,7 +504,7 @@ export default function ProductsPage({
 
         <div className="shop-sidebar-foot">
           <button type="button" className="shop-primary-btn" onClick={() => setFiltersOpen(false)}>
-            عرض النتائج ({sorted.length})
+            {isEnglish ? `Show Results (${sorted.length})` : `عرض النتائج (${sorted.length})`}
           </button>
         </div>
       </aside>
@@ -489,8 +524,8 @@ export default function ProductsPage({
         {/* Header Bar */}
         <header className="shop-header-bar">
           <div className="shop-header-title-group">
-            <h1>إدارة وعرض المنتجات</h1>
-            <p>إجمالي المنتجات المطابقة: <strong>{sorted.length} منتج</strong></p>
+            <h1>{isEnglish ? "Products Catalog & Management" : "إدارة وعرض المنتجات"}</h1>
+            <p>{isEnglish ? "Total matching products: " : "إجمالي المنتجات المطابقة: "}<strong>{sorted.length} {isEnglish ? "products" : "منتج"}</strong></p>
           </div>
 
           <div className="shop-header-actions">
@@ -501,16 +536,18 @@ export default function ProductsPage({
                 type="search"
                 value={query}
                 onChange={(event) => updateQuery(event.target.value)}
-                placeholder="بحث سريع في المنتجات..."
-                aria-label="بحث سريع"
+                placeholder={isEnglish ? "Quick product search..." : "بحث سريع في المنتجات..."}
+                aria-label={isEnglish ? "Quick search" : "بحث سريع"}
               />
             </div>
 
             <label className="shop-sort">
-              <span>ترتيب:</span>
+              <span>{isEnglish ? "Sort:" : "ترتيب:"}</span>
               <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
                 {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+                  <option key={option.value} value={option.value}>
+                    {isEnglish ? (sortLabelsEn[option.value] || option.label) : option.label}
+                  </option>
                 ))}
               </select>
             </label>
@@ -521,7 +558,7 @@ export default function ProductsPage({
               onClick={() => setFiltersOpen(true)}
             >
               <SlidersHorizontal size={16} />
-              الفلاتر
+              {isEnglish ? "Filters" : "الفلاتر"}
               {facetCount > 0 && <span className="shop-filters-count">{facetCount}</span>}
             </button>
           </div>
@@ -552,7 +589,11 @@ export default function ProductsPage({
               <ProductCard
                 key={product.id}
                 product={product}
-                isSelected={false}
+                isSelected={isSelectionMode ? Boolean(selectedRxProducts[product.id]) : false}
+                isSelectionMode={isSelectionMode}
+                onSelectToggle={onToggleRxSelection}
+                onEnterSelectionMode={onEnterSelectionMode}
+                lang={lang}
                 onOpen={onOpenProduct}
                 onAdd={handleAdd}
                 onBook={handleBook}
@@ -563,10 +604,10 @@ export default function ProductsPage({
         ) : (
           <div className="shop-empty">
             <PackageCheck size={34} />
-            <h2>لا توجد منتجات مطابقة</h2>
-            <p>جرب تغيير الفلاتر أو البحث بكلمات أخرى.</p>
+            <h2>{isEnglish ? "No matching products" : "لا توجد منتجات مطابقة"}</h2>
+            <p>{isEnglish ? "Try changing the filters or search other words." : "جرب تغيير الفلاتر أو البحث بكلمات أخرى."}</p>
             <button type="button" className="shop-secondary-btn" onClick={clearFacets}>
-              مسح الفلاتر
+              {isEnglish ? "Clear Filters" : "مسح الفلاتر"}
             </button>
           </div>
         )}

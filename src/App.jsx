@@ -19,6 +19,7 @@ import {
   BadgePercent,
   ScanBarcode,
   ShieldCheck,
+  Globe,
 } from "lucide-react";
 
 import { drugs, coreCategories, collectionCategories } from "./data/drugs";
@@ -47,8 +48,10 @@ import LocationPickerModal from "./components/LocationPickerModal";
 import {
   readMonthlyRxList,
   setMonthlyRxStorageKey,
+  upsertMonthlyRx,
 } from "./components/MonthlyPrescriptionModal";
 import { ToastProvider } from "./components/ToastProvider";
+import { getInitialLang, applyDocumentLang, saveLang, t } from "./i18n/translations";
 import { runInkTransition } from "./utils/inkTransition";
 import { supportWhatsAppNumber, openWhatsAppMessage } from "./components/WhatsAppSupport";
 import PharmacyRegister from "./components/PharmacyRegister";
@@ -120,6 +123,10 @@ export default function App() {
   const [view, setView] = useState(() => window.location.hash.replace("#", "").split("?")[0] || "home");
   const [searchQuery, setSearchQuery] = useState("");
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dawak_dark_mode") === "true");
+  // اللغة: العربية أساسية (rtl) والإنجليزية اختيارية (ltr) — تُحفظ في التخزين المحلي
+  const [lang, setLang] = useState(() => getInitialLang());
+  const isEnglish = lang === "en";
+  const tr = (key) => t(lang, key);
   const [leavesBurstKey, setLeavesBurstKey] = useState(0);
   const [showLogin, setShowLogin] = useState(false);
   const [loginReason, setLoginReason] = useState("");
@@ -207,6 +214,17 @@ export default function App() {
     }
     localStorage.setItem("dawak_dark_mode", String(darkMode));
   }, [darkMode]);
+
+  // تطبيق اللغة على document (اتجاه rtl/ltr و lang) وحفظها عند التبديل
+  useEffect(() => {
+    applyDocumentLang(lang);
+    saveLang(lang);
+  }, [lang]);
+
+  // زر تبديل اللغة في شريط التنقل
+  const toggleLang = useCallback(() => {
+    setLang((prev) => (prev === "ar" ? "en" : "ar"));
+  }, []);
 
   // التنبيه يُعرض داخل ToastProvider في منتصف الشاشة (2.5 ثانية).
   // نستخدم window.showToast الذي يضبطه المزوّد حتى يبقى الإشعار واحدًا
@@ -361,6 +379,80 @@ export default function App() {
       return;
     }
     showToast("تم إضافة جميع المنتجات للروشتة الشهرية");
+    setShowMonthlyRx(true);
+  };
+
+  // ===== وضع التحديد المتعدد بالضغط المطول لإضافة عدة منتجات للروشتة الشهرية =====
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedRxProducts, setSelectedRxProducts] = useState({});
+  const selectedRxCount = useMemo(
+    () => Object.values(selectedRxProducts).filter(Boolean).length,
+    [selectedRxProducts],
+  );
+
+  const enterSelectionMode = (productId) => {
+    if (!isLoggedIn) {
+      requireLogin("سجّل الدخول أولًا لاختيار منتجاتك للروشتة الشهرية 🔐");
+      return;
+    }
+    setIsSelectionMode(true);
+    setSelectedRxProducts((current) => ({
+      ...current,
+      [productId]: true,
+    }));
+  };
+
+  const toggleRxSelection = (productId) => {
+    setSelectedRxProducts((current) => {
+      const next = { ...current, [productId]: !current[productId] };
+      // إذا ألغى المستخدم تحديد كل الكروت، يختفي وضع التحديد تلقائيًا
+      if (!Object.values(next).some(Boolean)) {
+        setIsSelectionMode(false);
+        return {};
+      }
+      return next;
+    });
+  };
+
+  const exitSelectionMode = () => {
+    setIsSelectionMode(false);
+    setSelectedRxProducts({});
+  };
+
+  // إضافة كل المنتجات المحددة دفعة واحدة إلى الروشتة الشهرية ثم تفريغ التحديد
+  const addSelectedToMonthlyRx = () => {
+    if (!isLoggedIn) {
+      requireLogin();
+      return;
+    }
+    const selected = drugs.filter((p) => selectedRxProducts[p.id]);
+    if (!selected.length) {
+      showToast("لم تحدد أي منتج بعد");
+      return;
+    }
+    const items = selected.map((p) => ({
+      id: p.id,
+      name: p.name,
+      price: Number(p.price) || 0,
+      quantity: 1,
+    }));
+    const scope = customerId || readCustomerSession()?.customerId || "guest";
+    const today = new Date().getDate() >= 25 ? 30 : 15;
+    upsertMonthlyRx(
+      {
+        kind: "monthly",
+        items,
+        deliveryDay: today,
+        remindBefore: true,
+        paused: false,
+      },
+      scope,
+    );
+    window.dispatchEvent(new CustomEvent("dawak:prescriptions-updated"));
+    showToast(
+      `تم إضافة ${selected.length} ${selected.length === 1 ? "منتج" : "منتجات"} للروشتة الشهرية بخصم 5% 📅`,
+    );
+    exitSelectionMode();
     setShowMonthlyRx(true);
   };
 
@@ -592,6 +684,7 @@ export default function App() {
           onQueryChange={handleCatalogQueryChange}
           onAddToCart={addToCart}
           onBookProduct={bookProduct}
+          lang={lang}
           onOpenProduct={(p) => {
             setSelectedProduct(p);
             navigate("product-details");
@@ -603,6 +696,7 @@ export default function App() {
       return (
         <ProductDetailsPage
           product={selectedProduct}
+          lang={lang}
           onAddToCart={addToCart}
           onBookProduct={bookProduct}
           onQuickOrder={quickOrder}
@@ -618,6 +712,7 @@ export default function App() {
       return (
         <CartPage
           cart={cart}
+          lang={lang}
           subtotal={cartSubtotal}
           deliveryFee={0}
           discount={0}
@@ -662,11 +757,12 @@ export default function App() {
         />
       );
     }
-    if (view === "about") return <InfoPages.FAQPage />;
+    if (view === "about") return <InfoPages.FAQPage lang={lang} />;
     if (view === "consultation") {
       return (
         <InfoPages.ConsultationPage
           isLoggedIn={isLoggedIn}
+          lang={lang}
           customer={customer}
           customerPhone={userPhone}
           initialTopic={consultationPreload.topic}
@@ -680,9 +776,9 @@ export default function App() {
         />
       );
     }
-    if (view === "privacy") return <InfoPages.PrivacyPolicyPage />;
-    if (view === "terms") return <InfoPages.TermsPage />;
-    if (view === "contact") return <InfoPages.ContactPage />;
+    if (view === "privacy") return <InfoPages.PrivacyPolicyPage lang={lang} />;
+    if (view === "terms") return <InfoPages.TermsPage lang={lang} />;
+    if (view === "contact") return <InfoPages.ContactPage lang={lang} />;
     if (view === "bookings") return <MyBookings onBack={() => navigate("home")} />;
     if (view === "reservations") {
       return (
@@ -696,6 +792,7 @@ export default function App() {
           }}
           onOpenProfile={() => openProfile("orders")}
           onBrowse={() => navigate("products")}
+          lang={lang}
         />
       );
     }
@@ -717,6 +814,7 @@ export default function App() {
           onGoConsultation={() => navigate("consultation")}
           onOpenMonthlyRx={() => setShowMonthlyRx(true)}
           onRefreshCustomer={refreshCustomer}
+          lang={lang}
         />
       );
     }
@@ -728,6 +826,7 @@ export default function App() {
           phone={userPhone}
           customerId={customerId}
           isLoggedIn={isLoggedIn}
+          lang={lang}
           onBack={() => navigate("home")}
           onLogin={() => {
             setLoginReason("يرجى تسجيل الدخول لعرض طلباتك السابقة ومتابعة طلباتك الحالية");
@@ -736,7 +835,7 @@ export default function App() {
         />
       );
     }
-    if (view === "pharmacist") return <PharmacistOrders />;
+    if (view === "pharmacist") return <PharmacistOrders lang={lang} />;
     if (view === "admin") {
       return (
         <AdminDashboard
@@ -777,6 +876,7 @@ export default function App() {
         <PharmacyRegister
           onGoPharmacist={() => navigate("pharmacist")}
           onGoHome={() => navigate("home")}
+          lang={lang}
         />
       );
     }
@@ -788,12 +888,16 @@ export default function App() {
           <div className="hero-copy">
             <div className="eyebrow">
               <span className="eyebrow-dot"></span>
-              <span>أكبر شبكة صيدليات في مصر</span>
+              <span>{isEnglish ? "Egypt's largest pharmacy network" : "أكبر شبكة صيدليات في مصر"}</span>
             </div>
             <h1>
-              دواؤك يصلك إلى البيت، <span>بأسرع وقت وبإشراف صيدلي.</span>
+              {isEnglish ? (
+                <>Your medicine delivered home, <span>fastest and with pharmacist supervision.</span></>
+              ) : (
+                <>دواؤك يصلك إلى البيت، <span>بأسرع وقت وبإشراف صيدلي.</span></>
+              )}
             </h1>
-            <p>استمتع بالراحة، واطلب احتياجاتك الصحية بسهولة، ووفر وقتك.</p>
+            <p>{isEnglish ? "Enjoy convenience — order your health needs easily and save time." : "استمتع بالراحة، واطلب احتياجاتك الصحية بسهولة، ووفر وقتك."}</p>
             <div className="dw-search">
               <SearchSection
                 query={searchQuery}
@@ -803,6 +907,7 @@ export default function App() {
                 initialLocation={locationChoice}
                 inputRef={heroInputRef}
                 focusTicket={focusSearchTicket}
+                lang={lang}
               />
             </div>
 
@@ -810,9 +915,9 @@ export default function App() {
             {orderPharmacy?.id && (
               <div className="hero-pharmacy-badge" role="status">
                 <Store size={15} />
-                <span>
-                  الطلب حالياً من: <strong>{orderPharmacy.name}</strong>
-                </span>
+                  <span>
+                    {isEnglish ? "Ordering from: " : "الطلب حالياً من: "}<strong>{orderPharmacy.name}</strong>
+                  </span>
                 <button
                   type="button"
                   className="hero-pharmacy-badge-close"
@@ -832,7 +937,9 @@ export default function App() {
             <p className="hero-compliance">
               <ShieldCheck size={15} aria-hidden="true" />
               <span>
-                جميع الأدوية يتم صرفها من صيدليات مرخصة من وزارة الصحة وبوجود وصفة طبية من طبيب متخصص
+                {isEnglish
+                  ? "All medicines are dispensed from Ministry of Health–licensed pharmacies with a valid specialist prescription"
+                  : "جميع الأدوية يتم صرفها من صيدليات مرخصة من وزارة الصحة وبوجود وصفة طبية من طبيب متخصص"}
               </span>
             </p>
           </div>
@@ -853,15 +960,15 @@ export default function App() {
                       </span>
                       <span className="rx-card-badge">
                         <HeartPulse size={12} />
-                        صيدلي مباشر
+                        {isEnglish ? "Live pharmacist" : "صيدلي مباشر"}
                       </span>
                     </div>
 
-                    <h2>عندك روشتة؟</h2>
-                    <p className="rx-sub">صوّرها وارفعها والصيدلي يراجعها ويجهزها لك بدقة</p>
+                    <h2>{isEnglish ? "Got a prescription?" : "عندك روشتة؟"}</h2>
+                    <p className="rx-sub">{isEnglish ? "Snap it, upload it, and our pharmacist reviews and prepares it precisely" : "صوّرها وارفعها والصيدلي يراجعها ويجهزها لك بدقة"}</p>
 
                     <div className="rx-comfort-msg">
-                      <span>نتمنى لك الشفاء العاجل.. صحتك في أمان مع دواك وبدعم صيادلتنا على مدار الساعة 💚</span>
+                      <span>{isEnglish ? "Wishing you a speedy recovery — your health is safe with DAWAK and our pharmacists around the clock 💚" : "نتمنى لك الشفاء العاجل.. صحتك في أمان مع دواك وبدعم صيادلتنا على مدار الساعة 💚"}</span>
                     </div>
 
                     <input
@@ -890,7 +997,7 @@ export default function App() {
                     >
                       <Upload size={17} />
                       <span>
-                        {prescriptionFile ? prescriptionFile.name : "اضغط لاختيار صورة الروشتة أو PDF"}
+                        {prescriptionFile ? prescriptionFile.name : (isEnglish ? "Tap to choose a prescription photo or PDF" : "اضغط لاختيار صورة الروشتة أو PDF")}
                       </span>
                     </label>
                     {prescriptionFile && (
@@ -899,7 +1006,7 @@ export default function App() {
                         onClick={() => setPrescriptionFile(null)}
                         aria-label="حذف الملف"
                       >
-                        حذف الملف ✕
+                        {isEnglish ? "Remove file ✕" : "حذف الملف ✕"}
                       </button>
                     )}
                     <button
@@ -913,7 +1020,7 @@ export default function App() {
                       }}
                     >
                       <Send size={16} />
-                      أرسل الروشتة
+                      {isEnglish ? "Send prescription" : "أرسل الروشتة"}
                     </button>
                   </div>
               </div>
@@ -921,11 +1028,13 @@ export default function App() {
             <InsuranceCard
               isLoggedIn={isLoggedIn}
               onRequireLogin={() => requireLogin()}
+              lang={lang}
             />
           </div>
         </section>
 
         <PromoSlider
+          lang={lang}
           onOpenLocationPicker={() => setShowLocationPicker(true)}
           onBrowsePharmacies={() => navigate("pharmacies")}
           onOpenMonthlyRx={() => {
@@ -941,11 +1050,19 @@ export default function App() {
           <div className="section-heading">
             <div>
               <div className="heading-line"></div>
-              <h2>تسوّق بسهولة</h2>
+              <h2>{isEnglish ? "Easy Shopping" : "تسوّق بسهولة"}</h2>
             </div>
           </div>
           <div className="category-list" role="tablist" aria-label="أقسام المنتجات">
-            {coreCategories.map((cat) => (
+            {coreCategories.map((cat) => {
+              const catLabels = {
+                "الأدوية": isEnglish ? "Medicines" : "الأدوية",
+                "عناية بالبشرة": isEnglish ? "Skin Care" : "عناية بالبشرة",
+                "الفيتامينات": isEnglish ? "Vitamins" : "الفيتامينات",
+                "أجهزة طبية": isEnglish ? "Medical Devices" : "أجهزة طبية",
+                "إسعافات أولية": isEnglish ? "First Aid" : "إسعافات أولية",
+              };
+              return (
               <button
                 key={cat}
                 type="button"
@@ -954,9 +1071,10 @@ export default function App() {
                 className={`category-pill${cat === activeCategory ? " is-active" : ""}`}
                 onClick={() => setActiveCategory(cat)}
               >
-                {cat}
+                {catLabels[cat] || cat}
               </button>
-            ))}
+              );
+            })}
           </div>
 
           <div className="category-products" id="category-products" role="tabpanel" aria-label={activeCategory}>
@@ -966,6 +1084,7 @@ export default function App() {
                   <ProductCard
                     key={p.id}
                     product={p}
+                    lang={lang}
                     onAdd={addToCart}
                     onBook={bookProduct}
                     onOpen={(product) => {
@@ -977,8 +1096,8 @@ export default function App() {
               </div>
             ) : (
               <div className="empty-products">
-                <h3>لا توجد منتجات في هذا القسم حاليًا</h3>
-                <p>جرّب قسمًا آخر من الأقسام بالأعلى.</p>
+                <h3>{isEnglish ? "No products in this category yet" : "لا توجد منتجات في هذا القسم حاليًا"}</h3>
+                <p>{isEnglish ? "Try another category from the list above." : "جرّب قسمًا آخر من الأقسام بالأعلى."}</p>
               </div>
             )}
 
@@ -991,7 +1110,7 @@ export default function App() {
                   navigate("products", null, { categories: [activeCategory] });
                 }}
               >
-                عرض المزيد
+                {isEnglish ? "Show More" : "عرض المزيد"}
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -1002,27 +1121,55 @@ export default function App() {
           <div className="section-heading">
             <div>
               <div className="heading-line"></div>
-              <h2>أدوية الأمراض المزمنة</h2>
-              <span className="product-offer-tag">12 منتجًا</span>
-              <p>علاجك الشهري متوفر بانتظام</p>
+              <h2>{isEnglish ? "Chronic Disease Medications" : "أدوية الأمراض المزمنة"}</h2>
+              <span className="product-offer-tag">12 {isEnglish ? "products" : "منتجًا"}</span>
+              <p>{isEnglish ? "Your monthly treatment, always in stock" : "علاجك الشهري متوفر بانتظام"}</p>
             </div>
-            <button className="product-add-button" onClick={addAllToMonthlyRx}>
-              أضف الكل لروشتتي الشهرية 📅
-            </button>
+            {/* أزرار وضع التحديد المتعدد — في منتصف الهيدر قصاد العنوان، تظهر فقط عند تفعيل الوضع بضغطة مطولة */}
+            {isSelectionMode && (
+              <div
+                className="rx-selection-bar"
+                role="toolbar"
+                aria-label="إضافة المحدد للروشتة الشهرية"
+              >
+                <button
+                  type="button"
+                  className="rx-selection-add"
+                  onClick={addSelectedToMonthlyRx}
+                >
+                  <CalendarDays size={17} />
+                  إضافة المحدد للروشتة الشهرية ({selectedRxCount})
+                </button>
+                <button
+                  type="button"
+                  className="rx-selection-cancel"
+                  onClick={exitSelectionMode}
+                >
+                  إلغاء
+                </button>
+              </div>
+            )}
           </div>
           <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
-            {["الكل", "الضغط والقلب", "السكري", "الكوليسترول", "الغدة الدرقية"].map((f) => (
+            {[
+              { key: "الكل", label: isEnglish ? "All" : "الكل" },
+              { key: "الضغط والقلب", label: isEnglish ? "Blood Pressure & Heart" : "الضغط والقلب" },
+              { key: "السكري", label: isEnglish ? "Diabetes" : "السكري" },
+              { key: "الكوليسترول", label: isEnglish ? "Cholesterol" : "الكوليسترول" },
+              { key: "الغدة الدرقية", label: isEnglish ? "Thyroid" : "الغدة الدرقية" },
+            ].map((f) => (
               <button
-                key={f}
-                onClick={() => setChronicFilter(f)}
-                style={{                  padding: "8px 16px",
+                key={f.key}
+                onClick={() => setChronicFilter(f.key)}
+                style={{
+                  padding: "8px 16px",
                   borderRadius: "999px",
                   border: "1px solid var(--border)",
-                  background: chronicFilter === f ? "var(--accent)" : "transparent",
-                  color: chronicFilter === f ? "#fff" : "var(--text-primary)",
+                  background: chronicFilter === f.key ? "var(--accent)" : "transparent",
+                  color: chronicFilter === f.key ? "#fff" : "var(--text-primary)",
                 }}
               >
-                {f}
+                {f.label}
               </button>
             ))}
           </div>
@@ -1031,8 +1178,13 @@ export default function App() {
               <ProductCard
                 key={p.id}
                 product={p}
+                lang={lang}
                 onAdd={addToCart}
                 onBook={bookProduct}
+                isSelectionMode={isSelectionMode}
+                isSelected={Boolean(selectedRxProducts[p.id])}
+                onSelectToggle={toggleRxSelection}
+                onEnterSelectionMode={enterSelectionMode}
                 originalPrice={p.originalPrice}
                 priceAfterDiscount={p.price}
               />
@@ -1048,7 +1200,7 @@ export default function App() {
                 navigate("products");
               }}
             >
-              عرض المزيد
+              {isEnglish ? "Show More" : "عرض المزيد"}
               <ArrowRight size={16} />
             </button>
           </div>
@@ -1070,14 +1222,14 @@ export default function App() {
         {/* قسم العروض */}
         <section className="products-section">
           <div className="section-heading">
-            <h2>العروض</h2>
+            <h2>{isEnglish ? "Offers" : "العروض"}</h2>
           </div>
           <div className="products-grid products-grid--six">
             {drugs
               .filter((d) => d.category === "العروض")
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
               ))}
           </div>
           <div className="show-more-container">
@@ -1089,26 +1241,26 @@ export default function App() {
                 navigate("products", null, { categories: ["العروض"] });
               }}
             >
-              عرض المزيد
+              {isEnglish ? "Show More" : "عرض المزيد"}
               <ArrowRight size={16} />
             </button>
           </div>
         </section>
 
         {/* البانر الإعلاني للشركات والماركات — أسفل قسم «العروض» مباشرة */}
-        <AdvertiseBanner />
+        <AdvertiseBanner lang={lang} />
 
         {/* قسم المنتجات الأكثر طلباً */}
         <section className="products-section">
           <div className="section-heading">
-            <h2>المنتجات الأكثر طلباً</h2>
+            <h2>{isEnglish ? "Best Sellers" : "المنتجات الأكثر طلباً"}</h2>
           </div>
           <div className="products-grid products-grid--six">
             {drugs
               .filter((d) => d.category === "المنتجات الأكثر طلباً")
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
               ))}
           </div>
           <div className="show-more-container">
@@ -1120,7 +1272,7 @@ export default function App() {
                 navigate("products", null, { categories: ["المنتجات الأكثر طلباً"] });
               }}
             >
-              عرض المزيد
+              {isEnglish ? "Show More" : "عرض المزيد"}
               <ArrowRight size={16} />
             </button>
           </div>
@@ -1129,14 +1281,14 @@ export default function App() {
         {/* قسم المكملات الغذائية */}
         <section className="products-section">
           <div className="section-heading">
-            <h2>المكملات الغذائية</h2>
+            <h2>{isEnglish ? "Dietary Supplements" : "المكملات الغذائية"}</h2>
           </div>
           <div className="products-grid products-grid--six">
             {drugs
               .filter((d) => d.category === "المكملات الغذائية")
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
               ))}
           </div>
           <div className="show-more-container">
@@ -1148,7 +1300,7 @@ export default function App() {
                 navigate("products", null, { categories: ["المكملات الغذائية"] });
               }}
             >
-              عرض المزيد
+              {isEnglish ? "Show More" : "عرض المزيد"}
               <ArrowRight size={16} />
             </button>
           </div>
@@ -1159,15 +1311,15 @@ export default function App() {
           <div className="section-heading beauty-care-heading">
             <div>
               <div className="heading-line"></div>
-              <h2>العناية اليومية والجمال</h2>
+              <h2>{isEnglish ? "Daily Care & Beauty" : "العناية اليومية والجمال"}</h2>
             </div>
           </div>
 
-          <div className="beauty-care-tabs" role="tablist" aria-label="أقسام العناية والجمال">
+          <div className="beauty-care-tabs" role="tablist" aria-label={isEnglish ? "Care & beauty sections" : "أقسام العناية والجمال"}>
             {[
-              { id: "الأساسيات اليومية", label: "الأساسيات اليومية" },
-              { id: "منتجات العناية بالشعر", label: "العناية بالشعر" },
-              { id: "منتجات البشرة الأكثر مبيعاً", label: "منتجات البشرة" },
+              { id: "الأساسيات اليومية", label: isEnglish ? "Daily Essentials" : "الأساسيات اليومية" },
+              { id: "منتجات العناية بالشعر", label: isEnglish ? "Hair Care" : "العناية بالشعر" },
+              { id: "منتجات البشرة الأكثر مبيعاً", label: isEnglish ? "Top Skin Products" : "منتجات البشرة" },
             ].map((tabItem) => (
               <button
                 key={tabItem.id}
@@ -1187,7 +1339,7 @@ export default function App() {
               .filter((d) => d.category === beautyCareTab)
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
               ))}
           </div>
 
@@ -1200,7 +1352,7 @@ export default function App() {
                 navigate("products", null, { categories: [beautyCareTab] });
               }}
             >
-              عرض الكل
+              {isEnglish ? "View All" : "عرض الكل"}
               <ArrowRight size={16} />
             </button>
           </div>
@@ -1343,7 +1495,7 @@ export default function App() {
             style={{ cursor: "pointer" }}
           >
             <img src="/dawak-logo.jpg" alt="شعار دواك" className="brand-logo" />
-            <span style={{ fontWeight: 800 }}>دواك - DAWAK</span>
+            <span style={{ fontWeight: 800 }}>{isEnglish ? "DAWAK Pharmacy" : "دواك - DAWAK"}</span>
           </div>
 
           <div className="nav-links">
@@ -1357,7 +1509,7 @@ export default function App() {
               className={`nav-link${view === "home" ? " is-active" : ""}`}
               aria-current={view === "home" ? "page" : undefined}
             >
-              الرئيسية
+              {isEnglish ? "Home" : "الرئيسية"}
             </a>
             <a
               href="#products"
@@ -1369,7 +1521,7 @@ export default function App() {
               className={`nav-link${["products", "product-details"].includes(view) ? " is-active" : ""}`}
               aria-current={["products", "product-details"].includes(view) ? "page" : undefined}
             >
-              المنتجات
+              {isEnglish ? "Products" : "المنتجات"}
             </a>
 
             <div className={`nav-search${searchOpen ? " is-open" : ""}`}>
@@ -1385,8 +1537,8 @@ export default function App() {
                     handleSearchSubmit(searchQuery);
                   }
                 }}
-                placeholder="بحث عن دواء أو منتج..."
-                aria-label="بحث"
+                placeholder={isEnglish ? "Search for a medicine or product..." : "بحث عن دواء أو منتج..."}
+                aria-label={isEnglish ? "Search" : "بحث"}
               />
               {/* أيقونة البحث الوحيدة داخل الكبسولة (زر الإرسال) */}
               <button
@@ -1401,7 +1553,7 @@ export default function App() {
                 }}
               >
                 <Search size={15} />
-                <span className="nav-search-submit-label">بحث</span>
+                <span className="nav-search-submit-label">{isEnglish ? "Search" : "بحث"}</span>
               </button>
             </div>
 
@@ -1415,7 +1567,7 @@ export default function App() {
               aria-current={view === "consultation" ? "page" : undefined}
             >
               <Stethoscope size={15} />
-              استشارة صيدلي
+              {isEnglish ? "Consult" : "استشارة صيدلي"}
             </a>
             {/* «حجوزاتي» تظهر للمسجّل فقط، و«طلباتي» مثبتة دائمًا */}
             {isLoggedIn && (
@@ -1428,7 +1580,7 @@ export default function App() {
                 className={`nav-link${view === "reservations" ? " is-active" : ""}`}
                 aria-current={view === "reservations" ? "page" : undefined}
               >
-                حجوزاتي
+                {isEnglish ? "My Reservations" : "حجوزاتي"}
               </a>
             )}
             <a
@@ -1440,7 +1592,7 @@ export default function App() {
               className={`nav-orders-link nav-link${view === "orders" ? " is-active" : ""}`}
               aria-current={view === "orders" ? "page" : undefined}
             >
-              <span>طلباتي</span>
+              <span>{isEnglish ? "My Orders" : "طلباتي"}</span>
             </a>
           </div>
 
@@ -1457,14 +1609,17 @@ export default function App() {
               data-count={monthlyRxCount}
             >
               <CalendarDays size={18} />
-              <span>روشتتي الشهرية{monthlyRxCount > 0 ? ` (${monthlyRxCount})` : ""}</span>
+              <span>
+                {isEnglish ? "My Monthly Rx" : "روشتتي الشهرية"}
+                {monthlyRxCount > 0 ? ` (${monthlyRxCount})` : ""}
+              </span>
             </button>
             <button
               type="button"
               className="nav-scan-button"
               onClick={() => setShowScanner(true)}
-              title="صوّر العلبة / الباركود"
-              aria-label="صوّر العلبة أو الباركود"
+              title={isEnglish ? "Scan barcode / package" : "صوّر العلبة / الباركود"}
+              aria-label={isEnglish ? "Scan barcode" : "صوّر العلبة أو الباركود"}
             >
               <ScanBarcode size={18} />
             </button>
@@ -1480,6 +1635,17 @@ export default function App() {
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
               )}
+            </button>
+            {/* زر تبديل اللغة English / العربية — بنفس تصميم أزرار الهيدر */}
+            <button
+              type="button"
+              className="nav-lang-toggle"
+              onClick={toggleLang}
+              title={isEnglish ? "التبديل إلى العربية" : "التبديل إلى الإنجليزية"}
+              aria-label={isEnglish ? "التبديل إلى العربية" : "التبديل إلى الإنجليزية"}
+            >
+              <Globe size={15} />
+              <span>{isEnglish ? "العربية" : "English"}</span>
             </button>
             {/* زر الوضع الليلي/النهاري قبل زر «مسجّل» مباشرة */}
             <button
@@ -1515,6 +1681,7 @@ export default function App() {
         <HowItWorksInlineSection
           open={showInlineGuide}
           scrollTicket={guideScrollTicket}
+          lang={lang}
           onClose={() => setShowInlineGuide(false)}
           onOpenChat={() => setShowSupportChat(true)}
           onStartShopping={() => {
@@ -1531,13 +1698,13 @@ export default function App() {
           }}
         />
 
-        <RateDawakBanner />
+        <RateDawakBanner lang={lang} />
 
         <section className="pharmacy-cta">
           <div className="pharmacy-cta-content">
             <div className="pharmacy-cta-copy">
-              <h2 className="pharmacy-cta-title">انضم إلى شبكة صيدليات دواك</h2>
-              <p className="pharmacy-cta-desc">سجّل صيدليتك الآن وكن جزءًا من أكبر شبكة صيدليات في مصر</p>
+              <h2 className="pharmacy-cta-title">{isEnglish ? "Join the DAWAK pharmacy network" : "انضم إلى شبكة صيدليات دواك"}</h2>
+              <p className="pharmacy-cta-desc">{isEnglish ? "Register your pharmacy now and become part of Egypt's largest pharmacy network" : "سجّل صيدليتك الآن وكن جزءًا من أكبر شبكة صيدليات في مصر"}</p>
             </div>
             <button
               className="pharmacy-cta-btn"
@@ -1546,7 +1713,7 @@ export default function App() {
                 scrollToTop();
               }}
             >
-              <ArrowRight size={16} /> البدء الآن
+              <ArrowRight size={16} /> {isEnglish ? "Get Started" : "البدء الآن"}
             </button>
           </div>
         </section>
@@ -1558,6 +1725,7 @@ export default function App() {
             openWhatsAppMessage("مرحباً فريق دواك، أحتاج للمساعدة من صفحة الدعم الفني")
           }
           supportWhatsAppNumber={supportWhatsAppNumber}
+          lang={lang}
         />
 
         {showLogin && (
@@ -1575,6 +1743,7 @@ export default function App() {
           <MonthlyPrescriptionModal
             phone={userPhone}
             scope={customerId || userPhone || "guest"}
+            lang={lang}
             onClose={() => setShowMonthlyRx(false)}
             onNotice={showToast}
             onRxCountChange={setMonthlyRxCount}
@@ -1592,6 +1761,7 @@ export default function App() {
             }}
           />
         )}
+        {/* شريط التحديد المتعدد العائم — يظهر بمجرد تحديد منتج واحد أو أكثر */}
         {reservingDrug && (
           <ReserveModal
             drug={reservingDrug}
@@ -1652,6 +1822,7 @@ export default function App() {
         />
         <PharmacyChatbot
           phone={userPhone}
+          lang={lang}
           open={showSupportChat}
           onOpenChange={setShowSupportChat}
           onAddToCart={addToCart}

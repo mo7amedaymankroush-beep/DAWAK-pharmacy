@@ -120,7 +120,8 @@ export function AdvertiseModal({ onClose }) {
   );
 }
 
-export default function AdvertiseBanner() {
+export default function AdvertiseBanner({ lang = "ar" }) {
+  const isEnglish = lang === "en";
   const [showModal, setShowModal] = useState(false);
 
   function openAdModal() {
@@ -153,12 +154,12 @@ export default function AdvertiseBanner() {
         onKeyDown={handleCardKeyDown}
       >
         <div className="ad-banner-copy">
-          <span className="ad-banner-badge">شركاء النجاح والماركات ✨</span>
+          <span className="ad-banner-badge">{isEnglish ? "Success partners & brands ✨" : "شركاء النجاح والماركات ✨"}</span>
           <h2 className="ad-banner-title" id="ad-banner-title">
-            أعلن عن منتجاتك وشركتك على دواك 📢
+            {isEnglish ? "Advertise your products and company on DAWAK 📢" : "أعلن عن منتجاتك وشركتك على دواك 📢"}
           </h2>
           <p className="ad-banner-text">
-            وصل بمنتجاتك الطبية ومستحضرات التجميل لآلاف العملاء يومياً.
+            {isEnglish ? "Reach thousands of customers daily with your medical and cosmetic products." : "وصل بمنتجاتك الطبية ومستحضرات التجميل لآلاف العملاء يومياً."}
           </p>
         </div>
 
@@ -172,7 +173,7 @@ export default function AdvertiseBanner() {
             }}
           >
             <Building2 size={17} />
-            أعلن الآن
+            {isEnglish ? "Advertise Now" : "أعلن الآن"}
           </button>
 
           <button
@@ -180,7 +181,7 @@ export default function AdvertiseBanner() {
             className="ad-btn ad-btn--whatsapp"
             onClick={openWhatsApp}
           >
-            واتساب
+            {isEnglish ? "WhatsApp" : "واتساب"}
           </button>
         </div>
       </section>

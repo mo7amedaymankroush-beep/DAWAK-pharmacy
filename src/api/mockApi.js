@@ -77,7 +77,7 @@ async function availabilityOf(drugId, includeUnavailable = false) {
 }
 
 // GET /drugs/search?q=
-// البحث بالاسم أو المادة الفعالة
+// البحث بالاسم أو المادة الفعالة — يدعم العربية والإنجليزية معًا (بحث مزدوج)
 export async function searchDrugs(q) {
   await delay(150);
 
@@ -91,7 +91,11 @@ export async function searchDrugs(q) {
     .filter(
       (drug) =>
         normalize(drug.name).includes(query) ||
-        normalize(drug.activeIngredient).includes(query)
+        normalize(drug.activeIngredient).includes(query) ||
+        // حقول الترجمة الإنجليزية (nameEn / brandEn) للبحث باسم الدواء بالإنجليزي
+        normalize(drug.nameEn || "").includes(query) ||
+        normalize(drug.brandEn || "").includes(query) ||
+        normalize(drug.brand || "").includes(query)
     )
     // المنتج نفسه قد يظهر في أكثر من قسم (مثل العروض والأكثر طلبًا)
     // فنعرض الاقتراح مرة واحدة فقط
