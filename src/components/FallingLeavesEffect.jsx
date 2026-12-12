@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import "./FallingLeavesEffect.css";
 
 const LEAF_PALETTES = [
+  // أوراق خضراء (الوضع النهاري)
   { primary: "#10b981", secondary: "#34d399", vein: "#a7f3d0" },
-  { primary: "#34d399", secondary: "#6ee7b7", vein: "#ecfdf5" },
   { primary: "#059669", secondary: "#10b981", vein: "#6ee7b7" },
-  { primary: "#6ee7b7", secondary: "#34d399", vein: "#065f46" },
+  { primary: "#34d399", secondary: "#6ee7b7", vein: "#ecfdf5" },
+  // أوراق ذهبية (الوضعان النهاري والليلي)
+  { primary: "#f59e0b", secondary: "#fbbf24", vein: "#fef3c7" },
+  { primary: "#d97706", secondary: "#f59e0b", vein: "#fef3c7" },
 ];
 
-const LEAF_COUNT = 34;
-const EFFECT_DURATION_MS = 5000;
+const LEAF_COUNT = 40;
+const EFFECT_DURATION_MS = 3500; // التأثير ممتلئ للشاشة لمدة 3.5 ثانية
+const FADE_OUT_MS = 700; // تلاشٍ سلس بعد المدة
 
 function createLeavesBurst(burstId) {
   return Array.from({ length: LEAF_COUNT }, (_, idx) => {
@@ -20,17 +24,16 @@ function createLeavesBurst(burstId) {
     const leftPercent = Math.min(98, Math.max(1.5, lanePercent + jitter));
 
     const delay = Number((Math.random() * 1.35).toFixed(2));
-    // مدة السقوط + التأخير تبقى داخل نطاق 5 ثوانٍ
     const maxFall = Math.max(2.6, 4.9 - delay);
     const fallDuration = Number((Math.min(maxFall, 3.1 + Math.random() * 1.6)).toFixed(2));
     const swayDuration = Number((1.5 + Math.random() * 1.4).toFixed(2));
 
-    const size = Math.round(20 + Math.random() * 18);
-    const swayX = Math.round(16 + Math.random() * 26);
-    const driftX = Math.round((Math.random() - 0.5) * 90);
-    const rotStart = Math.round(-45 + Math.random() * 35);
-    const rotEnd = Math.round(25 + Math.random() * 55);
-    const opacity = Number((0.78 + Math.random() * 0.2).toFixed(2));
+    const size = Math.round(16 + Math.random() * 26);
+    const swayX = Math.round(14 + Math.random() * 30);
+    const driftX = Math.round((Math.random() - 0.5) * 110);
+    const rotStart = Math.round(-60 + Math.random() * 50);
+    const rotEnd = Math.round(20 + Math.random() * 80);
+    const opacity = Number((0.75 + Math.random() * 0.22).toFixed(2));
     const variant = idx % 2;
 
     return {
@@ -125,26 +128,42 @@ function LeafSvg({ size, variant, palette, uid }) {
 
 export default function FallingLeavesEffect({ burstKey = 0, isDark = false }) {
   const [leaves, setLeaves] = useState([]);
+  const [fading, setFading] = useState(false);
 
+  // يعمل في الوضعين النهاري والليلي (isDark يُحتفظ به للتوافق مع الاستدعاء الحالي)
   useEffect(() => {
-    if (!isDark || burstKey <= 0) {
+    if (!burstKey) {
       setLeaves([]);
+      setFading(false);
       return undefined;
     }
 
     setLeaves(createLeavesBurst(burstKey));
+    setFading(false);
 
-    const timer = window.setTimeout(() => {
-      setLeaves([]);
+    const showTimer = window.setTimeout(() => {
+      setFading(true); // بدء التلاشي السلس بعد 3.5 ثانية
     }, EFFECT_DURATION_MS);
 
-    return () => window.clearTimeout(timer);
-  }, [burstKey, isDark]);
+    const clearTimer = window.setTimeout(() => {
+      setLeaves([]);
+      setFading(false);
+    }, EFFECT_DURATION_MS + FADE_OUT_MS);
 
-  if (!isDark || leaves.length === 0) return null;
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [burstKey]);
+
+  if (leaves.length === 0) return null;
 
   return (
-    <div key={burstKey} className="falling-leaves-overlay" aria-hidden="true">
+    <div
+      key={burstKey}
+      className={`falling-leaves-overlay${fading ? " is-fading" : ""}`}
+      aria-hidden="true"
+    >
       {leaves.map((leaf) => (
         <div
           key={leaf.id}

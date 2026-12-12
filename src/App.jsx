@@ -215,6 +215,7 @@ export default function App() {
     localStorage.setItem("dawak_dark_mode", String(darkMode));
   }, [darkMode]);
 
+
   // تطبيق اللغة على document (اتجاه rtl/ltr و lang) وحفظها عند التبديل
   useEffect(() => {
     applyDocumentLang(lang);
@@ -1091,6 +1092,11 @@ export default function App() {
                       setSelectedProduct(product);
                       navigate("product-details");
                     }}
+                    onViewAlternatives={(product) => {
+                      setSelectedProduct(product);
+                      setView("product-details");
+                      window.location.hash = "#product-details?scrollTo=alternatives";
+                    }}
                   />
                 ))}
               </div>
@@ -1187,6 +1193,11 @@ export default function App() {
                 onEnterSelectionMode={enterSelectionMode}
                 originalPrice={p.originalPrice}
                 priceAfterDiscount={p.price}
+                onViewAlternatives={(product) => {
+                  setSelectedProduct(product);
+                  setView("product-details");
+                  window.location.hash = "#product-details?scrollTo=alternatives";
+                }}
               />
             ))}
           </div>
@@ -1229,7 +1240,18 @@ export default function App() {
               .filter((d) => d.category === "العروض")
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  lang={lang}
+                  onAdd={addToCart}
+                  onBook={bookProduct}
+                  onViewAlternatives={(product) => {
+                    setSelectedProduct(product);
+                    setView("product-details");
+                    window.location.hash = "#product-details?scrollTo=alternatives";
+                  }}
+                />
               ))}
           </div>
           <div className="show-more-container">
@@ -1260,7 +1282,18 @@ export default function App() {
               .filter((d) => d.category === "المنتجات الأكثر طلباً")
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  lang={lang}
+                  onAdd={addToCart}
+                  onBook={bookProduct}
+                  onViewAlternatives={(product) => {
+                    setSelectedProduct(product);
+                    setView("product-details");
+                    window.location.hash = "#product-details?scrollTo=alternatives";
+                  }}
+                />
               ))}
           </div>
           <div className="show-more-container">
@@ -1288,7 +1321,18 @@ export default function App() {
               .filter((d) => d.category === "المكملات الغذائية")
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  lang={lang}
+                  onAdd={addToCart}
+                  onBook={bookProduct}
+                  onViewAlternatives={(product) => {
+                    setSelectedProduct(product);
+                    setView("product-details");
+                    window.location.hash = "#product-details?scrollTo=alternatives";
+                  }}
+                />
               ))}
           </div>
           <div className="show-more-container">
@@ -1339,7 +1383,18 @@ export default function App() {
               .filter((d) => d.category === beautyCareTab)
               .slice(0, 6)
               .map((p) => (
-                <ProductCard key={p.id} product={p} lang={lang} onAdd={addToCart} onBook={bookProduct} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  lang={lang}
+                  onAdd={addToCart}
+                  onBook={bookProduct}
+                  onViewAlternatives={(product) => {
+                    setSelectedProduct(product);
+                    setView("product-details");
+                    window.location.hash = "#product-details?scrollTo=alternatives";
+                  }}
+                />
               ))}
           </div>
 

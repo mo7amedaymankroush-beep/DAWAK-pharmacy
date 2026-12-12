@@ -104,6 +104,8 @@ export default function RateDawakBanner({ customerName, lang = "ar" }) {
   const [comment, setComment] = useState("");
   const [name, setName] = useState("");
   const [justSubmitted, setJustSubmitted] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [editingReview, setEditingReview] = useState(null);
 
   const displayName = name.trim() || customerName || (isEnglish ? "DAWAK Client" : "عميل دواك");
 
@@ -135,6 +137,27 @@ export default function RateDawakBanner({ customerName, lang = "ar" }) {
   function submitRating() {
     if (!stars) return;
 
+    if (editingReview) {
+      const nextRatings = ratings.map((item) =>
+        item.id === editingReview
+          ? { ...item, stars, comment: comment.trim(), name: displayName }
+          : item
+      );
+      setRatings(nextRatings);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextRatings));
+      } catch {
+        /* التخزين غير متاح */
+      }
+      setEditingReview(null);
+      setFormOpen(false);
+      setStars(0);
+      setHoveredStar(0);
+      setComment("");
+      setName("");
+      return;
+    }
+
     const entry = {
       id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
       stars,
@@ -161,6 +184,7 @@ export default function RateDawakBanner({ customerName, lang = "ar" }) {
 
   function closeForm() {
     setFormOpen(false);
+    setEditingReview(null);
     setStars(0);
     setHoveredStar(0);
     setComment("");
@@ -206,10 +230,10 @@ export default function RateDawakBanner({ customerName, lang = "ar" }) {
           </button>
         </div>
 
-        <div className="rate-banner-score" aria-hidden="true">
+        <div className="rate-banner-score">
           <span className="rate-score-number">{average || "—"}</span>
           <span className="rate-score-of">{isEnglish ? "out of 7" : "من 7"}</span>
-          <StarRow filled={Math.round(Number(average))} size={20} />
+          <StarRow filled={Math.round(Number(average))} size={20} onClick={() => setFormOpen(true)} />
           <span className="rate-score-count">{ratings.length} {isEnglish ? "reviews" : "تقييم"}</span>
         </div>
       </div>
@@ -300,29 +324,116 @@ export default function RateDawakBanner({ customerName, lang = "ar" }) {
             {isEnglish ? "Customer reviews" : "آراء عملائنا"}
           </div>
 
-          <div className="rate-reviews-list">
-            {latest.map((item) => (
-              <article className="rate-review" key={item.id}>
-                <div className="rate-review-top">
-                  <span className="rate-review-name">
-                    <UserRound size={13} />
-                    {item.name}
-                  </span>
-
-                  <span className="rate-review-date">
-                    <CalendarDays size={12} />
-                    {formatDate(item.date)}
-                  </span>
-                </div>
-
-                <StarRow filled={item.stars} size={14} />
-
-                {item.comment && (
-                  <p className="rate-review-text">{item.comment}</p>
-                )}
-              </article>
-            ))}
+          {/* Horizontal scroll toggle */}
+          <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8}}>
+            <button
+              type="button"
+              onClick={() => setShowAll(!showAll)}
+              style={{
+                padding: '6px 12px',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                borderRadius: '999px',
+                background: 'rgba(255, 255, 255, 0.2)',
+                color: '#ffffff',
+                fontSize: '11px',
+                fontWeight: 800,
+                cursor: 'pointer',
+                transition: 'background 0.2s',
+              }}
+            >
+              {showAll ? "طي التعليقات" : "عرض كل التعليقات"}
+              
+            </button>
           </div>
+
+          {/* Reviews in horizontal scroll or grid based on showAll */}
+          {showAll ? (
+            <div className="rate-reviews-list-expanded">
+              {ratings.map((item) => (
+                <article className="rate-review" key={item.id}>
+                  <div className="rate-review-top">
+                    <span className="rate-review-name">
+                      <UserRound size={13} />
+                      {item.name}
+                    </span>
+
+                    <span className="rate-review-date">
+                      <CalendarDays size={12} />
+                      {formatDate(item.date)}
+                    </span>
+                  </div>
+
+                  <StarRow filled={item.stars} size={14} />
+
+                  {item.comment && (
+                    <>
+                      <p className="rate-review-text">{item.comment}</p>
+                      <div className="rate-review-footer">
+                        <button
+                          type="button"
+                          className="rate-review-edit-link"
+                          onClick={() => {
+                            setFormOpen(true);
+                            setStars(item.stars);
+                            setComment(item.comment);
+                            setName(item.name);
+                            setEditingReview(item.id);
+                          }}
+                        >
+                          <PenLine size={12} />
+                          {isEnglish ? "Edit" : "تعديل"}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rate-reviews-horizontal">
+              {ratings
+                .sort((a, b) => b.date - a.date)
+                .map((item) => (
+                  <article className="rate-review" key={item.id}>
+                    <div className="rate-review-top">
+                      <span className="rate-review-name">
+                        <UserRound size={13} />
+                        {item.name}
+                      </span>
+
+                      <span className="rate-review-date">
+                        <CalendarDays size={12} />
+                        {formatDate(item.date)}
+                      </span>
+                    </div>
+
+                    <StarRow filled={item.stars} size={14} />
+
+                    {item.comment && (
+                      <>
+                        <p className="rate-review-text">{item.comment}</p>
+                        <div className="rate-review-footer">
+                          <button
+                            type="button"
+                            className="rate-review-edit-link"
+                            onClick={() => {
+                              setFormOpen(true);
+                              setStars(item.stars);
+                              setComment(item.comment);
+                              setName(item.name);
+                              setEditingReview(item.id);
+                            }}
+                          >
+                            <PenLine size={12} />
+                            {isEnglish ? "Edit" : "تعديل"}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </article>
+                ))}
+            </div>
+          )}
         </div>
       )}
     </section>

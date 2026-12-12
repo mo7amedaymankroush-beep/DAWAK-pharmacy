@@ -90,6 +90,26 @@ export default function ProductDetailsPage({
     };
   }, [product.id]);
 
+  // تمرير سلس إلى قسم "بدائل متاحة بنفس المادة الفعالة" عند opening من زر "البديل" في الكارت
+  useEffect(() => {
+    const handleScroll = () => {
+      try {
+        const hash = window.location.hash;
+        const queryString = hash.split("?")[1] || "";
+        const params = new URLSearchParams(queryString);
+        if (params.get("scrollTo") === "alternatives") {
+          const el = document.getElementById("pd-alternatives");
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth" });
+          }
+        }
+      } catch {
+        /* تجاهل أخطاء تحليل الرابط */
+      }
+    };
+    handleScroll();
+  }, []);
+
   return (
     <main className="product-details-page" style={pageStyle}>
       <div className="product-details-container" style={containerStyle}>
@@ -332,7 +352,7 @@ export default function ProductDetailsPage({
 
         {/* قسم البدائل المتاحة بنفس المادة الفعالة */}
         {alternatives.length > 0 && (
-          <section className="pd-alternatives-section">
+          <section className="pd-alternatives-section" id="pd-alternatives">
             <h2 className="section-title" style={sectionTitleStyle}>
               <RefreshCw size={16} /> بدائل متاحة بنفس المادة الفعالة
             </h2>

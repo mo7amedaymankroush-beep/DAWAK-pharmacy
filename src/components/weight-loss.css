@@ -10,9 +10,9 @@
   padding: 34px clamp(18px, 3vw, 44px);
   border-radius: 20px;
   color: #fff;
-  background: linear-gradient(270deg, #2a2a2a 0%, #333333 100%);
-  border: 1px solid rgba(176, 141, 86, 0.14);
-  box-shadow: 0 20px 50px rgba(176, 141, 86, 0.24);
+  background: linear-gradient(135deg, #09152B 0%, #11264D 50%, #064E3B 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.35) !important;
+  box-shadow: 0 20px 50px rgba(6, 78, 59, 0.25);
   overflow: hidden;
   font: inherit;
   text-align: start;

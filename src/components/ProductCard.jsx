@@ -1,25 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import {
   CalendarPlus,
   Plus,
-  Lightbulb,
-  Bell,
-  BellRing,
   Stethoscope,
 } from "lucide-react";
 import { drugs } from "../data/drugs";
 import { useToast } from "./ToastProvider";
-import {
-  isAlertActive,
-  saveStockAlert,
-  removeStockAlert,
-  subscribeStockAlerts,
-} from "../utils/stockAlerts";
+import { saveStockAlert } from "../utils/stockAlerts";
 import { getIndication } from "../utils/productIndication";
 import {
   readSession as readCustomerSession,
   requestCustomerLogin,
 } from "../api/customerApi";
+import { createProductReservation } from "../api/mockApi";
+import { getSessionPhone } from "../api/sessionApi";
 import money from "../utils/money";
 import { t } from "../i18n/translations";
 
@@ -41,6 +35,7 @@ export default function ProductCard({
   onAdd,
   onBook,
   onShowAlternatives,
+  onViewAlternatives,
   chronicCategory,
   originalPrice,
   priceAfterDiscount,
@@ -95,16 +90,11 @@ export default function ProductCard({
     product.detail || `${product.strength || ""} ${product.form || ""}`.trim();
   const isOutOfStock = product.inStock === false;
   const imageSrc = product.image || `/images/clean/${product.id}.jpg`;
-  const [alertActive, setAlertActive] = useState(() =>
-    isAlertActive(product.id),
-  );
   const toast = useToast();
-
-  // مزامنة حالة الجرس مع أي تغيير (من بطاقة أخرى أو من صفحة «حجوزاتي»)
-  useEffect(() => {
-    setAlertActive(isAlertActive(product.id));
-    return subscribeStockAlerts(() => setAlertActive(isAlertActive(product.id)));
-  }, [product.id]);
+  // ظهور بطاقة طلب تفعيل التنبيهات مباشرة بعد حجز منتج غير متوفر
+  const [showAlertPrompt, setShowAlertPrompt] = useState(false);
+  // إشعار सफल الحجز في أسفل الشاشة (Bottom-Right Toast)
+  const [showBookingToast, setShowBookingToast] = useState(false);
 
   // دواعي الاستعمال / الاستخدام الطبي — تُعرض كشارة واضحة
   const indication = product.indication || getIndication(product);
@@ -133,21 +123,51 @@ export default function ProductCard({
     <span className="product-price">{money(product.price)}</span>
   );
 
-  // تفعيل/إلغاء إشعار التوفر من زر الجرس
-  function toggleAlert(event) {
+  // حجز منتج غير متوفر مباشرة (بدون فتح نافذة الحجز ReserveModal)
+  // ثم عرض إشعار النجاح في أسفل اليمين + بطاقة طلب تفعيل التنبيهات في منتصف الشاشة
+  function handleBookClick(event) {
     event.stopPropagation();
-    if (alertActive) {
-      removeStockAlert(product.id);
-      setAlertActive(false);
-      toast("تم إلغاء تنبيه توفر المنتج 🔕");
+    if (isSelectionMode && typeof onSelectToggle === "function") {
+      onSelectToggle(product.id);
       return;
     }
+    const session = readCustomerSession();
+    if (!session?.customerId) {
+      requestCustomerLogin();
+      return;
+    }
+    const phone = session.phone || getSessionPhone() || "";
+    if (!phone) {
+      requestCustomerLogin();
+      return;
+    }
+    createProductReservation({
+      drugId: product.id,
+      phone,
+      alertMethod: "whatsapp",
+    })
+      .then(() => {
+        setShowBookingToast(true);
+        setShowAlertPrompt(true);
+      })
+      .catch((err) => {
+        toast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
+      });
+  }
+
+  // تفعيل إشعار التوفر لهذا المنتج وحفظه في stockAlerts ليظهر في «إشعارات التوفر» بـ «حجوزاتي»
+  function handleEnableAlert() {
     saveStockAlert({ drug: product });
-    setAlertActive(true);
-    toast("تم تفعيل إشعارات للمنتج، حين توفره ستتلقى رسالة 🔔");
+    setShowAlertPrompt(false);
+    toast(tr("alertsEnabled"));
+  }
+
+  function handlePromptLater() {
+    setShowAlertPrompt(false);
   }
 
   return (
+    <div>
     <article
       className={`product-card select-none${isSelectionMode ? " is-in-selection" : ""}${isSelected ? " is-selected" : ""}`}
     >
@@ -202,22 +222,9 @@ export default function ProductCard({
           />
         </div>
 
-        <span className="product-info">
-          {product.isOffer && <span className="product-offer-tag">{tr("offerTag")}</span>}
-
+        <div className="product-info">
           {/* 1) اسم المنتج */}
           <strong className="product-name" dir="auto">{displayName}</strong>
-          <span className="product-brand" dir="auto">{displayBrand}</span>
-
-          {/* 2) الاستخدام الطبي / دواعي الاستعمال */}
-          {indication && (
-            <span className="product-indication" title="دواعي الاستعمال" dir="auto">
-              <Stethoscope size={12} aria-hidden="true" />
-              <bdi>{indication}</bdi>
-            </span>
-          )}
-
-          <span className="product-spec" dir="auto"><bdi>{spec}</bdi></span>
 
           {/* شارة المادة الفعالة */}
           {product.activeIngredient &&
@@ -227,19 +234,21 @@ export default function ProductCard({
               </span>
             )}
 
+          {/* 2) الاستخدام الطبي / دواعي الاستعمال */}
+          {indication && (
+            <span className="product-indication" title="دواعي الاستعمال" dir="auto">
+              <Stethoscope size={12} aria-hidden="true" />
+              <bdi>{indication}</bdi>
+            </span>
+          )}
+
+          {/* الماركة */}
+          <span className="product-brand" dir="auto">{displayBrand}</span>
+
           {isOutOfStock && (
             <span className="product-stock-tag">{tr("outOfStockTag")}</span>
           )}
-
-          {discountBadge}
-
-          {/* وهمي: يحتفظ بمساحة شارة التوفر حتى يتساوى ارتفاع البطاقتين */}
-          {!isOutOfStock && !discountBadge && (
-            <span className="product-stock-tag-placeholder" aria-hidden="true">
-              &nbsp;
-            </span>
-          )}
-        </span>
+        </div>
       </div>
 
       {/* منطقة الأزرار السفلية: ثابتة في الأسفل وبنفس الارتفاع في كل البطاقات */}
@@ -270,61 +279,211 @@ export default function ProductCard({
               className="product-book-button"
               type="button"
               aria-label={`احجز ${product.name}`}
-              onClick={(event) => {
-                event.stopPropagation();
-                if (onBook) {
-                  onBook(product);
-                } else {
-                  const session = readCustomerSession();
-                  if (!session?.customerId) {
-                    requestCustomerLogin();
-                    return;
-                  }
-                }
-              }}
+              onClick={handleBookClick}
             >
               <CalendarPlus size={16} /> {tr("book")}
             </button>
 
             <button
-              className={`product-bell-button${alertActive ? " is-active" : ""}`}
+              className="product-alternative-button"
               type="button"
-              aria-pressed={alertActive}
+              disabled={alternatives.length === 0}
               aria-label={
-                alertActive
-                  ? `إلغاء تنبيه التوفر لـ ${product.name}`
-                  : `تفعيل إشعار التوفر لـ ${product.name}`
+                alternatives.length > 0
+                  ? `عرض البدائل المتاحة لـ ${product.name}`
+                  : tr("noAlternatives")
               }
-              title={alertActive ? "إشعار التوفر مفعّل" : "بلغني عند التوفر"}
-              onClick={toggleAlert}
+              title={
+                alternatives.length > 0
+                  ? `عرض البدائل المتاحة لـ ${product.name} (${alternatives.length})`
+                  : tr("noAlternatives")
+              }
+              onClick={(event) => {
+                event.stopPropagation();
+                if (alternatives.length === 0) {
+                  toast(tr("noAlternatives"));
+                  return;
+                }
+                if (onViewAlternatives) {
+                  onViewAlternatives(product);
+                  return;
+                }
+                onShowAlternatives?.(product, alternatives);
+              }}
             >
-              {alertActive ? <BellRing size={17} /> : <Bell size={17} />}
-              <span className="product-bell-label">
-                {alertActive ? tr("bellActive") : tr("bellAlert")}
-              </span>
+              {tr("alternative")}
             </button>
           </div>
         )}
 
-        {isOutOfStock && (
-          <button
-            className="product-alternatives-button"
-            type="button"
-            disabled={alternatives.length === 0}
-            aria-hidden={alternatives.length === 0}
-            tabIndex={alternatives.length === 0 ? -1 : 0}
-            aria-label={`عرض البدائل المتاحة لـ ${product.name}`}
-            onClick={() => onShowAlternatives?.(product, alternatives)}
-          >
-            {alternatives.length > 0 && (
-              <>
-                <Lightbulb size={16} />
-                💡 عرض البدائل المتاحة ({alternatives.length})
-              </>
-            )}
-          </button>
-        )}
       </div>
     </article>
+
+    {/* إشعار نجاح الحجز — منبثق من أسفل اليمين (Bottom-Right Toast) */}
+    {showBookingToast && (
+      <div
+        className="booking-success-toast"
+        role="status"
+        aria-live="polite"
+        style={{
+          position: "fixed",
+          bottom: 24,
+          right: 24,
+          zIndex: 9999,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-end",
+          gap: 10,
+          pointerEvents: "auto",
+        }}
+      >
+        <div
+          className="booking-toast-card"
+          style={{
+            background: "#fff",
+            border: "1px solid #dcebe6",
+            borderRadius: 12,
+            padding: "16px 18px",
+            boxShadow: "0 8px 24px rgba(18,61,56,0.12)",
+            minWidth: 260,
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            fontFamily: ' "Cairo", "Inter", sans-serif ',
+          }}
+        >
+          <p
+            className="booking-toast-message"
+            style={{
+              margin: 0,
+              fontSize: 15,
+              fontWeight: 700,
+              color: "#123d38",
+              textAlign: "right",
+            }}
+          >
+            {tr("bookedSuccess")}
+          </p>
+          <button
+            type="button"
+            className="booking-toast-btn"
+            style={{
+              background: "#123d38",
+              color: "#fff",
+              border: "none",
+              borderRadius: 8,
+              padding: "8px 14px",
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: "pointer",
+              alignSelf: "flex-start",
+              fontFamily: ' "Cairo", "Inter", sans-serif ',
+            }}
+            onClick={() => {
+              setShowBookingToast(false);
+              window.location.hash = "#reservations";
+            }}
+          >
+            {tr("goToReservations")}
+          </button>
+        </div>
+      </div>
+    )}
+
+    {/* بطاقة طلب تفعيل التنبيهات — منبثقة مستقلة في منتصف الشاشة */}
+    {showAlertPrompt && (
+      <div
+        className="alert-prompt-overlay"
+        onClick={handlePromptLater}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 10000,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(18,61,56,0.35)",
+          backdropFilter: "blur(4px)",
+        }}
+      >
+        <div
+          className="alert-prompt-card"
+          onClick={(event) => event.stopPropagation()}
+          style={{
+            background:
+              "linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)",
+            border: "1.5px solid #F59E0B",
+            borderRadius: 16,
+            padding: "24px 28px",
+            boxShadow: "0 10px 30px rgba(18,61,56,0.18)",
+            textAlign: "center",
+            maxWidth: 340,
+            width: "90%",
+            fontFamily: ' "Cairo", "Inter", sans-serif ',
+          }}
+        >
+          <p
+            id="product-alert-title"
+            className="alert-prompt-message"
+            style={{
+              margin: "0 0 20px 0",
+              fontSize: 16,
+              fontWeight: 800,
+              color: "#7a4a00",
+              lineHeight: 1.5,
+            }}
+          >
+            {tr("enableAlertsTitle")}
+          </p>
+          <div className="alert-prompt-actions" style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+            <button
+              type="button"
+              className="alert-prompt-activate"
+              style={{
+                background: "#F59E0B",
+                color: "#fff",
+                border: "none",
+                borderRadius: 10,
+                padding: "10px 20px",
+                fontSize: 15,
+                fontWeight: 800,
+                cursor: "pointer",
+                flex: 1,
+                fontFamily: ' "Cairo", "Inter", sans-serif ',
+              }}
+              onClick={(event) => {
+                event.stopPropagation();
+                handleEnableAlert();
+              }}
+            >
+              {tr("enableAlertsActivate")}
+            </button>
+            <button
+              type="button"
+              className="alert-prompt-later"
+              style={{
+                background: "transparent",
+                color: "#7a4a00",
+                border: "1.5px solid #F59E0B",
+                borderRadius: 10,
+                padding: "10px 20px",
+                fontSize: 15,
+                fontWeight: 800,
+                cursor: "pointer",
+                flex: 1,
+                fontFamily: ' "Cairo", "Inter", sans-serif ',
+              }}
+              onClick={(event) => {
+                event.stopPropagation();
+                handlePromptLater();
+              }}
+            >
+              {tr("enableAlertsLater")}
+            </button>
+          </div>
+        </div>
+      </div>
+      )}
+    </div>
   );
 }

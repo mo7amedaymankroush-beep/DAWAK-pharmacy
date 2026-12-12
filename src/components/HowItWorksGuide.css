@@ -24,7 +24,8 @@
 /* 2. مرساة الزر: تحمل الموقع والحركة الانتقالية الناعمة */
 .how-it-works-guide-anchor {
   position: fixed;
-  z-index: 909;
+  /* قيمة عالية لضمان ظهور الزر فوق جميع الطبقات العائمة وعدم إخفائه */
+  z-index: 1010;
   width: 54px;
   height: 54px;
   pointer-events: none;

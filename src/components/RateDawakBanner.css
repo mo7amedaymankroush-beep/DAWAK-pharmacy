@@ -94,6 +94,8 @@
 
 /* لوحة المتوسط — مدمجة */
 .rate-banner-score {
+  margin: 0 auto;
+  text-align: center;
   display: grid;
   justify-items: center;
   gap: 2px;
@@ -104,6 +106,10 @@
   background: #ffffff !important;
   box-shadow: none;
   flex-shrink: 0;
+}
+
+.rate-banner-score[aria-hidden="true"] {
+  display: none;
 }
 
 .rate-score-number {
@@ -468,6 +474,36 @@
   line-height: 1.7;
 }
 
+.rate-review-footer {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(122, 88, 33, 0.2);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rate-review-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rate-review-edit-link:hover {
+  background: #fde68a;
+  border-color: #d97706;
+  color: #92400e;
+  transform: translateY(-1px);
+}
+
 /* --- التجاوب --- */
 @media (max-width: 900px) {
   .rate-banner {
@@ -506,5 +542,253 @@
   }
 }
 
+/* Reviews horizontal 4 cards per row */
+.rate-reviews-horizontal {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 12px !important;
+  padding-bottom: 8px !important;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rate-reviews-horizontal .rate-review {
+  flex: 0 0 calc(25% - 9px) !important;
+  min-width: 220px !important;
+  max-width: 260px !important;
+  flex-shrink: 0;
+}
+
+/* Expanded grid view - 4 columns */
+.rate-reviews-list-expanded {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+/* Scrolled list - single column */
+.rate-reviews-list-scrolled {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 12px !important;
+  padding-bottom: 8px !important;
+  overflow-y: auto;
+  max-height: 200px;
+}
+.rate-reviews-list-scrolled .rate-review {
+  flex: 0 0 calc(25% - 9px) !important;
+  min-width: 220px !important;
+  max-width: 260px !important;
+  flex-shrink: 0;
+}
 
 
+
+/* ===== Modifications for horizontal reviews + edit functionality ===== */
+
+/* Horizontal scroll container */
+.rate-reviews-horizontal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  overflow-y: auto;
+overflow-x: hidden;
+  max-height: 200px;
+}
+
+/* Review card in horizontal mode */
+.rate-review-horizontal {
+  min-width: 280px;
+  flex: 0 0 auto;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  background: #ffffff;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  margin-right: 12px;
+}
+
+.rate-review-horizontal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(255, 255, 255, 0.2);
+}
+
+/* Edit button on reviews */
+.rate-review-edit-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: transparent;
+  color: #6b7a74;
+  cursor: pointer;
+  fontSize: 14px;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s;
+  zIndex: 10;
+}
+
+.rate-review-edit-btn:hover {
+  color: #d99b26;
+}
+
+/* Small cancel button */
+.rate-cancel-small {
+  padding: '4px 12px',
+  border: '1px solid rgba(255, 255, 255, 0.3)',
+  borderRadius: 11px,
+  background: '#ffffff',
+  color: '#4a3512',
+  font: 'inherit',
+  fontSize: '11px',
+  cursor: 'pointer',
+}
+
+/* Small submit button */
+.rate-submit-small {
+  padding: '4px 12px',
+  border: '1px solid rgba(255, 255, 255, 0.3)',
+  borderRadius: 11px,
+  background: '#ffffff',
+  color: '#7a5821',
+  font: 'inherit',
+  fontSize: '11px',
+  cursor: 'pointer',
+}
+
+/* Edit comment form */
+.rate-review-edit-form {
+  width: '100%';
+  padding: '8px 12px';
+  border: '1px solid rgba(255, 255, 255, 0.3)',
+  borderRadius: 11px,
+  background: '#ffffff',
+  color: '#4a3512',
+  font: 'inherit',
+  fontSize: '13px',
+  lineHeight: '1.8',
+  marginTop: '8px',
+  resize: 'vertical',
+}
+
+/* Edit footer */
+.rate-review-edit-footer {
+  display: 'flex',
+  gap: '8px',
+  marginTop: '8px',
+}
+
+/* Expanded reviews list */
+.rate-reviews-list-expanded {
+  /* already handled by showAll state */
+}
+
+/* Scrolled reviews list */
+.rate-reviews-list-scrolled {
+  /* already handled by scrolled state */
+}
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  max-height: 200px;
+}
+
+/* Review card in horizontal mode */
+.rate-review-horizontal {
+  min-width: 280px;
+  flex: 0 0 auto;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  background: #ffffff;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  margin-right: 12px;
+}
+
+.rate-review-horizontal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(255, 255, 255, 0.2);
+}
+
+/* Edit button on reviews */
+.rate-review-edit-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: #6b7a74;
+  cursor: pointer;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.rate-review-edit-btn:hover {
+  color: #d99b26;
+}
+
+/* Stars center alignment */
+.rate-stars-center {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+
+/* Enhanced star interactive */
+.rate-star-enhanced {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: rgba(24, 37, 29, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.rate-star-enhanced:hover {
+  transform: translateY(-3px) scale(1.15);
+  color: #f59e0b !important;
+}
+
+.rate-star-enhanced:active {
+  transform: scale(0.95);
+}
+
+.rate-star-enhanced.is-active {
+  color: #f59e0b !important;
+}
+
+.rate-star-enhanced.is-active svg {
+  fill: #f59e0b !important;
+}
+
+/* Combined horizontal review styles */
+.rate-reviews-horizontal,
+.rate-reviews-list-scrolled {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 12px !important;
+  padding-bottom: 8px !important;
+}
+.rate-reviews-horizontal .rate-review,
+.rate-reviews-list-scrolled .rate-review {
+  flex: 0 0 calc(25% - 9px) !important;
+  min-width: 220px !important;
+  max-width: 260px !important;
+  flex-shrink: 0;
+}

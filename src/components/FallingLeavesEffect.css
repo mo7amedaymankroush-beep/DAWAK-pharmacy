@@ -1,4 +1,4 @@
-/* FallingLeavesEffect.css — تأثير تساقط أوراق الشجر الخضراء في الوضع الليلي */
+/* FallingLeavesEffect.css — تأثير أوراق الشجر المتساقطة (الوضعان النهاري والليلي) */
 
 .falling-leaves-overlay {
   position: fixed;
@@ -7,19 +7,11 @@
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  animation: fallingLeavesFadeWindow 5s ease-out forwards;
+  transition: opacity 700ms ease-out;
 }
 
-@keyframes fallingLeavesFadeWindow {
-  0% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+.falling-leaves-overlay.is-fading {
+  opacity: 0;
 }
 
 .falling-leaf-wrap {
@@ -38,7 +30,7 @@
 
 .falling-leaf-svg {
   display: block;
-  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.42));
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.35));
 }
 
 @keyframes fallingLeafDrop {
