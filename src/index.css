@@ -2277,85 +2277,153 @@ html[dir="ltr"] .promo-slider {
   cursor: not-allowed;
 }
 
-/* بطاقة طلب تفعيل إشعارات التوفر — برتقالية/صفراء دافئة تظهر فوق كارت المنتج */
-.product-alert-prompt {
-  position: absolute;
+/* إشعار تفعيل التنبيهات: كارت عائم كبير في مركز الشاشة بلا تعتيم أو بلور */
+.booking-notification-prompt {
+  position: fixed;
   inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: rgba(18, 61, 56, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  animation: promptBackdropIn .2s ease both;
+  z-index: 10120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+  font-family: "Cairo", "Inter", sans-serif;
 }
 
-.product-alert-prompt-card {
-  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-  border: 1.5px solid #F59E0B;
-  color: #92400E;
-  padding: 16px 18px;
-  border-radius: 12px;
-  width: min(270px, 90%);
-  max-width: 270px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+.booking-notification-prompt-card {
+  width: min(94vw, 560px);
+  padding: 30px 34px;
+  border: 2px solid #f59e0b;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: #92400e;
+  box-shadow: 0 18px 48px rgba(18, 61, 56, 0.22);
   text-align: center;
-  animation: promptCardIn .24s ease both;
+  pointer-events: auto;
+  animation: booking-notification-in .24s ease both;
 }
 
-.product-alert-prompt-message {
-  margin: 0 0 14px;
-  font-size: 13.5px;
+.booking-notification-prompt-message {
+  margin: 0 0 22px;
+  font-size: clamp(19px, 2.5vw, 23px);
   font-weight: 800;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
-.product-alert-prompt-actions {
+.booking-notification-prompt-actions {
   display: flex;
-  gap: 8px;
+  gap: 14px;
 }
 
-.product-alert-prompt-actions button {
+.booking-notification-prompt-actions button {
   flex: 1;
+  min-height: 54px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
+  padding: 12px 18px;
   font: inherit;
+  font-size: 16px;
   font-weight: 800;
-  font-size: 12.5px;
-  padding: 8px 0;
   cursor: pointer;
-  transition: opacity .15s, filter .15s, transform .1s;
+  transition: transform .18s ease, filter .18s ease;
 }
 
-.product-alert-prompt-activate {
-  background: #F59E0B;
-  color: #ffffff;
+.booking-notification-prompt-actions button:hover {
+  transform: translateY(-2px);
+  filter: brightness(.97);
 }
 
-.product-alert-prompt-activate:hover {
-  background: #b45309;
-  filter: brightness(1.05);
+.booking-notification-activate {
+  background: #f59e0b;
+  color: #fff;
 }
 
-.product-alert-prompt-later {
-  background: rgba(255, 255, 255, 0.75);
-  color: #92400E;
+.booking-notification-later {
+  border: 1.5px solid #f59e0b !important;
+  background: rgba(255, 255, 255, .8);
+  color: #92400e;
 }
 
-.product-alert-prompt-later:hover {
-  background: rgba(255, 255, 255, 0.9);
+/* إشعار النجاح يبدأ أسفل اليمين، ثم يستقر في المركز بعد اختفاء التنبيه */
+.booking-success-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10110;
+  width: min(94vw, 560px);
+  pointer-events: auto;
+  font-family: "Cairo", "Inter", sans-serif;
+  transition: all 1.5s ease-in-out;
 }
 
-@keyframes promptBackdropIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.booking-success-toast-waiting {
+  top: auto;
+  left: auto;
+  right: 24px;
+  bottom: 24px;
+  transform: translate(0, 0);
 }
 
-@keyframes promptCardIn {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+.booking-success-toast-arrived,
+.booking-success-toast-top {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.booking-toast-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 32px;
+  border: 1px solid #dcebe6;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(18, 61, 56, .22);
+  text-align: center;
+}
+
+.booking-toast-message {
+  margin: 0;
+  color: #123d38;
+  font-size: clamp(20px, 2.6vw, 25px);
+  font-weight: 800;
+}
+
+.booking-toast-btn {
+  align-self: center;
+  min-height: 54px;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 24px;
+  background: #123d38;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+
+.booking-toast-btn:hover {
+  background: #075e50;
+  transform: translateY(-2px);
+}
+
+@keyframes booking-notification-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .booking-notification-prompt-card { padding: 24px 20px; }
+  .booking-notification-prompt-actions { gap: 10px; }
+  .booking-notification-prompt-actions button { min-height: 50px; padding: 10px 8px; font-size: 14px; }
+  .booking-success-toast-waiting { right: 12px; bottom: 12px; }
+  .booking-toast-card { padding: 24px 20px; }
+  .booking-toast-btn { width: 100%; }
 }
 
 
@@ -2573,7 +2641,7 @@ main[data-theme="dark"],
 .dark body,
 .dark .app-shell,
 .dark main {
-  background: linear-gradient(270deg, #0D1F3C 0%, #1B3A6B 55%, #234B8A 100%) !important;
+  background: #131C31 !important;
   background-attachment: fixed !important;
 }
 
@@ -3178,8 +3246,14 @@ html.theme-fading .navbar {
   border-color: rgba(239, 68, 68, 0.32);
 }
 
+/* إشعار تفعيل التنبيهات يظهر أعلى منتصف الشاشة لتمييزه دون إخفائه خلف تنبيه الحجز */
+.toast[data-placement="top-center"] {
+  align-items: flex-start;
+  padding-top: max(24px, env(safe-area-inset-top));
+}
+
 /* إشعارات الخطأ تظهر أسفل الشاشة حتى لا تحجب الحقول/خانات الرمز خلفها */
-.toast[data-tone="error"] {
+.toast[data-tone="error"]:not([data-placement="top-center"]) {
   align-items: flex-end;
   padding-bottom: 40px;
 }
@@ -3777,9 +3851,9 @@ html.theme-fading .navbar {
 body.dark-mode .product-card,
 body.dark-mode .chronic-card,
 body.dark-mode .weight-card {
-  background: linear-gradient(145deg, #1A243D 0%, #111827 100%) !important;
-  border: 1px solid #263354 !important;
-  box-shadow: 0 10px 25px rgba(2, 6, 23, 0.45) !important;
+  background: #1D2B48 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.25) !important;
   color: #f8fafc !important;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease !important;
 }
@@ -4208,44 +4282,158 @@ main[data-theme="dark"],
   background: #162945 !important;
   border: 1px solid rgba(148, 163, 184, 0.18) !important;
 }
-/* 1. توحيد جميع الكونتينرات والسكاشن بتدرج كحلي (غامق من اليمين وفاتح من اليسار) في الوضع الليلي */
+/* =========================================================
+   ألوان أقسام وكروت المنتجات في الوضع الليلي
+   ========================================================= */
 [data-theme="dark"] #easy-shopping-section,
 .dark-mode #easy-shopping-section,
+.dark #easy-shopping-section,
 [data-theme="dark"] .categories-section,
 .dark-mode .categories-section,
+.dark .categories-section,
 [data-theme="dark"] .products-section,
 .dark-mode .products-section,
+.dark .products-section,
 [data-theme="dark"] .wl-section,
 .dark-mode .wl-section,
+.dark .wl-section,
 [data-theme="dark"] .products-main-content,
-.dark-mode .products-main-content {
-  background: linear-gradient(270deg, #09152B 0%, #11264D 55%, #1A3A73 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.16) !important;
-  border-radius: 24px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+.dark-mode .products-main-content,
+.dark .products-main-content,
+[data-theme="dark"] .products-grid-container,
+.dark-mode .products-grid-container,
+.dark .products-grid-container,
+[data-theme="dark"] .products-container,
+.dark-mode .products-container,
+.dark .products-container,
+[data-theme="dark"] .products-layout,
+.dark-mode .products-layout,
+.dark .products-layout,
+[data-theme="dark"] main > section,
+.dark-mode main > section,
+.dark main > section,
+[data-theme="dark"] .beauty-care-section,
+.dark-mode .beauty-care-section,
+.dark .beauty-care-section {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-
-/* 2. رش الأربع ألوان (أخضر فاتح وغامق + كحلي فاتح وغامق) كإضاءات منفصلة على كارت المنتج */
 [data-theme="dark"] .product-card,
-.dark-mode .product-card {
-  background-color: #0B162C !important; /* أساس كحلي غامق */
-  background-image: 
-    radial-gradient(circle at 12% 15%, rgba(52, 211, 153, 0.28) 0%, transparent 45%), /* رشّة أخضر فاتح فوق شمال */
-    radial-gradient(circle at 88% 20%, rgba(29, 78, 216, 0.42) 0%, transparent 50%),  /* رشّة كحلي فاتح فوق يمين */
-    radial-gradient(circle at 85% 88%, rgba(6, 78, 59, 0.55) 0%, transparent 52%),   /* رشّة أخضر غامق تحت يمين */
-    radial-gradient(circle at 15% 85%, rgba(13, 31, 60, 0.9) 0%, transparent 55%)    /* عمق كحلي غامق تحت شمال */
-    !important;
-  border: 1px solid rgba(52, 211, 153, 0.28) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+[data-theme="dark"] .chronic-card,
+[data-theme="dark"] .weight-card,
+.dark-mode .product-card,
+.dark-mode .chronic-card,
+.dark-mode .weight-card,
+.dark .product-card,
+.dark .chronic-card,
+.dark .weight-card,
+body.dark-mode .product-card,
+body.dark-mode .chronic-card,
+body.dark-mode .weight-card {
+  background: #1D2B48 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.25) !important;
+  color: #F4F1EA !important;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-/* 3. تفاعل ناعم عند مرور الماوس على الكارت */
 [data-theme="dark"] .product-card:hover,
-.dark-mode .product-card:hover {
-  border-color: rgba(52, 211, 153, 0.65) !important;
-  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.18), 0 8px 20px rgba(0, 0, 0, 0.4) !important;
-  transform: translateY(-4px);
+[data-theme="dark"] .chronic-card:hover,
+[data-theme="dark"] .weight-card:hover,
+.dark-mode .product-card:hover,
+.dark-mode .chronic-card:hover,
+.dark-mode .weight-card:hover,
+.dark .product-card:hover,
+.dark .chronic-card:hover,
+.dark .weight-card:hover,
+body.dark-mode .product-card:hover,
+body.dark-mode .chronic-card:hover,
+body.dark-mode .weight-card:hover {
+  border-color: #10B981 !important;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14), 0 4px 12px rgba(2, 6, 23, 0.28) !important;
+  transform: translateY(-3px);
+}
+
+[data-theme="dark"] .product-card .product-name,
+[data-theme="dark"] .product-card .product-title,
+[data-theme="dark"] .product-card h3,
+[data-theme="dark"] .product-card .product-price,
+[data-theme="dark"] .product-card .discounted-price,
+.dark-mode .product-card .product-name,
+.dark-mode .product-card .product-title,
+.dark-mode .product-card h3,
+.dark-mode .product-card .product-price,
+.dark-mode .product-card .discounted-price,
+.dark .product-card .product-name,
+.dark .product-card .product-title,
+.dark .product-card h3,
+.dark .product-card .product-price,
+.dark .product-card .discounted-price,
+body.dark-mode .product-card .product-name,
+body.dark-mode .product-card .product-price,
+body.dark-mode .product-card .discounted-price {
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .product-card .product-brand,
+[data-theme="dark"] .product-card .product-desc,
+[data-theme="dark"] .product-card .product-pack,
+[data-theme="dark"] .product-card .product-spec,
+[data-theme="dark"] .product-card .product-indication,
+.dark-mode .product-card .product-brand,
+.dark-mode .product-card .product-desc,
+.dark-mode .product-card .product-pack,
+.dark-mode .product-card .product-spec,
+.dark-mode .product-card .product-indication,
+.dark .product-card .product-brand,
+.dark .product-card .product-desc,
+.dark .product-card .product-pack,
+.dark .product-card .product-spec,
+.dark .product-card .product-indication,
+body.dark-mode .product-card .product-brand,
+body.dark-mode .product-card .product-desc,
+body.dark-mode .product-card .product-indication {
+  color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .product-card .product-ingredient-tag,
+.dark-mode .product-card .product-ingredient-tag,
+.dark .product-card .product-ingredient-tag,
+body.dark-mode .product-card .product-ingredient-tag {
+  background: #131B2E !important;
+  border-color: #2A3656 !important;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .product-card .product-add-button,
+.dark-mode .product-card .product-add-button,
+.dark .product-card .product-add-button,
+body.dark-mode .product-card .product-add-button {
+  background: #10B981 !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .product-card .product-add-button:hover,
+.dark-mode .product-card .product-add-button:hover,
+.dark .product-card .product-add-button:hover,
+body.dark-mode .product-card .product-add-button:hover {
+  background: #059669 !important;
+}
+
+[data-theme="dark"] .product-card .product-book-button,
+.dark-mode .product-card .product-book-button,
+.dark .product-card .product-book-button,
+body.dark-mode .product-card .product-book-button {
+  background: #FF5A4E !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .product-card .product-book-button:hover,
+.dark-mode .product-card .product-book-button:hover,
+.dark .product-card .product-book-button:hover,
+body.dark-mode .product-card .product-book-button:hover {
+  background: #E6453B !important;
 }
 

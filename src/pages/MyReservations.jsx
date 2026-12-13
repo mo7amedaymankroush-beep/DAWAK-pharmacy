@@ -86,10 +86,10 @@ function alertAsCartItem(alert) {
   };
 }
 
-export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse, lang = "ar" }) {
+export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse, initialTab = "reservations", lang = "ar" }) {
   const isEnglish = lang === "en";
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState("orders"); // orders | alerts | reservations
+  const [activeTab, setActiveTab] = useState(initialTab); // orders | alerts | reservations
   const [phone, setPhone] = useState(() => getSessionPhone());
   const [customer, setCustomer] = useState(() => readCustomerSession());
   const [data, setData] = useState({ orders: [], reservations: [] });
@@ -99,6 +99,12 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
   const [confirmCancelId, setConfirmCancelId] = useState(null);
   const [showAllOrders, setShowAllOrders] = useState(false);
   const [expandedAddresses, setExpandedAddresses] = useState({});
+
+  useEffect(() => {
+    if (["orders", "alerts", "reservations"].includes(initialTab)) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   const loadData = useCallback(async () => {
     try {

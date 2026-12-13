@@ -405,10 +405,9 @@ export default function ProductDetailsPage({
 /* Inline styles aligned with DAWAK identity (index.css / ProductsPage.css) */
 const pageStyle = {
   minHeight: "100vh",
-  background:
-    "linear-gradient(180deg, #f0faf6 0%, #e1f4ed 35%, #f6fbf9 100%)",
+  background: "transparent",
   fontFamily: '"Cairo", "Inter", sans-serif',
-  color: "#123d38",
+  color: "var(--text-primary, #123d38)",
   paddingBottom: 40,
 };
 

@@ -34,6 +34,48 @@
   min-width: 0;
 }
 
+.profile-notification-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  margin-inline-start: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.profile-notification-button:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-1px);
+}
+
+.profile-notification-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.profile-notification-badge {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: -7px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border: 2px solid #0d6e5e;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font: 800 10px/1 Inter, "Cairo", sans-serif;
+}
+
 .profile-avatar {
   display: grid;
   place-items: center;
@@ -1508,38 +1550,4 @@ button.profile-consult-card:hover .profile-consult-cta {
   padding-top: 2px;
 }
 
-[data-theme="dark"] .profile-loyalty-card {
-  border-color: rgba(45, 212, 191, 0.28);
-  background: linear-gradient(135deg, rgba(13, 47, 66, 0.92) 0%, rgba(16, 62, 74, 0.92) 100%);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-}
-
-[data-theme="dark"] .profile-loyalty-card.is-unlocked {
-  border-color: rgba(251, 191, 36, 0.45);
-  background: linear-gradient(135deg, rgba(69, 43, 14, 0.92) 0%, rgba(17, 58, 52, 0.92) 100%);
-}
-
-[data-theme="dark"] .profile-loyalty-title-wrap h2 {
-  color: #f8fafc;
-}
-
-[data-theme="dark"] .profile-loyalty-title-wrap p,
-[data-theme="dark"] .profile-loyalty-scale {
-  color: #cbd5e1;
-}
-
-[data-theme="dark"] .profile-loyalty-badge {
-  background: rgba(15, 23, 42, 0.55);
-  border-color: rgba(94, 234, 212, 0.35);
-  color: #5eead4;
-}
-
-[data-theme="dark"] .profile-loyalty-card.is-unlocked .profile-loyalty-badge {
-  background: rgba(120, 53, 15, 0.55);
-  border-color: rgba(251, 191, 36, 0.45);
-  color: #fde68a;
-}
-
-[data-theme="dark"] .profile-loyalty-track {
-  background: rgba(255, 255, 255, 0.14);
-}
+/* Dark appearance is centralized in index.css to keep profile cards on the shared matte palette. */

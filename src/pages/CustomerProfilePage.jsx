@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Bell,
   CheckCircle2,
   Clock3,
   ClipboardList,
@@ -65,6 +66,7 @@ import {
   reservationStatusTone,
 } from "../utils/statusLabels";
 import { calculateLoyaltyProgress } from "../utils/loyaltyProgram";
+import { readMyStockAlerts, subscribeStockAlerts } from "../utils/stockAlerts";
 import "./CustomerProfilePage.css";
 
 const currency = (amount) =>
@@ -103,6 +105,7 @@ export default function CustomerProfilePage({
   onGoOrders,
   onGoConsultation,
   onOpenMonthlyRx,
+  onGoStockAlerts,
   onRefreshCustomer,
   lang = "ar",
 }) {
@@ -115,6 +118,7 @@ export default function CustomerProfilePage({
   const [prescriptions, setPrescriptions] = useState([]);
   const [addresses, setAddresses] = useState([]);
   const [consultations, setConsultations] = useState([]);
+  const [stockAlertCount, setStockAlertCount] = useState(() => readMyStockAlerts().length);
   const [preview, setPreview] = useState(null);
   const [viewingRx, setViewingRx] = useState(null);
   const [openConsultId, setOpenConsultId] = useState(null);
@@ -193,6 +197,12 @@ export default function CustomerProfilePage({
       window.removeEventListener("storage", handleStorage);
     };
   }, [customerId, localCustomer?.phone]);
+
+  useEffect(() => {
+    const refreshStockAlertCount = () => setStockAlertCount(readMyStockAlerts().length);
+    refreshStockAlertCount();
+    return subscribeStockAlerts(refreshStockAlertCount);
+  }, [customerId]);
 
   // الروشتات والعناوين والاستشارات
   const refreshPrescriptions = () =>
@@ -538,6 +548,16 @@ export default function CustomerProfilePage({
               {localCustomer?.email || ""}
             </p>
           </div>
+          <button
+            type="button"
+            className="profile-notification-button"
+            onClick={onGoStockAlerts}
+            aria-label={isEnglish ? `View ${stockAlertCount} stock alerts` : `عرض ${stockAlertCount} إشعار توفر`}
+            title={isEnglish ? "Stock alerts" : "إشعارات التوفر"}
+          >
+            <Bell size={20} aria-hidden="true" />
+            <span className="profile-notification-badge">{stockAlertCount}</span>
+          </button>
         </div>
 
         <div className="profile-hero-actions">

@@ -121,6 +121,10 @@ function readLocationChoice() {
 
 export default function App() {
   const [view, setView] = useState(() => window.location.hash.replace("#", "").split("?")[0] || "home");
+  const [reservationTab, setReservationTab] = useState(() => {
+    const tab = new URLSearchParams(window.location.hash.split("?")[1] || "").get("tab");
+    return ["orders", "alerts", "reservations"].includes(tab) ? tab : "reservations";
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dawak_dark_mode") === "true");
   // اللغة: العربية أساسية (rtl) والإنجليزية اختيارية (ltr) — تُحفظ في التخزين المحلي
@@ -190,12 +194,20 @@ export default function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
-      const hashPath = window.location.hash.replace("#", "").split("?")[0] || "home";
-      setView(hashPath);
+      const [hashPath = "home", query = ""] = window.location.hash.replace("#", "").split("?");
+      const requestedTab = new URLSearchParams(query).get("tab");
+      setView(hashPath || "home");
+      setReservationTab(["orders", "alerts", "reservations"].includes(requestedTab) ? requestedTab : "reservations");
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
+
+  useEffect(() => {
+    if (view === "reservations") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [view, reservationTab]);
 
   // تبديل الوضع الليلي/النهاري مع تأثير سكب الحبر من أعلى الزاوية اليمنى
   const toggleDarkMode = useCallback(() => {
@@ -785,6 +797,7 @@ export default function App() {
       return (
         <MyReservations
           key={customerId ? `res-${customerId}` : "res-guest"}
+          initialTab={reservationTab}
           onAddToCart={addToCart}
           onGoCart={() => navigate("cart")}
           onLogin={() => {
@@ -814,6 +827,12 @@ export default function App() {
           onGoOrders={() => navigate("orders")}
           onGoConsultation={() => navigate("consultation")}
           onOpenMonthlyRx={() => setShowMonthlyRx(true)}
+          onGoStockAlerts={() => {
+            window.location.hash = "#reservations?tab=alerts";
+            setReservationTab("alerts");
+            setView("reservations");
+            scrollToTop();
+          }}
           onRefreshCustomer={refreshCustomer}
           lang={lang}
         />

@@ -769,27 +769,28 @@
 /* --- أزرار إضافة للعربة (Light Mode) --- */
 /* ===== Products Page Dark Mode ===== */
 
-/* Main layout - burgundy background with subtle border */
+/* Product dashboard page wrapper remains transparent in dark mode. */
 [data-theme="dark"] .shop-dashboard-layout,
 .dark .shop-dashboard-layout {
-  background: #0f1d32 !important;
-  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
   border-radius: 20px !important;
 }
 
 /* Header bar "Manage and Display Products" */
 [data-theme="dark"] .shop-header-bar,
 .dark .shop-header-bar {
-  background: #0f1d32 !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
+  background: #162033 !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
   padding: 20px 24px !important;
 }
 
 /* Sidebar "Products Panel" */
 [data-theme="dark"] .shop-sidebar,
 .dark .shop-sidebar {
-  background: #0f1d32 !important;
-  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  background: #162033 !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
   padding: 20px !important;
 }
 
@@ -812,9 +813,9 @@
 /* Search fields, sorting, and filter buttons */
 [data-theme="dark"] .shop-header-search,
 .dark .shop-header-search {
-  background: #162945 !important;
-  border: 1px solid rgba(148, 163, 184, 0.25) !important;
-  color: #f8fafc !important;
+  background: #162033 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: #F1F5F9 !important;
 }
 
 [data-theme="dark"] .shop-header-search input,
@@ -824,16 +825,16 @@
 
 [data-theme="dark"] .shop-sort select,
 .dark .shop-sort select {
-  background: #162945 !important;
-  color: #f8fafc !important;
-  border-color: rgba(148, 163, 184, 0.25) !important;
+  background: #162033 !important;
+  color: #F1F5F9 !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
 }
 
 [data-theme="dark"] .shop-filters-toggle,
 .dark .shop-filters-toggle {
-  background: #162945 !important;
-  color: #f8fafc !important;
-  border-color: rgba(148, 163, 184, 0.25) !important;
+  background: #162033 !important;
+  color: #F1F5F9 !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
 }
 
 /* Category items in dark mode */
