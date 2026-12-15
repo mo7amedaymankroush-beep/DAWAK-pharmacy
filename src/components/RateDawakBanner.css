@@ -6,16 +6,38 @@
   /* مطابق لعرض الناف بار والفوتر مع نفس آلية الهوامش الجانبية */
   width: 100%;
   max-width: none;
-  margin: 0 auto 16px;
-  padding: 20px 20px;
-  padding-inline: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  margin: 48px auto;
+  padding: 24px 24px;
+  padding-inline: 24px;
+  border: 1px solid rgba(20, 27, 45, 0.12);
   border-radius: 22px;
-  background: linear-gradient(270deg, #9c7638 0%, #b8914e 52%, #cfa968 100%) !important;
-  box-shadow: 0 14px 34px rgba(156, 118, 56, 0.22);
+  background: linear-gradient(135deg, #DFC89A 0%, #D8BE8B 100%) !important;
+  box-shadow: 0 14px 34px rgba(20, 27, 45, 0.12);
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  color: #ffffff !important;
+  color: #141B2D !important;
+}
+
+.rate-banner::before,
+.rate-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -82px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 27, 45, 0.22) 0%, rgba(20, 27, 45, 0.1) 48%, transparent 72%);
+  pointer-events: none;
+}
+
+.rate-banner::before {
+  top: -118px;
+}
+
+.rate-banner::after {
+  bottom: -132px;
 }
 
 /* --- الرأس: دعوة + متوسط التقييم في صف أفقي واحد --- */
@@ -31,21 +53,21 @@
   align-items: center;
   gap: 7px;
   padding: 6px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(20, 27, 45, 0.16);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.28);
+  color: #141B2D;
   font-size: 11px;
   font-weight: 800;
 }
 
 .rate-banner-kicker svg {
-  color: #ffffff;
+  color: #141B2D;
 }
 
 .rate-banner-copy h2 {
   margin: 8px 0 5px;
-  color: #ffffff !important;
+  color: #141B2D !important;
   font-size: clamp(18px, 2.2vw, 24px);
   font-weight: 800;
   line-height: 1.45;
@@ -54,7 +76,7 @@
 .rate-banner-copy p {
   margin: 0;
   max-width: 520px;
-  color: #fdf8ee !important;
+  color: rgba(20, 27, 45, 0.78) !important;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -103,9 +125,16 @@
   padding: 12px 22px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 14px;
-  background: #ffffff !important;
-  box-shadow: none;
+  background: rgba(255, 255, 255, 0.56) !important;
+  box-shadow: 0 8px 20px rgba(20, 27, 45, 0.1);
   flex-shrink: 0;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+  transform-origin: center;
+}
+
+.rate-banner-score:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 26px rgba(20, 27, 45, 0.16);
 }
 
 .rate-banner-score[aria-hidden="true"] {
@@ -113,21 +142,45 @@
 }
 
 .rate-score-number {
-  color: #4a3512 !important;
+  color: #141B2D !important;
   font-size: 28px;
   font-weight: 800;
   line-height: 1;
 }
 
 .rate-score-of {
-  color: #4a3512 !important;
+  color: #141B2D !important;
   font-size: 11px;
   font-weight: 800;
 }
 .rate-score-count {
-  color: #4a3512 !important;
+  color: #141B2D !important;
   font-size: 11px;
   font-weight: 700;
+}
+
+.rate-score-exceptional {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid rgba(20, 27, 45, 0.14);
+  border-radius: 999px;
+  background: rgba(20, 27, 45, 0.08);
+  color: #141B2D;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rate-score-exceptional-emoji {
+  display: inline-block;
+  animation: rate-exceptional-bounce 1.8s ease-in-out infinite;
+}
+
+@keyframes rate-exceptional-bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-3px) rotate(8deg); }
 }
 
 /* --- النجوم --- */
@@ -791,4 +844,280 @@ overflow-x: hidden;
   min-width: 220px !important;
   max-width: 260px !important;
   flex-shrink: 0;
+}
+
+
+/* Calm, readable dark-mode palette; light-mode styles above remain unchanged. */
+[data-theme="dark"] .rate-banner,
+body.dark-mode .rate-banner {
+  background: #1E293B !important;
+  border: 1px solid rgba(217, 155, 38, 0.32) !important;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.3) !important;
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .rate-banner-kicker,
+body.dark-mode .rate-banner-kicker {
+  color: #F4F1EA;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(244, 241, 234, 0.16);
+}
+
+[data-theme="dark"] .rate-banner-kicker svg,
+body.dark-mode .rate-banner-kicker svg {
+  color: #E8C477;
+}
+
+[data-theme="dark"] .rate-banner-copy h2,
+body.dark-mode .rate-banner-copy h2 {
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .rate-banner-copy p,
+body.dark-mode .rate-banner-copy p {
+  color: #CBD5E1 !important;
+}
+
+[data-theme="dark"] .rate-banner-score,
+body.dark-mode .rate-banner-score {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(244, 241, 234, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+[data-theme="dark"] .rate-score-number,
+[data-theme="dark"] .rate-score-of,
+[data-theme="dark"] .rate-score-count,
+body.dark-mode .rate-score-number,
+body.dark-mode .rate-score-of,
+body.dark-mode .rate-score-count {
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .rate-star,
+body.dark-mode .rate-star {
+  color: rgba(244, 241, 234, 0.28);
+}
+
+[data-theme="dark"] .rate-open-button,
+body.dark-mode .rate-open-button {
+  background: rgba(244, 241, 234, 0.1) !important;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .rate-open-button svg,
+body.dark-mode .rate-open-button svg {
+  color: #E8C477 !important;
+}
+
+[data-theme="dark"] .rate-open-button:hover,
+body.dark-mode .rate-open-button:hover {
+  background: rgba(244, 241, 234, 0.16) !important;
+}
+
+[data-theme="dark"] .rate-thanks,
+body.dark-mode .rate-thanks {
+  background: #263449 !important;
+  border-color: rgba(244, 241, 234, 0.12);
+  color: #F4F1EA !important;
+}
+
+
+/* Warm muted-gold review card with consistently dark readable text in dark mode. */
+[data-theme="dark"] .rate-banner,
+body.dark-mode .rate-banner {
+  background: linear-gradient(135deg, #DFC89A 0%, #D8BE8B 100%) !important;
+  border: 1px solid rgba(20, 27, 45, 0.16) !important;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.24) !important;
+  color: #141B2D !important;
+}
+
+[data-theme="dark"] .rate-banner :is(h2, p, span, strong, small, time, label),
+body.dark-mode .rate-banner :is(h2, p, span, strong, small, time, label) {
+  color: #141B2D !important;
+}
+
+[data-theme="dark"] .rate-banner-kicker,
+body.dark-mode .rate-banner-kicker {
+  background: rgba(20, 27, 45, 0.06) !important;
+  border-color: rgba(20, 27, 45, 0.14) !important;
+}
+
+[data-theme="dark"] .rate-banner-kicker svg,
+[data-theme="dark"] .rate-review-name svg,
+body.dark-mode .rate-banner-kicker svg,
+body.dark-mode .rate-review-name svg {
+  color: #8A671F !important;
+}
+
+[data-theme="dark"] .rate-banner-score,
+[data-theme="dark"] .rate-form,
+[data-theme="dark"] .rate-review,
+[data-theme="dark"] .rate-review-horizontal,
+body.dark-mode .rate-banner-score,
+body.dark-mode .rate-form,
+body.dark-mode .rate-review,
+body.dark-mode .rate-review-horizontal {
+  background: rgba(255, 255, 255, 0.42) !important;
+  border-color: rgba(20, 27, 45, 0.14) !important;
+  box-shadow: 0 4px 12px rgba(20, 27, 45, 0.07) !important;
+}
+
+[data-theme="dark"] .rate-score-number,
+[data-theme="dark"] .rate-score-of,
+[data-theme="dark"] .rate-score-count,
+[data-theme="dark"] .rate-form-title,
+[data-theme="dark"] .rate-format,
+[data-theme="dark"] .rate-reviews-head,
+[data-theme="dark"] .rate-review-name,
+[data-theme="dark"] .rate-review-date,
+[data-theme="dark"] .rate-review-text,
+[data-theme="dark"] .rate-form-close,
+body.dark-mode .rate-score-number,
+body.dark-mode .rate-score-of,
+body.dark-mode .rate-score-count,
+body.dark-mode .rate-form-title,
+body.dark-mode .rate-format,
+body.dark-mode .rate-reviews-head,
+body.dark-mode .rate-review-name,
+body.dark-mode .rate-review-date,
+body.dark-mode .rate-review-text,
+body.dark-mode .rate-form-close {
+  color: #141B2D !important;
+}
+
+[data-theme="dark"] .rate-open-button,
+[data-theme="dark"] .rate-submit,
+[data-theme="dark"] .rate-cancel,
+[data-theme="dark"] .rate-thanks,
+body.dark-mode .rate-open-button,
+body.dark-mode .rate-submit,
+body.dark-mode .rate-cancel,
+body.dark-mode .rate-thanks {
+  background: rgba(20, 27, 45, 0.08) !important;
+  border: 1px solid rgba(20, 27, 45, 0.16) !important;
+  color: #141B2D !important;
+}
+
+[data-theme="dark"] .rate-open-button svg,
+[data-theme="dark"] .rate-submit svg,
+body.dark-mode .rate-open-button svg,
+body.dark-mode .rate-submit svg {
+  color: #141B2D !important;
+}
+
+[data-theme="dark"] .rate-comment,
+[data-theme="dark"] .rate-name-field,
+[data-theme="dark"] .rate-review-edit-form,
+body.dark-mode .rate-comment,
+body.dark-mode .rate-name-field,
+body.dark-mode .rate-review-edit-form {
+  background: rgba(255, 255, 255, 0.58) !important;
+  border-color: rgba(20, 27, 45, 0.18) !important;
+  color: #141B2D !important;
+}
+
+[data-theme="dark"] .rate-comment::placeholder,
+[data-theme="dark"] .rate-name-field input,
+body.dark-mode .rate-comment::placeholder,
+body.dark-mode .rate-name-field input {
+  color: rgba(20, 27, 45, 0.72) !important;
+}
+
+[data-theme="dark"] .rate-review-edit-link,
+body.dark-mode .rate-review-edit-link {
+  background: rgba(20, 27, 45, 0.08) !important;
+  border-color: rgba(20, 27, 45, 0.18) !important;
+  color: #141B2D !important;
+}
+
+[data-theme="dark"] .rate-reviews,
+[data-theme="dark"] .rate-review-footer,
+body.dark-mode .rate-reviews,
+body.dark-mode .rate-review-footer {
+  border-color: rgba(20, 27, 45, 0.2) !important;
+}
+
+[data-theme="dark"] .rate-star,
+[data-theme="dark"] .rate-star-enhanced,
+body.dark-mode .rate-star,
+body.dark-mode .rate-star-enhanced {
+  color: rgba(20, 27, 45, 0.35);
+}
+
+[data-theme="dark"] .rate-banner .rate-star.is-active,
+[data-theme="dark"] .rate-banner .rate-star.is-active svg,
+body.dark-mode .rate-banner .rate-star.is-active,
+body.dark-mode .rate-banner .rate-star.is-active svg {
+  color: #141B2D !important;
+  fill: #141B2D !important;
+}
+
+
+/* Dark-mode review cards and expand button: high-contrast navy on the gold banner. */
+[data-theme="dark"] .rate-banner .rate-review,
+[data-theme="dark"] .rate-banner .rate-review-horizontal,
+body.dark-mode .rate-banner .rate-review,
+body.dark-mode .rate-banner .rate-review-horizontal {
+  background: #141B2D !important;
+  border: 1px solid rgba(244, 241, 234, 0.16) !important;
+  box-shadow: 0 6px 16px rgba(20, 27, 45, 0.16) !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-review-name,
+[data-theme="dark"] .rate-banner .rate-review-date,
+[data-theme="dark"] .rate-banner .rate-review-text,
+[data-theme="dark"] .rate-banner .rate-review-name svg,
+[data-theme="dark"] .rate-banner .rate-review-date svg,
+body.dark-mode .rate-banner .rate-review-name,
+body.dark-mode .rate-banner .rate-review-date,
+body.dark-mode .rate-banner .rate-review-text,
+body.dark-mode .rate-banner .rate-review-name svg,
+body.dark-mode .rate-banner .rate-review-date svg {
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-review .rate-star.is-active,
+[data-theme="dark"] .rate-banner .rate-review .rate-star.is-active svg,
+body.dark-mode .rate-banner .rate-review .rate-star.is-active,
+body.dark-mode .rate-banner .rate-review .rate-star.is-active svg {
+  color: #E8C477 !important;
+  fill: #E8C477 !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-review .rate-star:not(.is-active),
+[data-theme="dark"] .rate-banner .rate-review .rate-star:not(.is-active) svg,
+body.dark-mode .rate-banner .rate-review .rate-star:not(.is-active),
+body.dark-mode .rate-banner .rate-review .rate-star:not(.is-active) svg {
+  color: rgba(244, 241, 234, 0.32) !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-review-footer,
+body.dark-mode .rate-banner .rate-review-footer {
+  border-top-color: rgba(244, 241, 234, 0.18) !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-review-edit-link,
+body.dark-mode .rate-banner .rate-review-edit-link {
+  background: rgba(232, 196, 119, 0.14) !important;
+  border-color: rgba(232, 196, 119, 0.38) !important;
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-review-edit-link svg,
+body.dark-mode .rate-banner .rate-review-edit-link svg {
+  color: #E8C477 !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-show-all-button,
+body.dark-mode .rate-banner .rate-show-all-button {
+  background: #141B2D !important;
+  border: 1px solid rgba(20, 27, 45, 0.18) !important;
+  color: #F4F1EA !important;
+}
+
+[data-theme="dark"] .rate-banner .rate-show-all-button:hover,
+body.dark-mode .rate-banner .rate-show-all-button:hover {
+  background: #263449 !important;
 }

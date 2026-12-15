@@ -234,6 +234,93 @@
 }
 
 /* =======================================================================
+   الوضع الليلي (Dark Mode) – ألوان وتدرجات الفوتر فقط
+   الوضع النهاري يظل كما هو دون أي تغيير
+   ======================================================================= */
+[data-theme="dark"] .dawak-footer,
+.dark-mode .dawak-footer {
+  --footer-ink: #F4F1EA;
+  --footer-muted: #F4F1EA;
+  --footer-bg: #0B192C;
+  --footer-accent: #134E4A;
+  background: linear-gradient(to left, #0B192C 0%, #134E4A 100%);
+}
+
+[data-theme="dark"] .dawak-footer h2,
+.dark-mode .dawak-footer h2 {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-brand-name,
+.dark-mode .dawak-footer-brand-name {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-brand h2,
+.dark-mode .dawak-footer-brand h2 {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-column a,
+.dark-mode .dawak-footer-column a {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-column a:hover,
+[data-theme="dark"] .dawak-footer-column a:focus-visible,
+.dark-mode .dawak-footer-column a:hover,
+.dark-mode .dawak-footer-column a:focus-visible {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-bottom p,
+.dark-mode .dawak-footer-bottom p {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-social-links a,
+.dark-mode .dawak-footer-social-links a {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-social-links a:hover,
+[data-theme="dark"] .dawak-footer-social-links a:focus-visible,
+.dark-mode .dawak-footer-social-links a:hover,
+.dark-mode .dawak-footer-social-links a:focus-visible {
+  color: var(--footer-bg);
+  background: var(--footer-accent);
+  border-color: var(--footer-accent);
+}
+
+[data-theme="dark"] .dawak-footer a:focus-visible,
+.dark-mode .dawak-footer a:focus-visible {
+  outline: 2px solid var(--footer-accent);
+}
+
+/* صندوق "محتاج مساعدة في طلبك؟" – خلفية داكنة شفافة متناسقة مع التدرج */
+[data-theme="dark"] .dawak-footer-support,
+.dark-mode .dawak-footer-support {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .dawak-footer-support h2,
+.dark-mode .dawak-footer-support h2 {
+  color: #F4F1EA;
+}
+
+[data-theme="dark"] .dawak-footer-support p,
+.dark-mode .dawak-footer-support p {
+  color: rgba(244, 241, 234, 0.9);
+}
+
+[data-theme="dark"] .dawak-footer-support-icon,
+.dark-mode .dawak-footer-support-icon {
+  color: #F4F1EA;
+  background: rgba(244, 241, 234, 0.15);
+}
+
+/* =======================================================================
    شات الدعم الفني داخل الفوتر
    ======================================================================= */
 .dawak-footer-support {

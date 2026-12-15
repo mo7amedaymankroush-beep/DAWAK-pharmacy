@@ -234,6 +234,12 @@ export default function RateDawakBanner({ customerName, lang = "ar" }) {
           <span className="rate-score-number">{average || "—"}</span>
           <span className="rate-score-of">{isEnglish ? "out of 7" : "من 7"}</span>
           <StarRow filled={Math.round(Number(average))} size={20} onClick={() => setFormOpen(true)} />
+          {Number(average) === 7 && (
+            <span className="rate-score-exceptional" aria-label={isEnglish ? "Exceptional rating" : "تقييم استثنائي"}>
+              <span className="rate-score-exceptional-emoji" aria-hidden="true">🤩</span>
+              {isEnglish ? "Exceptional!" : "تقييم استثنائي!"}
+            </span>
+          )}
           <span className="rate-score-count">{ratings.length} {isEnglish ? "reviews" : "تقييم"}</span>
         </div>
       </div>
@@ -328,7 +334,9 @@ export default function RateDawakBanner({ customerName, lang = "ar" }) {
           <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8}}>
             <button
               type="button"
-              onClick={() => setShowAll(!showAll)}
+              className="rate-show-all-button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((expanded) => !expanded)}
               style={{
                 padding: '6px 12px',
                 border: '1px solid rgba(255, 255, 255, 0.3)',

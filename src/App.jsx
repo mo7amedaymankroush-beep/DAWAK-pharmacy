@@ -193,6 +193,94 @@ export default function App() {
   const heroSearchRef = useRef({ active: false, queryLength: 0 });
 
   useEffect(() => {
+    const interactiveSelector = [
+      "button",
+      "a",
+      "input",
+      "textarea",
+      "select",
+      "label",
+      "summary",
+      "[role='button']",
+      "[contenteditable='true']",
+      "[data-no-drag-scroll]",
+    ].join(",");
+    let dragState = null;
+
+    const findHorizontalScroller = (target) => {
+      let element = target instanceof Element ? target : null;
+      while (element && element !== document.documentElement) {
+        const overflowX = window.getComputedStyle(element).overflowX;
+        if (
+          (overflowX === "auto" || overflowX === "scroll") &&
+          element.scrollWidth > element.clientWidth
+        ) {
+          return element;
+        }
+        element = element.parentElement;
+      }
+      return null;
+    };
+
+    const finishDrag = () => {
+      if (!dragState) return;
+      dragState = null;
+      document.documentElement.classList.remove("drag-scroll-active");
+    };
+
+    const handleMouseDown = (event) => {
+      if (event.button !== 0 || event.defaultPrevented) return;
+      const target = event.target;
+      if (!(target instanceof Element) || target.closest(interactiveSelector)) return;
+      if (window.getSelection()?.toString()) return;
+
+      dragState = {
+        startX: event.clientX,
+        startY: event.clientY,
+        lastX: event.clientX,
+        lastY: event.clientY,
+        horizontalScroller: findHorizontalScroller(target),
+        moved: false,
+      };
+    };
+
+    const handleMouseMove = (event) => {
+      if (!dragState) return;
+      const deltaX = dragState.lastX - event.clientX;
+      const deltaY = dragState.lastY - event.clientY;
+      const distanceX = Math.abs(event.clientX - dragState.startX);
+      const distanceY = Math.abs(event.clientY - dragState.startY);
+      dragState.lastX = event.clientX;
+      dragState.lastY = event.clientY;
+
+      if (!dragState.moved && Math.max(distanceX, distanceY) < 4) return;
+      dragState.moved = true;
+      document.documentElement.classList.add("drag-scroll-active");
+
+      if (dragState.horizontalScroller) {
+        dragState.horizontalScroller.scrollLeft += deltaX;
+      }
+      window.scrollBy(0, deltaY);
+      event.preventDefault();
+    };
+
+    document.addEventListener("mousedown", handleMouseDown, true);
+    document.addEventListener("mousemove", handleMouseMove, true);
+    document.addEventListener("mouseup", finishDrag, true);
+    document.addEventListener("mouseleave", finishDrag);
+    window.addEventListener("blur", finishDrag);
+
+    return () => {
+      finishDrag();
+      document.removeEventListener("mousedown", handleMouseDown, true);
+      document.removeEventListener("mousemove", handleMouseMove, true);
+      document.removeEventListener("mouseup", finishDrag, true);
+      document.removeEventListener("mouseleave", finishDrag);
+      window.removeEventListener("blur", finishDrag);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleHashChange = () => {
       const [hashPath = "home", query = ""] = window.location.hash.replace("#", "").split("?");
       const requestedTab = new URLSearchParams(query).get("tab");
@@ -918,18 +1006,16 @@ export default function App() {
               )}
             </h1>
             <p>{isEnglish ? "Enjoy convenience — order your health needs easily and save time." : "استمتع بالراحة، واطلب احتياجاتك الصحية بسهولة، ووفر وقتك."}</p>
-            <div className="dw-search">
-              <SearchSection
-                query={searchQuery}
-                onQueryChange={handleHeroSearchChange}
-                onAddToCart={addToCart}
-                onQuickOrder={bookProduct}
-                initialLocation={locationChoice}
-                inputRef={heroInputRef}
-                focusTicket={focusSearchTicket}
-                lang={lang}
-              />
-            </div>
+            <SearchSection
+              query={searchQuery}
+              onQueryChange={handleHeroSearchChange}
+              onAddToCart={addToCart}
+              onQuickOrder={bookProduct}
+              initialLocation={locationChoice}
+              inputRef={heroInputRef}
+              focusTicket={focusSearchTicket}
+              lang={lang}
+            />
 
             {/* شارة «الطلب حالياً من: [الصيدلية]» أسفل مربع البحث مباشرة */}
             {orderPharmacy?.id && (

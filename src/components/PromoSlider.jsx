@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   MapPin,
-  Navigation,
   Pill,
-  Truck,
-  Clock,
   Hospital,
   BadgeCheck,
+  Check,
+  Truck,
+  Star,
+  Clock,
   ArrowLeft,
   ArrowRight,
   Store,
@@ -22,7 +23,9 @@ const SLIDE_COUNT = 3;
 export default function PromoSlider({ onOpenLocationPicker, onBrowsePharmacies, onOpenMonthlyRx, lang = "ar" }) {
   const isEnglish = lang === "en";
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const hoverRef = useRef(false);
+  const dragStartXRef = useRef(null);
 
   // تقليب تلقائي كل 5 ثوانٍ — يتوقف عند تمرير الماوس
   useEffect(() => {
@@ -38,15 +41,42 @@ export default function PromoSlider({ onOpenLocationPicker, onBrowsePharmacies, 
     setActiveSlide((index + SLIDE_COUNT) % SLIDE_COUNT);
   }
 
+  function handleMouseDown(event) {
+    if (event.button !== 0 || event.target.closest("button, a, input, textarea, select, [role=\"tab\"]")) return;
+    dragStartXRef.current = event.clientX;
+    setIsDragging(true);
+  }
+
+  function finishMouseDrag(event) {
+    if (dragStartXRef.current === null) return;
+    const dragDistance = event.clientX - dragStartXRef.current;
+    if (Math.abs(dragDistance) >= 50) {
+      // السحب لليسار يعرض الشريحة التالية، والسحب لليمين يعيد السابقة.
+      goToSlide(activeSlide + (dragDistance < 0 ? 1 : -1));
+    }
+    dragStartXRef.current = null;
+    setIsDragging(false);
+  }
+
+  function handleMouseMove(event) {
+    if (dragStartXRef.current !== null) event.preventDefault();
+  }
+
   const featuredPharmacies = pharmacies.filter((item) => item.isActive).slice(0, 3);
 
   return (
     <section
-      className="promo-slider"
+      className={`promo-slider overflow-hidden rounded-2xl w-full select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
       aria-roledescription="carousel"
       aria-label="عروض وخدمات دواك"
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={finishMouseDrag}
       onMouseEnter={() => { hoverRef.current = true; }}
-      onMouseLeave={() => { hoverRef.current = false; }}
+      onMouseLeave={(event) => {
+        hoverRef.current = false;
+        finishMouseDrag(event);
+      }}
     >
 
       {/* في RTL الشرائح تترتب من اليمين لليسار، لذا الإزاحة موجبة. في LTR الإزاحة سالبة. */}
@@ -91,39 +121,32 @@ export default function PromoSlider({ onOpenLocationPicker, onBrowsePharmacies, 
             </div>
 
             <div className="promo-visual promo-visual--location" aria-hidden="true">
-
-              <div className="promo-pin-ring">
-                <span className="promo-ring promo-ring--1" />
-                <span className="promo-ring promo-ring--2" />
-                <span className="promo-pin-core">
-                  <Navigation size={30} />
-                </span>
+              <div className="promo-map-card">
+                <div className="promo-map-grid" />
+                <span className="promo-map-road promo-map-road--one" />
+                <span className="promo-map-road promo-map-road--two" />
+                <span className="promo-map-road promo-map-road--three" />
+                <svg className="promo-map-route" viewBox="0 0 320 190" role="presentation">
+                  <path d="M62 136 C94 136 94 92 132 92 S181 60 209 70 S235 111 267 56" />
+                </svg>
+                <span className="promo-map-marker promo-map-marker--pharmacy"><Hospital size={19} /></span>
+                <span className="promo-map-marker promo-map-marker--customer"><MapPin size={20} /></span>
+                <div className="promo-map-label promo-map-label--pharmacy">{isEnglish ? "Pharmacy" : "صيدلية"}</div>
+                <div className="promo-map-label promo-map-label--customer">{isEnglish ? "Your location" : "موقعك"}</div>
+                <div className="promo-map-distance"><span className="promo-live-dot" />{isEnglish ? "Nearest pharmacy · 1.2 km" : "أقرب صيدلية على بُعد 1.2 كم"}</div>
+                <div className="promo-map-delivery"><Truck size={16} /><span>{isEnglish ? "Fast delivery in 30 min" : "توصيل سريع خلال 30 دقيقة"}<b>⚡</b></span></div>
               </div>
-
-              <span className="promo-float-icon promo-float-icon--pill">
-                <Pill size={20} />
-              </span>
-
-              <span className="promo-float-icon promo-float-icon--truck">
-                <Truck size={20} />
-              </span>
-
-              <span className="promo-float-icon promo-float-icon--clock">
-                <Clock size={18} />
-                <small>{isEnglish ? "~ 30 mins" : "~ 30 دقيقة"}</small>
-              </span>
-
             </div>
 
           </div>
 
-          {/* الشريحة الثانية — الصيدليات المسجلة */}
+          {/* الشريحة الثالثة — الصيدليات المسجلة */}
           <div
-            className={`promo-slide promo-slide--pharmacies ${activeSlide === 1 ? "is-active" : ""}`}
+            className={`promo-slide promo-slide--pharmacies ${activeSlide === 2 ? "is-active" : ""}`}
             role="group"
             aria-roledescription={isEnglish ? "slide" : "شريحة"}
-            aria-label={isEnglish ? "2 of 3" : "2 من 3"}
-            aria-hidden={activeSlide !== 1}
+            aria-label={isEnglish ? "3 of 3" : "3 من 3"}
+            aria-hidden={activeSlide !== 2}
           >
             <div className="promo-slide-copy">
 
@@ -183,8 +206,9 @@ export default function PromoSlider({ onOpenLocationPicker, onBrowsePharmacies, 
 
                   <small>{isEnglish ? `${pharmacy.city} · ${pharmacy.area}` : `${pharmacy.city} · ${pharmacy.area}`}</small>
 
+                  <span className="promo-mini-rating"><Star size={12} fill="currentColor" /> 4.9 <i>·</i> <span className="promo-open-dot" />{isEnglish ? "Open now" : "مفتوح الآن"}</span>
                   <span className="promo-mini-delivery">
-                    {isEnglish ? `Delivery in ${pharmacy.delivery?.estimatedMinutes || 60} mins` : `توصيل خلال ${pharmacy.delivery?.estimatedMinutes || 60} دقيقة`}
+                    <Clock size={12} /> {isEnglish ? `Delivery in ${pharmacy.delivery?.estimatedMinutes || 60} mins` : `التوصيل خلال ${pharmacy.delivery?.estimatedMinutes || 60} دقيقة`}
                   </span>
 
                 </button>
@@ -194,13 +218,13 @@ export default function PromoSlider({ onOpenLocationPicker, onBrowsePharmacies, 
 
           </div>
 
-          {/* الشريحة الثالثة — الروشتة الشهرية */}
+          {/* الشريحة الثانية — الروشتة الشهرية */}
           <div
-            className={`promo-slide promo-slide--monthly ${activeSlide === 2 ? "is-active" : ""}`}
+            className={`promo-slide promo-slide--monthly ${activeSlide === 1 ? "is-active" : ""}`}
             role="group"
             aria-roledescription={isEnglish ? "slide" : "شريحة"}
-            aria-label={isEnglish ? "3 of 3" : "3 من 3"}
-            aria-hidden={activeSlide !== 2}
+            aria-label={isEnglish ? "2 of 3" : "2 من 3"}
+            aria-hidden={activeSlide !== 1}
           >
             <div className="promo-slide-copy">
 
@@ -233,27 +257,24 @@ export default function PromoSlider({ onOpenLocationPicker, onBrowsePharmacies, 
 
             <div className="promo-visual promo-visual--monthly" aria-hidden="true">
 
+              <div className="promo-monthly-stack promo-monthly-stack--back" />
               <div className="promo-monthly-card">
-
                 <div className="promo-monthly-head">
                   <span className="promo-monthly-pill-icon"><Pill size={18} /></span>
-                  <span className="promo-monthly-badge">{isEnglish ? "Monthly Subscription" : "اشتراك شهري"}</span>
+                  <span className="promo-monthly-badge">{isEnglish ? "Monthly plan" : "جدولك الشهري"}</span>
                 </div>
-
-                <strong>{isEnglish ? "BP & Diabetes Meds" : "أدوية الضغط والسكر"}</strong>
-
+                <strong>{isEnglish ? "Your monthly medicines" : "أدويتك الشهرية"}</strong>
+                <div className="promo-med-list">
+                  <div><span className="promo-med-icon"><Pill size={14} /></span><span>{isEnglish ? "Tablets · 2 packs" : "شريط أقراص · عبوتان"}</span><Check size={15} /></div>
+                  <div><span className="promo-med-icon promo-med-icon--coral">💊</span><span>{isEnglish ? "Capsules · 1 pack" : "كبسولات · عبوة واحدة"}</span><Check size={15} /></div>
+                </div>
+                <span className="promo-scheduled"><Check size={13} />{isEnglish ? "Automatically scheduled" : "مجدول تلقائياً"}</span>
                 <div className="promo-monthly-facts">
-                  <span><CalendarDays size={13} /> {isEnglish ? "Day 15 of each month" : "يوم 15 من كل شهر"}</span>
-                  <span><BellRing size={13} /> {isEnglish ? "Remind 2 days before" : "تذكير قبل يومين"}</span>
-                  <span className="is-discount"><Percent size={13} /> {isEnglish ? "5% Auto Discount" : "خصم 5% تلقائي"}</span>
+                  <span><CalendarDays size={13} /> {isEnglish ? "Next delivery: 15th" : "التوصيل القادم: يوم 15"}</span>
+                  <span><BellRing size={13} /> {isEnglish ? "Reminder 2 days before" : "تذكير قبل يومين"}</span>
                 </div>
-
               </div>
-
-              <span className="promo-float-icon promo-monthly-float">
-                <Percent size={18} />
-                <small>- 5%</small>
-              </span>
+              <span className="promo-monthly-float"><Percent size={17} /><span>{isEnglish ? "5% off every month" : "خصم 5% تلقائي كل شهر"}</span></span>
 
             </div>
 

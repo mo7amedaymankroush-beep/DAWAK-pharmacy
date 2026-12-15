@@ -2,7 +2,6 @@
 import {
   CalendarPlus,
   Plus,
-  Stethoscope,
 } from "lucide-react";
 import { drugs } from "../data/drugs";
 import { useBookingNotifications, useToast } from "./ToastProvider";
@@ -153,7 +152,6 @@ export default function ProductCard({
 
 
   return (
-    <div>
     <article
       className={`product-card select-none${isSelectionMode ? " is-in-selection" : ""}${isSelected ? " is-selected" : ""}`}
     >
@@ -209,36 +207,40 @@ export default function ProductCard({
         </div>
 
         <div className="product-info">
-          {/* 1) اسم المنتج */}
-          <strong className="product-name" dir="auto">{displayName}</strong>
+          {/* 1) اسم المنتج: مساحة ثابتة تكفي سطرين */}
+          <strong className="product-name" dir="auto"><span>{displayName}</span></strong>
 
-          {/* شارة المادة الفعالة */}
-          {product.activeIngredient &&
-            product.activeIngredient !== "غير منطبق" && (
+          {/* 2) المادة الفعالة: الخانة موجودة دائماً للمحافظة على المحاذاة */}
+          <div className="product-ingredient-slot">
+            {product.activeIngredient && product.activeIngredient !== "غير منطبق" && (
               <span className="product-ingredient-tag" title={tr("activeIngredientLabel")} dir="auto">
-                {tr("activeIngredientLabel")} <bdi>{product.activeIngredient}</bdi>
+                <span className="product-ingredient-label">{tr("activeIngredientLabel")}</span>
+                <bdi>{product.activeIngredient}</bdi>
               </span>
             )}
+          </div>
 
-          {/* 2) الاستخدام الطبي / دواعي الاستعمال */}
-          {indication && (
-            <span className="product-indication" title="دواعي الاستعمال" dir="auto">
-              <Stethoscope size={12} aria-hidden="true" />
-              <bdi>{indication}</bdi>
-            </span>
-          )}
+          {/* 3) دواعي الاستعمال — نص فقط دون أيقونات */}
+          <div className="product-indication-slot">
+            {indication && (
+              <span className="product-indication" title="دواعي الاستعمال" dir="auto">
+                <bdi>{indication}</bdi>
+              </span>
+            )}
+          </div>
 
-          {/* الماركة */}
-          <span className="product-brand" dir="auto">{displayBrand}</span>
-
-          {isOutOfStock && (
-            <span className="product-stock-tag">{tr("outOfStockTag")}</span>
-          )}
+          {/* 4) الشركة / الماركة */}
+          <div className="product-brand-slot">
+            {displayBrand && <span className="product-brand" dir="auto">{displayBrand}</span>}
+          </div>
         </div>
       </div>
 
       {/* منطقة الأزرار السفلية: ثابتة في الأسفل وبنفس الارتفاع في كل البطاقات */}
       <div className="product-footer">
+        <div className="product-footer-stock-slot">
+          {isOutOfStock && <span className="product-stock-tag">{tr("outOfStockTag")}</span>}
+        </div>
         <div className="product-footer-price">{priceDisplay}</div>
 
         {product.inStock ? (
@@ -304,8 +306,5 @@ export default function ProductCard({
 
       </div>
     </article>
-
-
-    </div>
   );
 }

@@ -9,7 +9,6 @@ import {
   Phone,
   Send,
   ShieldCheck,
-  Stethoscope,
 } from "lucide-react";
 
 const questionsAr = [
@@ -50,11 +49,11 @@ const questionsEn = [
   },
 ];
 
-function InfoPageLayout({ icon: Icon, eyebrow, title, description, children, centerHeading = false }) {
+function InfoPageLayout({ icon: Icon, eyebrow, title, description, children, centerHeading = false, layoutClass = "", wide = false }) {
   return (
-    <main className="info-page" style={{ maxWidth: "820px", width: "100%", marginInline: "auto" }}>
+    <main className={`info-page ${layoutClass}`} style={{ maxWidth: wide ? "1024px" : "820px", width: "100%", marginInline: "auto" }}>
       <header className={`info-page-heading ${centerHeading ? "centered" : ""}`}>
-        <span className="info-page-icon"><Icon size={22} /></span>
+        {Icon && <span className="info-page-icon"><Icon size={22} /></span>}
         <div>
           <span className="section-kicker">{eyebrow}</span>
           <h1>{title}</h1>
@@ -119,7 +118,8 @@ export function ConsultationPage({
 
   return (
     <InfoPageLayout
-      icon={Stethoscope}
+      layoutClass="consultation-page-shell"
+      wide
       eyebrow={isEnglish ? "Health Care & Guidance" : "رعاية وإرشاد صحي"}
       title={isEnglish ? "Pharmacist Consultation" : "استشارة صيدلي"}
       description={isEnglish ? "Write your health question so it's ready for the pharmacist to review." : "اكتب سؤالك الصحي ليكون جاهزًا لمراجعته من الصيدلي."}
