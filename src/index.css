@@ -332,14 +332,15 @@ a { color: inherit; text-decoration: none; }
 }
 
 .nav-theme-toggle.is-dark {
-  border-color: rgba(183, 255, 114, 0.45);
-  color: #18251D;
-  background: #B7FF72;
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #fff;
+  background: #047857;
 }
 
 .nav-theme-toggle.is-dark:hover {
-  background: #c9ff92;
-  color: #101a14;
+  background: #059669;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
 }
 
 .nav-theme-toggle:focus-visible {
@@ -1138,18 +1139,21 @@ body.dark-mode .nav-lang-toggle:hover {
 .show-more-btn--primary {
   min-height: 46px;
   padding: 0 30px;
-  border: 1px solid #075e50;
+  border: 1px solid #047857;
   border-radius: 999px;
-  background: linear-gradient(270deg, #075e50 0%, #0d9488 100%);
-  color: #ffffff;
+  background: #ffffff;
+  color: #065f46;
   font-size: 13px;
-  box-shadow: 0 10px 24px rgba(7, 94, 80, .22);
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(7, 94, 80, .12);
+  transition: background .2s, border-color .2s, color .2s, box-shadow .2s;
 }
-.show-more-btn--primary svg { transform: rotate(180deg); }
+.show-more-btn--primary svg { transform: rotate(180deg); color: inherit; }
 .show-more-btn--primary:hover {
-  background: linear-gradient(270deg, #043e37 0%, #0a7a68 100%);
-  border-color: #043e37;
+  background: #047857;
+  border-color: #047857;
   color: #ffffff;
+  box-shadow: 0 10px 24px rgba(7, 94, 80, .22);
 }
 
 
@@ -1160,8 +1164,9 @@ body.dark-mode .nav-lang-toggle:hover {
 .section-kicker svg { color: var(--green-bright); }
 .products-section--collection { margin-top: 8px; padding-top: 30px; border-top: 1px solid var(--border); }
 .show-more-container { display: flex; justify-content: center; margin-top: 24px; }
-.show-more-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 24px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.92); color: var(--green); font-size: 12px; font-weight: 800; box-shadow: 0 6px 18px rgba(6,72,63,.05); transition: transform .2s, background .2s, border-color .2s; }
-.show-more-btn:hover { transform: translateY(-2px); background: var(--mint-2); border-color: #9edac7; }
+.show-more-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 24px; border: 1px solid #047857; border-radius: 12px; background: #ffffff; color: #065f46; font-size: 12px; font-weight: 800; box-shadow: 0 6px 18px rgba(6,72,63,.05); transition: transform .2s, background .2s, border-color .2s, color .2s; }
+.show-more-btn:hover { transform: translateY(-2px); background: #047857; border-color: #047857; color: #ffffff; }
+.show-more-btn:hover svg { color: #ffffff; }
 .show-more-btn:focus-visible { outline: 3px solid var(--green-bright); outline-offset: 3px; }
 .empty-products { display: grid; justify-items: center; gap: 6px; padding: 34px 18px; border: 1px dashed var(--border); border-radius: 14px; background: rgba(255,255,255,.72); color: var(--muted); text-align: center; }
 .empty-products > svg { color: var(--green-bright); }
@@ -1211,19 +1216,24 @@ body.dark-mode .nav-lang-toggle:hover {
 
 /* product cards in dark mode */
 [data-theme="dark"] .product-card,
-.dark .product-card {
-  background: linear-gradient(145deg, #1A243D 0%, #111827 100%) !important;
-  border: 1px solid #263354 !important;
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.3) !important;
+.dark .product-card,
+.dark-mode .product-card,
+body.dark-mode .product-card {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.32) !important;
+  transition: all 0.3s ease !important;
 }
 
 /* chronic cards and weight loss cards in dark mode */
 [data-theme="dark"] .chronic-card,
 .dark .chronic-card,
+.dark-mode .chronic-card,
 [data-theme="dark"] .weight-card,
-.dark .weight-card {
-  background: linear-gradient(145deg, #1A243D 0%, #111827 100%) !important;
-  border: 1px solid #263354 !important;
+.dark .weight-card,
+.dark-mode .weight-card {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
 }
 
 .product-card-open {
@@ -1796,20 +1806,20 @@ body.dark-mode .nav-lang-toggle:hover {
   border-radius: 22px;
 }
 
-/* إجبار البطاقات والنماذج داخل الصفحات الداخلية على أن تكون بيضاء لضمان تباين النصوص */
-.info-page .consultation-split-card,
-.info-page .info-form,
-.info-page .legal-content,
-.info-page .consultation-centered,
-.cart-page .orders-main-area,
-.cart-page .orders-sidebar,
-.cart-page .tracking-card,
-.pharmacist-page .pharmacist-order,
-.pharmacist-page .admin-login,
-.my-bookings-page .booking-ticket,
-.my-bookings-page .bookings-tally,
-.my-bookings-page .bookings-empty,
-.my-bookings-page .bookings-ledger {
+/* إجبار البطاقات والنماذج داخل الصفحات الداخلية على أن تكون بيضاء في الوضع النهاري فقط */
+html:not([data-theme="dark"]) .info-page .consultation-split-card,
+html:not([data-theme="dark"]) .info-page .info-form,
+html:not([data-theme="dark"]) .info-page .legal-content,
+html:not([data-theme="dark"]) .info-page .consultation-centered,
+html:not([data-theme="dark"]) .cart-page .orders-main-area,
+html:not([data-theme="dark"]) .cart-page .orders-sidebar,
+html:not([data-theme="dark"]) .cart-page .tracking-card,
+html:not([data-theme="dark"]) .pharmacist-page .pharmacist-order,
+html:not([data-theme="dark"]) .pharmacist-page .admin-login,
+html:not([data-theme="dark"]) .my-bookings-page .booking-ticket,
+html:not([data-theme="dark"]) .my-bookings-page .bookings-tally,
+html:not([data-theme="dark"]) .my-bookings-page .bookings-empty,
+html:not([data-theme="dark"]) .my-bookings-page .bookings-ledger {
   background: #ffffff !important;
   border: 1px solid #d9efe7 !important;
   box-shadow: 0 6px 18px rgba(6, 72, 63, 0.06) !important;
@@ -2660,35 +2670,43 @@ html[dir="ltr"] .promo-slider {
    1) Forest Graphite #18251D : خلفية الصفحة والأقسام والهيرو
    2) Forest Card #1F2F25 / #26392D : البطاقات والحاويات
    3) Forest Header #121D16   : الهيدر الزجاجي
-   4) Acid Mint #B7FF72       : الأزرار والروابط النشطة وعناوين الفوتر
+   4) Emerald #047857         : الأزرار والروابط النشطة وعناوين الفوتر (الوضع الليلي)
    5) نصوص #F2F8F4 / #A3B8AC
    ======================================================================= */
 
-/* --- خلفيات الصفحة والأقسام في الوضع الليلي (التدرج الكحلي الدقيق المستخرج من بانر استشارة صيدلي) --- */
+/* --- خلفيات الصفحة والأقسام في الوضع الليلي (درجات الكحلي المتدرجة) --- */
 [data-theme="dark"],
 [data-theme="dark"] body,
 [data-theme="dark"] .app-shell,
+[data-theme="dark"] main,
 [data-theme="dark"] .hero::before,
 html[data-theme="dark"],
 body[data-theme="dark"],
 .app-shell[data-theme="dark"],
 main[data-theme="dark"],
+.dark-mode,
+.dark-mode body,
+.dark-mode .app-shell,
+.dark-mode main,
+.dark-mode .hero::before,
 .dark body,
 .dark .app-shell,
-.dark main {
-  background: #131C31 !important;
+.dark main,
+.dark .hero::before {
+  background: #090E1A !important;
   background-attachment: fixed !important;
 }
 
 [data-theme="dark"] .hero,
-[data-theme="dark"] .categories-section,
-[data-theme="dark"] .products-section,
 [data-theme="dark"] .products-page,
 [data-theme="dark"] .shop-dashboard-layout,
 [data-theme="dark"] .info-page,
-[data-theme="dark"] .cart-page,
 [data-theme="dark"] .pharmacist-page,
-[data-theme="dark"] .my-bookings-page {
+.dark-mode .hero,
+.dark-mode .products-page,
+.dark-mode .shop-dashboard-layout,
+.dark-mode .info-page,
+.dark-mode .pharmacist-page {
   background: transparent !important;
 }
 
@@ -2725,16 +2743,18 @@ main[data-theme="dark"],
 
 /* ------------------ صفحة استشارة صيدلي في الوضع الليلي ------------------ */
 [data-theme="dark"] .consultation-split-card,
-.dark .consultation-split-card {
-  background: linear-gradient(145deg, #1E2E4A 0%, #152238 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+.dark .consultation-split-card,
+.dark-mode .consultation-split-card {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
   box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45) !important;
 }
 
 [data-theme="dark"] .consultation-sidebar,
-.dark .consultation-sidebar {
+.dark .consultation-sidebar,
+.dark-mode .consultation-sidebar {
   background: linear-gradient(270deg, #0D1F3C 0%, #1B3A6B 55%, #234B8A 100%) !important;
-  border: 1px solid rgba(147, 197, 253, 0.25) !important;
+  border: 1px solid #28385E !important;
   box-shadow: 0 14px 34px rgba(7, 17, 36, 0.35) !important;
 }
 
@@ -2749,7 +2769,7 @@ main[data-theme="dark"],
 
 [data-theme="dark"] .info-form,
 .dark .info-form {
-  background: linear-gradient(145deg, #1E2E4A 0%, #152238 100%) !important;
+  background: #11192C !important;
   border-radius: 0 22px 22px 0;
 }
 
@@ -2764,8 +2784,8 @@ main[data-theme="dark"],
 .dark .info-form input,
 .dark .info-form select,
 .dark .info-form textarea {
-  background: #0D1F3C !important;
-  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  background: #0F172A !important;
+  border: 1px solid #1E293B !important;
   color: #F8FAFC !important;
 }
 
@@ -2776,6 +2796,24 @@ main[data-theme="dark"],
 .dark .info-form select::placeholder,
 .dark .info-form textarea::placeholder {
   color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .info-submit,
+.dark .info-submit,
+.dark-mode .info-submit {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .info-submit:hover,
+.dark .info-submit:hover,
+.dark-mode .info-submit:hover {
+  background: #059669 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
 }
 
 /* كارت التقييم يبقى أوف وايت مطفي في الوضعين (يُدار بالكامل في RateDawakBanner.css) */
@@ -3050,7 +3088,7 @@ html.theme-fading .navbar {
 
 /* =======================================================================
    Dark Mode — الصفحات والنوافذ الفرعية
-   Forest Graphite #18251D · Card #1F2F25 / #26392D · نصوص #F2F8F4 / #A3B8AC · Mint #B7FF72
+   Forest Graphite #18251D · Card #1F2F25 / #26392D · نصوص #F2F8F4 / #A3B8AC · Emerald #047857 / #34D399
    ======================================================================= */
 
 /* ------------------ 1) صفحة استشارة صيدلي ------------------ */
@@ -3500,23 +3538,30 @@ html.theme-fading .navbar {
   box-shadow: 0 4px 12px rgba(7, 94, 80, 0.22);
 }
 
-[data-theme="dark"] .beauty-care-tabs {
-  background: #162c50;
-  border-color: rgba(255, 255, 255, 0.12);
+[data-theme="dark"] .beauty-care-tabs,
+.dark-mode .beauty-care-tabs {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
 }
 
-[data-theme="dark"] .beauty-care-tab {
+[data-theme="dark"] .beauty-care-tab,
+.dark-mode .beauty-care-tab {
   color: #cbd5e1;
 }
 
-[data-theme="dark"] .beauty-care-tab:hover {
+[data-theme="dark"] .beauty-care-tab:hover,
+.dark-mode .beauty-care-tab:hover {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.08);
 }
 
-[data-theme="dark"] .beauty-care-tab.is-active {
-  background: linear-gradient(270deg, #0d9488 0%, #10b981 100%) !important;
-  color: #ffffff !important;
+[data-theme="dark"] .beauty-care-tab.is-active,
+.dark-mode .beauty-care-tab.is-active {
+  background: #065F46 !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
 }
 
 /* ============================================================
@@ -3745,7 +3790,7 @@ html.theme-fading .navbar {
 }
 
 [data-theme="dark"] .pd-alternatives-section {
-  border-top-color: rgba(255, 255, 255, 0.12);
+  border-top-color: #1E293B;
 }
 
 [data-theme="dark"] .pd-alternatives-sub {
@@ -3753,18 +3798,18 @@ html.theme-fading .navbar {
 }
 
 [data-theme="dark"] .pd-alt-card {
-  background: #1b3a6b;
-  border-color: rgba(255, 255, 255, 0.12);
+  background: #17223B;
+  border-color: #28385E;
 }
 
 [data-theme="dark"] .pd-alt-card:hover {
-  border-color: #38bdf8;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  border-color: rgba(183, 255, 114, 0.7);
+  box-shadow: 0 0 20px rgba(183, 255, 114, 0.18);
 }
 
 [data-theme="dark"] .pd-alt-icon {
-  background: rgba(255, 255, 255, 0.08);
-  color: #7dd3fc;
+  background: rgba(15, 23, 42, 0.8);
+  color: #34D399;
 }
 
 [data-theme="dark"] .pd-alt-name {
@@ -3776,14 +3821,15 @@ html.theme-fading .navbar {
 }
 
 [data-theme="dark"] .pd-alt-btn--ghost {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #fbbf24;
+  background: #0F172A;
+  border-color: #28385E;
+  color: #e2e8f0;
 }
 
 [data-theme="dark"] .pd-alt-btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: #38bdf8;
+  background: #17223B;
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #34D399;
 }
 
 @media (max-width: 640px) {
@@ -3875,7 +3921,7 @@ html.theme-fading .navbar {
 
 
 /* =========================================================
-   تخصيص كروت المنتجات في الوضع الليلي (لون كحلي غامق متناسق)
+   تخصيص كروت المنتجات في الوضع الليلي (كحلي متوسط + توهج أخضر مضيء)
    ========================================================= */
 [data-theme="dark"] .product-card,
 [data-theme="dark"] .chronic-card,
@@ -3883,14 +3929,17 @@ html.theme-fading .navbar {
 .dark .product-card,
 .dark .chronic-card,
 .dark .weight-card,
+.dark-mode .product-card,
+.dark-mode .chronic-card,
+.dark-mode .weight-card,
 body.dark-mode .product-card,
 body.dark-mode .chronic-card,
 body.dark-mode .weight-card {
-  background: #1D2B48 !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.25) !important;
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.32) !important;
   color: #f8fafc !important;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease !important;
+  transition: all 0.3s ease !important;
 }
 
 [data-theme="dark"] .product-card:hover,
@@ -3899,12 +3948,16 @@ body.dark-mode .weight-card {
 .dark .product-card:hover,
 .dark .chronic-card:hover,
 .dark .weight-card:hover,
+.dark-mode .product-card:hover,
+.dark-mode .chronic-card:hover,
+.dark-mode .weight-card:hover,
 body.dark-mode .product-card:hover,
 body.dark-mode .chronic-card:hover,
 body.dark-mode .weight-card:hover {
-  background: linear-gradient(145deg, #212E4D 0%, #141B2D 100%) !important;
-  border: 1px solid #3B4E7A !important;
-  box-shadow: 0 14px 30px rgba(16, 185, 129, 0.14) !important;
+  background: #17223B !important;
+  border-color: rgba(183, 255, 114, 0.7) !important;
+  box-shadow: 0 0 20px rgba(183, 255, 114, 0.18) !important;
+  transform: translateY(-3px);
 }
 
 /* حاوية صورة المنتج العلوية داخل الكارت الكحلي */
@@ -3915,9 +3968,10 @@ body.dark-mode .weight-card:hover {
 [data-theme="dark"] .weight-card .product-img-wrap,
 .dark .product-card .product-image-wrapper,
 .dark .product-card .product-img-wrap,
-.dark .product-card .product-image {
-  background: rgba(255, 255, 255, 0.03) !important;
-  border-bottom: 1px solid #263354 !important;
+.dark .product-card .product-image,
+.dark-mode .product-card .product-image-wrapper {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-bottom: 1px solid #28385E !important;
 }
 
 /* عناوين وأسعار ونصوص كروت المنتجات في الوضع الليلي */
@@ -3930,9 +3984,11 @@ body.dark-mode .weight-card:hover {
 .dark .product-card h3,
 .dark .product-card strong,
 .dark .product-card .product-title,
-.dark .product-card .product-name {
+.dark .product-card .product-name,
+.dark-mode .product-card .product-name {
   color: #ffffff !important;
   font-weight: 800 !important;
+  border-color: #28385E !important;
 }
 
 [data-theme="dark"] .product-card .product-brand,
@@ -3942,7 +3998,8 @@ body.dark-mode .weight-card:hover {
 [data-theme="dark"] .chronic-card p,
 [data-theme="dark"] .weight-card p,
 .dark .product-card .product-brand,
-.dark .product-card .product-desc {
+.dark .product-card .product-desc,
+.dark-mode .product-card .product-brand {
   color: #cbd5e1 !important;
 }
 
@@ -3951,45 +4008,53 @@ body.dark-mode .weight-card:hover {
 [data-theme="dark"] .chronic-card .product-price,
 [data-theme="dark"] .weight-card .product-price,
 .dark .product-card .product-price,
-.dark .product-card .discounted-price {
-  color: #34d399 !important;
+.dark .product-card .discounted-price,
+.dark-mode .product-card .product-price,
+.dark-mode .product-card .discounted-price {
+  color: #34D399 !important;
   font-weight: 800 !important;
 }
 
-/* شارة المادة الفعالة في الوضع الليلي — نص واضح (#6ee7b7) */
+/* مربع المادة الفعالة في الوضع الليلي */
 [data-theme="dark"] .product-card .product-ingredient-tag,
 [data-theme="dark"] .chronic-card .active-ingredient,
 .dark .product-card .product-ingredient-tag,
-.dark .product-card .product-indication {
-  background: rgba(16, 185, 129, 0.16) !important;
-  color: #6ee7b7 !important;
-  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+.dark-mode .product-card .product-ingredient-tag,
+body.dark-mode .product-card .product-ingredient-tag {
+  background: rgba(15, 23, 42, 0.8) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.22) !important;
 }
 
-/* الاستخدام في الوضع الليلي */
+/* مربع الوصف / الاستخدام في الوضع الليلي */
 [data-theme="dark"] .product-card .product-indication,
-.dark .product-card .product-indication {
-  background: rgba(148, 163, 184, 0.15) !important;
-  color: #cbd5e1 !important;
-  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+.dark .product-card .product-indication,
+.dark-mode .product-card .product-indication,
+body.dark-mode .product-card .product-indication {
+  background: rgba(30, 41, 59, 0.7) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
 }
 
 /* الماركة في الوضع الليلي */
 [data-theme="dark"] .product-card .product-brand,
-.dark .product-card .product-brand {
-  background: rgba(148, 163, 184, 0.1) !important;
+.dark .product-card .product-brand,
+.dark-mode .product-card .product-brand {
+  background: transparent !important;
   color: #cbd5e1 !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border: 0 !important;
 }
 
 /* تسعير الخصم في الوضع الليلي */
 [data-theme="dark"] .product-card .original-price,
-.dark .product-card .original-price {
+.dark .product-card .original-price,
+.dark-mode .product-card .original-price {
   color: #94a3b8 !important;
 }
 [data-theme="dark"] .product-card .discounted-price,
-.dark .product-card .discounted-price {
-  color: #34d399 !important;
+.dark .product-card .discounted-price,
+.dark-mode .product-card .discounted-price {
+  color: #34D399 !important;
 }
 
 
@@ -3997,34 +4062,44 @@ body.dark-mode .weight-card:hover {
    1. أزرار أقسام "تسوّق بسهولة" في الوضع الليلي
    ========================================================= */
 [data-theme="dark"] .category-pill,
-.dark .category-pill {
-  background: linear-gradient(145deg, #1A243D 0%, #111827 100%) !important;
-  border: 1px solid #263354 !important;
-  color: #f8fafc !important;
+.dark .category-pill,
+.dark-mode .category-pill {
+  background: #0F172A !important;
+  border: 1px solid #1E293B !important;
+  color: #e2e8f0 !important;
   box-shadow: 0 6px 16px rgba(2, 6, 23, 0.35) !important;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease !important;
+  transition: all 0.25s ease !important;
 }
 
 [data-theme="dark"] .category-pill:hover,
-.dark .category-pill:hover {
-  background: linear-gradient(145deg, #212E4D 0%, #141B2D 100%) !important;
-  border-color: #3B4E7A !important;
+.dark .category-pill:hover,
+.dark-mode .category-pill:hover {
+  background: #17223B !important;
+  border-color: #28385E !important;
   color: #ffffff !important;
 }
 
 [data-theme="dark"] .category-pill.is-active,
 [data-theme="dark"] .category-pill.is-active:hover,
-.dark .category-pill.is-active {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-  border-color: #34d399 !important;
-  color: #ffffff !important;
-  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32) !important;
+.dark .category-pill.is-active,
+.dark-mode .category-pill.is-active,
+.dark-mode .category-pill.is-active:hover {
+  background: #065F46 !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .category-pill.is-active::before,
+.dark-mode .category-pill.is-active::before {
+  background: #065F46 !important;
+  color: #34D399 !important;
 }
 
 /* =========================================================
-   2. السكاشن الداخلية وكروت الأقسام وكروت المنتجات (درجة أفتح قليلاً ومتناسقة مع التدرج الأساسي)
+   2. الحاويات والكونتينرات الكبيرة في الوضع الليلي (#11192C + border #1E293B)
    ========================================================= */
-[data-theme="dark"] main > section,
 [data-theme="dark"] .home-section,
 [data-theme="dark"] .categories-section,
 [data-theme="dark"] .chronic-section,
@@ -4034,12 +4109,18 @@ body.dark-mode .weight-card:hover {
 [data-theme="dark"] .supplements-section,
 [data-theme="dark"] .daily-care-section,
 [data-theme="dark"] .products-section,
+[data-theme="dark"] .wl-section,
 [data-theme="dark"] .beauty-care-section,
-.dark main > section,
 .dark .categories-section,
-.dark .products-section {
-  background: linear-gradient(145deg, #1E2E4A 0%, #152238 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+.dark .products-section,
+.dark .wl-section,
+.dark .beauty-care-section,
+.dark-mode .categories-section,
+.dark-mode .products-section,
+.dark-mode .wl-section,
+.dark-mode .beauty-care-section {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
   border-radius: 24px !important;
   padding: 28px 24px !important;
   margin-top: 28px !important;
@@ -4048,7 +4129,8 @@ body.dark-mode .weight-card:hover {
 }
 
 /* hero-cards-section: transparent background to integrate with hero section */
-[data-theme="dark"] .hero-cards-section {
+[data-theme="dark"] .hero-cards-section,
+.dark-mode .hero-cards-section {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -4059,7 +4141,8 @@ body.dark-mode .weight-card:hover {
 
 /* promo-slider: exclude from card container rules to integrate fully with hero */
 [data-theme="dark"] .promo-slider,
-.dark .promo-slider {
+.dark .promo-slider,
+.dark-mode .promo-slider {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -4085,10 +4168,14 @@ html[data-theme="dark"],
 body[data-theme="dark"],
 .app-shell[data-theme="dark"],
 main[data-theme="dark"],
+.dark-mode,
+.dark-mode body,
+.dark-mode .app-shell,
+.dark-mode main,
 .dark body,
 .dark .app-shell,
 .dark main {
-  background: #0B0F19 !important;
+  background: #090E1A !important;
 }
 
 
@@ -4191,84 +4278,258 @@ main[data-theme="dark"],
   color: #ffffff !important;
   font-weight: 800 !important;
 }
-/* Product Details Dark Mode - transparent outer container, burgundy card on dark background */
+/* =========================================================
+   صفحة تفاصيل المنتج في الوضع الليلي (#product-details)
+   خلفية الصفحة #090E1A · الكارت الرئيسي #11192C بإطار #1E293B · البطاقات الفرعية #17223B بإطار #28385E · الأزرار #047857
+   ========================================================= */
+[data-theme="dark"] .product-details-page,
+.dark .product-details-page,
+.dark-mode .product-details-page {
+  background: #090E1A !important;
+  min-height: 100vh;
+  color: #f8fafc !important;
+}
+
 [data-theme="dark"] .product-details-container,
-.dark .product-details-container {
+.dark .product-details-container,
+.dark-mode .product-details-container {
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
-  padding: 0 !important;
+  padding: 24px clamp(16px, 4vw, 40px) 0 !important;
   box-shadow: none !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
 
-/* Product details page container - maintain burgundy appearance on dark background */
-[data-theme="dark"] .product-details-page,
-.dark .product-details-page {
-  background: #070d18 !important;
-  min-height: 100vh;
+[data-theme="dark"] .product-details-page .product-name,
+.dark .product-details-page .product-name,
+.dark-mode .product-details-page .product-name {
+  font-size: 2rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
 }
 
-/* Pharmacy section title and names in dark mode */
-[data-theme="dark"] .pharmacy-section .section-title,
-.dark .pharmacy-section .section-title {
-  color: #f8fafc !important;
+[data-theme="dark"] .product-details-page .breadcrumb,
+.dark .product-details-page .breadcrumb,
+.dark-mode .product-details-page .breadcrumb {
+  color: #94a3b8 !important;
 }
 
-[data-theme="dark"] .pharmacy-section .section-title span,
-.dark .pharmacy-section .section-title span {
+[data-theme="dark"] .product-details-page .breadcrumb-item,
+[data-theme="dark"] .product-details-page .breadcrumb span,
+.dark .product-details-page .breadcrumb span,
+.dark-mode .product-details-page .breadcrumb span {
   color: #cbd5e1 !important;
 }
 
-/* Pharmacy card names in dark mode */
+[data-theme="dark"] .product-details-page .breadcrumb-sep,
+[data-theme="dark"] .product-details-page .breadcrumb span + span,
+.dark .product-details-page .breadcrumb span + span,
+.dark-mode .product-details-page .breadcrumb span + span {
+  color: rgba(183, 255, 114, 0.65) !important;
+}
+
+/* زر الرجوع للمنتجات */
+[data-theme="dark"] .product-details-page .back-btn,
+.dark .product-details-page .back-btn,
+.dark-mode .product-details-page .back-btn {
+  background: #11192C !important;
+  border: 1px solid rgba(16, 185, 129, 0.5) !important;
+  color: #34D399 !important;
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.3) !important;
+}
+
+[data-theme="dark"] .product-details-page .back-btn:hover,
+.dark .product-details-page .back-btn:hover,
+.dark-mode .product-details-page .back-btn:hover {
+  background: #17223B !important;
+  border-color: rgba(16, 185, 129, 0.7) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.18) !important;
+}
+
+/* كارت تفاصيل المنتج الرئيسي */
+[data-theme="dark"] .product-details-page .product-details-grid,
+.dark .product-details-page .product-details-grid,
+.dark-mode .product-details-page .product-details-grid,
+[data-theme="dark"] .product-details-grid,
+.dark .product-details-grid {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 18px !important;
+  padding: 24px !important;
+  box-shadow: 0 20px 44px rgba(2, 6, 23, 0.45) !important;
+}
+
+/* مربع صورة المنتج */
+[data-theme="dark"] .product-details-page .product-image-frame,
+.dark .product-details-page .product-image-frame,
+.dark-mode .product-details-page .product-image-frame {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+}
+
+/* شارة العلامة */
+[data-theme="dark"] .product-details-page .brand-badge,
+.dark .product-details-page .brand-badge,
+.dark-mode .product-details-page .brand-badge {
+  background: rgba(15, 23, 42, 0.8) !important;
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+  color: #34D399 !important;
+}
+
+/* السعر */
+[data-theme="dark"] .product-details-page .product-price,
+.dark .product-details-page .product-price,
+.dark-mode .product-details-page .product-price {
+  color: #34D399 !important;
+  font-weight: 800 !important;
+}
+
+/* عناوين الأقسام الفرعية */
+[data-theme="dark"] .product-details-page .pharmacies-section,
+.dark .product-details-page .pharmacies-section,
+.dark-mode .product-details-page .pharmacies-section {
+  border-top-color: #1E293B !important;
+}
+
+[data-theme="dark"] .product-details-page .section-title,
+[data-theme="dark"] .pharmacy-section .section-title,
+.dark .product-details-page .section-title,
+.dark-mode .product-details-page .section-title {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .product-details-page .section-title span,
+[data-theme="dark"] .pharmacy-section .section-title span,
+.dark .product-details-page .section-title span {
+  color: #cbd5e1 !important;
+}
+
+/* كروت الصيدليات في صفحة التفاصيل */
 [data-theme="dark"] .pharmacy-card strong,
-.dark .pharmacy-card strong {
+.dark .pharmacy-card strong,
+.dark-mode .pharmacy-card strong {
   color: #f8fafc !important;
 }
 
 [data-theme="dark"] .pharmacy-card span,
-.dark .pharmacy-card span {
+.dark .pharmacy-card span,
+.dark-mode .pharmacy-card span {
   color: #cbd5e1 !important;
 }
 
-/* Pharmacy status badges in dark mode */
 [data-theme="dark"] .pharmacy-status,
-.dark .pharmacy-status {
-  color: #f8fafc !important;
+.dark .pharmacy-status,
+.dark-mode .pharmacy-status {
+  color: #34D399 !important;
 }
 
-/* Alternatives section in dark mode */
+[data-theme="dark"] .product-details-page .pharmacy-card,
+.dark .product-details-page .pharmacy-card,
+.dark-mode .product-details-page .pharmacy-card {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  transition: all 0.3s ease !important;
+}
+
+[data-theme="dark"] .product-details-page .pharmacy-card:hover,
+.dark .product-details-page .pharmacy-card:hover,
+.dark-mode .product-details-page .pharmacy-card:hover {
+  border-color: rgba(183, 255, 114, 0.7) !important;
+  box-shadow: 0 0 20px rgba(183, 255, 114, 0.18) !important;
+}
+
+[data-theme="dark"] .product-details-page .order-pharmacy-btn:not(:disabled),
+.dark .product-details-page .order-pharmacy-btn:not(:disabled),
+.dark-mode .product-details-page .order-pharmacy-btn:not(:disabled) {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .product-details-page .order-pharmacy-btn:not(:disabled):hover,
+.dark .product-details-page .order-pharmacy-btn:not(:disabled):hover,
+.dark-mode .product-details-page .order-pharmacy-btn:not(:disabled):hover {
+  background: #059669 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .product-details-page .order-pharmacy-btn:disabled,
+.dark .product-details-page .order-pharmacy-btn:disabled,
+.dark-mode .product-details-page .order-pharmacy-btn:disabled {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+  color: #64748b !important;
+}
+
+/* قسم البدائل */
 [data-theme="dark"] .pd-alternatives-section,
-.dark .pd-alternatives-section {
-  border-top-color: rgba(255, 255, 255, 0.12) !;
+.dark .pd-alternatives-section,
+.dark-mode .pd-alternatives-section {
+  border-top-color: #1E293B !important;
 }
 
 [data-theme="dark"] .pd-alternatives-sub,
-.dark .pd-alternatives-sub {
+.dark .pd-alternatives-sub,
+.dark-mode .pd-alternatives-sub {
   color: #cbd5e1 !important;
 }
 
 [data-theme="dark"] .pd-alt-card,
-.dark .pd-alt-card {
-  background: #1b3a6b !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+.dark .pd-alt-card,
+.dark-mode .pd-alt-card {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  transition: all 0.3s ease !important;
 }
 
 [data-theme="dark"] .pd-alt-card:hover,
-.dark .pd-alt-card:hover {
-  border-color: #38bdf8 !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3) !important;
+.dark .pd-alt-card:hover,
+.dark-mode .pd-alt-card:hover {
+  border-color: rgba(183, 255, 114, 0.7) !important;
+  box-shadow: 0 0 20px rgba(183, 255, 114, 0.18) !important;
 }
 
 [data-theme="dark"] .pd-alt-name,
-.dark .pd-alt-name {
+.dark .pd-alt-name,
+.dark-mode .pd-alt-name {
   color: #ffffff !important;
 }
 
 [data-theme="dark"] .pd-alt-brand,
-.dark .pd-alt-brand {
+.dark .pd-alt-brand,
+.dark-mode .pd-alt-brand {
   color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .pd-alt-price,
+.dark .pd-alt-price,
+.dark-mode .pd-alt-price {
+  color: #34D399 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="dark"] .pd-alt-btn--primary,
+.dark .pd-alt-btn--primary,
+.dark-mode .pd-alt-btn--primary {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .pd-alt-btn--primary:hover,
+.dark .pd-alt-btn--primary:hover,
+.dark-mode .pd-alt-btn--primary:hover {
+  background: #059669 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
 }
 
 /* Safety note in dark mode */
@@ -4286,52 +4547,98 @@ main[data-theme="dark"],
   color: #fef3c7 !important;
 }
 
-/* Product details grid in dark mode */
-[data-theme="dark"] .product-details-grid,
-.dark .product-details-grid {
-  background: #162945 !important;
-  border: 1px solid rgba(148, 163, 184, 0.18) !important;
-  border-radius: 14px !important;
+[data-theme="dark"] .product-details-page .prescription-note,
+.dark .product-details-page .prescription-note,
+.dark-mode .product-details-page .prescription-note {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+  color: #fde68a !important;
 }
 
-[data-theme="dark"] .spec-row,
-.dark .spec-row {
-  background: #162945 !important;
-  border: 1px solid rgba(148, 163, 184, 0.18) !important;
-  border-radius: 14px !important;
+/* صفوف جدول المواصفات */
+[data-theme="dark"] .product-details-page .spec-row,
+.dark .product-details-page .spec-row,
+.dark-mode .product-details-page .spec-row {
+  background: rgba(15, 23, 42, 0.8) !important;
+  border: 1px solid #1E293B !important;
+  border-radius: 12px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] .product-details-page .spec-row:hover,
+.dark .product-details-page .spec-row:hover,
+.dark-mode .product-details-page .spec-row:hover {
+  border-color: rgba(183, 255, 114, 0.5) !important;
+  box-shadow: 0 0 0 1px rgba(183, 255, 114, 0.08);
 }
 
 [data-theme="dark"] .spec-row .spec-label,
-.dark .spec-row .spec-label {
+.dark .spec-row .spec-label,
+.dark-mode .spec-row .spec-label {
   color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .spec-row .spec-value,
-.dark .spec-row .spec-value {
-  color: #f8fafc !important;
+.dark .spec-row .spec-value,
+.dark-mode .spec-row .spec-value {
+  color: #e2e8f0 !important;
+}
+
+/* زر إضافة للعربة في صفحة تفاصيل المنتج */
+[data-theme="dark"] .product-details-page .add-btn,
+.dark .product-details-page .add-btn,
+.dark-mode .product-details-page .add-btn {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+  transition: all 0.25s ease !important;
+}
+
+[data-theme="dark"] .product-details-page .add-btn:hover,
+.dark .product-details-page .add-btn:hover,
+.dark-mode .product-details-page .add-btn:hover {
+  background: #059669 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+/* زر اطلب الآن: تصميم ثانوي كحلي متناسق */
+[data-theme="dark"] .product-details-page .order-btn,
+.dark .product-details-page .order-btn,
+.dark-mode .product-details-page .order-btn {
+  background: #17223B !important;
+  border-color: #28385E !important;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .product-details-page .order-btn:hover,
+.dark .product-details-page .order-btn:hover,
+.dark-mode .product-details-page .order-btn:hover {
+  background: #1E293B !important;
+  border-color: rgba(16, 185, 129, 0.7) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.18) !important;
+}
+
+[data-theme="dark"] .product-details-page .book-btn,
+.dark .product-details-page .book-btn,
+.dark-mode .product-details-page .book-btn {
+  background: #17223B !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #34D399 !important;
 }
 
 /* Product image container in dark mode */
 [data-theme="dark"] .product-image-container,
-.dark .product-image-container {
-  background: #162945 !important;
-  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+.dark .product-image-container,
+.dark-mode .product-image-container {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
 }
 /* =========================================================
-   ألوان أقسام وكروت المنتجات في الوضع الليلي
+   ضبط الحاويات التكميلية والأزرار في الوضع الليلي (متوافق مع نظام الكحلي)
    ========================================================= */
-[data-theme="dark"] #easy-shopping-section,
-.dark-mode #easy-shopping-section,
-.dark #easy-shopping-section,
-[data-theme="dark"] .categories-section,
-.dark-mode .categories-section,
-.dark .categories-section,
-[data-theme="dark"] .products-section,
-.dark-mode .products-section,
-.dark .products-section,
-[data-theme="dark"] .wl-section,
-.dark-mode .wl-section,
-.dark .wl-section,
 [data-theme="dark"] .products-main-content,
 .dark-mode .products-main-content,
 .dark .products-main-content,
@@ -4343,125 +4650,17 @@ main[data-theme="dark"],
 .dark .products-container,
 [data-theme="dark"] .products-layout,
 .dark-mode .products-layout,
-.dark .products-layout,
-[data-theme="dark"] main > section,
-.dark-mode main > section,
-.dark main > section,
-[data-theme="dark"] .beauty-care-section,
-.dark-mode .beauty-care-section,
-.dark .beauty-care-section {
+.dark .products-layout {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-}
-
-[data-theme="dark"] .product-card,
-[data-theme="dark"] .chronic-card,
-[data-theme="dark"] .weight-card,
-.dark-mode .product-card,
-.dark-mode .chronic-card,
-.dark-mode .weight-card,
-.dark .product-card,
-.dark .chronic-card,
-.dark .weight-card,
-body.dark-mode .product-card,
-body.dark-mode .chronic-card,
-body.dark-mode .weight-card {
-  background: #1D2B48 !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.25) !important;
-  color: #F4F1EA !important;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
-}
-
-[data-theme="dark"] .product-card:hover,
-[data-theme="dark"] .chronic-card:hover,
-[data-theme="dark"] .weight-card:hover,
-.dark-mode .product-card:hover,
-.dark-mode .chronic-card:hover,
-.dark-mode .weight-card:hover,
-.dark .product-card:hover,
-.dark .chronic-card:hover,
-.dark .weight-card:hover,
-body.dark-mode .product-card:hover,
-body.dark-mode .chronic-card:hover,
-body.dark-mode .weight-card:hover {
-  border-color: #10B981 !important;
-  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14), 0 4px 12px rgba(2, 6, 23, 0.28) !important;
-  transform: translateY(-3px);
-}
-
-[data-theme="dark"] .product-card .product-name,
-[data-theme="dark"] .product-card .product-title,
-[data-theme="dark"] .product-card h3,
-[data-theme="dark"] .product-card .product-price,
-[data-theme="dark"] .product-card .discounted-price,
-.dark-mode .product-card .product-name,
-.dark-mode .product-card .product-title,
-.dark-mode .product-card h3,
-.dark-mode .product-card .product-price,
-.dark-mode .product-card .discounted-price,
-.dark .product-card .product-name,
-.dark .product-card .product-title,
-.dark .product-card h3,
-.dark .product-card .product-price,
-.dark .product-card .discounted-price,
-body.dark-mode .product-card .product-name,
-body.dark-mode .product-card .product-price,
-body.dark-mode .product-card .discounted-price {
-  color: #F4F1EA !important;
-}
-
-[data-theme="dark"] .product-card .product-brand,
-[data-theme="dark"] .product-card .product-desc,
-[data-theme="dark"] .product-card .product-pack,
-[data-theme="dark"] .product-card .product-spec,
-[data-theme="dark"] .product-card .product-indication,
-.dark-mode .product-card .product-brand,
-.dark-mode .product-card .product-desc,
-.dark-mode .product-card .product-pack,
-.dark-mode .product-card .product-spec,
-.dark-mode .product-card .product-indication,
-.dark .product-card .product-brand,
-.dark .product-card .product-desc,
-.dark .product-card .product-pack,
-.dark .product-card .product-spec,
-.dark .product-card .product-indication,
-body.dark-mode .product-card .product-brand,
-body.dark-mode .product-card .product-desc,
-body.dark-mode .product-card .product-indication {
-  color: #94A3B8 !important;
-}
-
-[data-theme="dark"] .product-card .product-ingredient-tag,
-.dark-mode .product-card .product-ingredient-tag,
-.dark .product-card .product-ingredient-tag,
-body.dark-mode .product-card .product-ingredient-tag {
-  background: #131B2E !important;
-  border-color: #2A3656 !important;
-  color: #34D399 !important;
-}
-
-[data-theme="dark"] .product-card .product-add-button,
-.dark-mode .product-card .product-add-button,
-.dark .product-card .product-add-button,
-body.dark-mode .product-card .product-add-button {
-  background: #10B981 !important;
-  color: #FFFFFF !important;
-}
-
-[data-theme="dark"] .product-card .product-add-button:hover,
-.dark-mode .product-card .product-add-button:hover,
-.dark .product-card .product-add-button:hover,
-body.dark-mode .product-card .product-add-button:hover {
-  background: #059669 !important;
 }
 
 [data-theme="dark"] .product-card .product-book-button,
 .dark-mode .product-card .product-book-button,
 .dark .product-card .product-book-button,
 body.dark-mode .product-card .product-book-button {
-  background: #FF5A4E !important;
+  background: #d97706 !important;
   color: #FFFFFF !important;
 }
 
@@ -4469,7 +4668,7 @@ body.dark-mode .product-card .product-book-button {
 .dark-mode .product-card .product-book-button:hover,
 .dark .product-card .product-book-button:hover,
 body.dark-mode .product-card .product-book-button:hover {
-  background: #E6453B !important;
+  background: #b45309 !important;
 }
 
 
@@ -4593,15 +4792,17 @@ body.dark-mode .product-card .product-book-button:hover {
 }
 
 [data-theme="dark"] .info-page.consultation-page-shell,
-.dark .info-page.consultation-page-shell {
-  border-color: rgba(148, 163, 184, 0.2);
-  background: linear-gradient(145deg, #1E2E4A 0%, #152238 100%);
-  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+.dark .info-page.consultation-page-shell,
+.dark-mode .info-page.consultation-page-shell {
+  border-color: #1E293B !important;
+  background: #11192C !important;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45) !important;
 }
 
 [data-theme="dark"] .consultation-page-shell .info-page-heading,
-.dark .consultation-page-shell .info-page-heading {
-  border-bottom-color: rgba(148, 163, 184, 0.2);
+.dark .consultation-page-shell .info-page-heading,
+.dark-mode .consultation-page-shell .info-page-heading {
+  border-bottom-color: #1E293B !important;
 }
 
 
@@ -5158,6 +5359,8 @@ body.dark-mode .product-card .product-ingredient-tag {
 body.dark-mode .product-card .product-ingredient-tag .product-ingredient-label {
   display: block;
   max-width: 100%;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 [data-theme="dark"] .product-card .product-ingredient-tag bdi,
@@ -5165,8 +5368,8 @@ body.dark-mode .product-card .product-ingredient-tag bdi {
   display: block;
   min-width: 0;
   max-width: 100%;
-  overflow-wrap: normal;
-  word-break: keep-all;
+  overflow-wrap: anywhere;
+  word-break: normal;
   white-space: normal;
 }
 
@@ -5209,7 +5412,8 @@ html.drag-scroll-active body * {
 .product-card {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: space-between;
+  height: 100%;
   min-height: 0;
 }
 
@@ -5220,10 +5424,24 @@ html.drag-scroll-active body * {
 }
 
 .product-card .product-image-wrapper {
+  position: relative;
   height: 108px;
   min-height: 108px;
   flex: 0 0 108px;
   margin: 0 0 6px;
+}
+
+.product-card .product-image-wrapper > .product-stock-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  padding: 3px 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .product-info {
@@ -5369,20 +5587,7 @@ html.drag-scroll-active body * {
 }
 
 .product-card .product-footer-stock-slot {
-  display: flex;
-  width: 100%;
-  height: 1.5rem;
-  min-height: 1.5rem;
-  flex: 0 0 1.5rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.product-card .product-footer-stock-slot .product-stock-tag {
-  max-height: 1.5rem;
-  padding: 2px 8px;
-  overflow: hidden;
-  white-space: nowrap;
+  display: none;
 }
 
 .product-card .product-footer-price {
@@ -5427,4 +5632,502 @@ body.dark-mode .product-card .product-indication {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
+}
+
+
+/* Unified product-card specification: shared by home collections, catalog grids and rails. */
+.product-card {
+  height: 450px;
+  min-height: 450px;
+  padding: 12px 10px;
+  justify-content: space-between;
+  background: #fff;
+  border-color: #e5e7eb;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .07);
+}
+
+.product-card-open {
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: 6px;
+}
+
+.product-card .product-image-wrapper {
+  position: relative;
+  height: 108px;
+  min-height: 108px;
+  flex: 0 0 108px;
+  margin: 0;
+  background: #f9fbfa;
+}
+
+.product-card .product-stock-tag {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 1;
+  max-width: calc(100% - 14px);
+  padding: 3px 8px;
+  border: 1px solid #eab308;
+  border-radius: 999px;
+  background: #fef9c3;
+  color: #854d0e;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.product-card .product-info {
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.product-card .product-name {
+  display: flex;
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  flex: 0 0 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 5px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #123d38;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+.product-card .product-name > span {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.product-card .product-ingredient-slot {
+  height: 66px;
+  min-height: 66px;
+  flex: 0 0 66px;
+}
+
+.product-card .product-ingredient-tag {
+  display: flex;
+  width: 100%;
+  height: 66px;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 1px solid #c9eadc;
+  border-radius: 9px;
+  background: #e6f7f0;
+  color: #065f46;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.product-card .product-ingredient-label,
+.app-shell .product-card .product-ingredient-tag .product-ingredient-label {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.product-card .product-ingredient-tag bdi {
+  display: -webkit-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: 2.6em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.product-card .product-indication-slot {
+  height: 46px;
+  min-height: 46px;
+  flex: 0 0 46px;
+}
+
+.product-card .product-indication {
+  height: 46px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.product-card .product-indication bdi {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.product-card .product-brand-slot {
+  height: 38px;
+  min-height: 38px;
+  flex: 0 0 38px;
+}
+
+.product-card .product-brand {
+  display: -webkit-box;
+  width: 100%;
+  max-width: 100%;
+  height: 38px;
+  max-height: 38px;
+  padding: 1px 4px;
+  border: 0;
+  background: transparent;
+  color: #4b5563;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.product-card .product-footer {
+  width: 100%;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.product-card .product-footer-price {
+  min-height: 28px;
+  flex: 0 0 28px;
+}
+
+.product-card .product-footer-price .product-price,
+.product-card .discounted-price {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.product-card .product-add-button {
+  width: 100%;
+  max-width: none;
+  min-height: 38px;
+  background: #047857 !important;
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.product-card .product-book-row {
+  width: 100%;
+  max-width: none;
+}
+
+.product-card .product-book-button,
+.product-card .product-alternative-button {
+  min-height: 38px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.product-card .product-stock-tag {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+/* Responsive horizontal rails use the exact same shared ProductCard. */
+.wl-item {
+  flex: 0 0 250px;
+  height: 450px;
+}
+.wl-item > .product-card {
+  height: 450px;
+}
+
+/* =========================================================
+   التنسيق النهائي الموحد لكروت المنتجات والأزرار الأساسية في الوضع الليلي
+   ========================================================= */
+[data-theme="dark"] .product-card,
+.dark .product-card,
+.dark-mode .product-card,
+body.dark-mode .product-card {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  color: #f8fafc !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.32) !important;
+  transition: all 0.3s ease !important;
+}
+
+[data-theme="dark"] .product-card:hover,
+.dark .product-card:hover,
+.dark-mode .product-card:hover,
+body.dark-mode .product-card:hover {
+  background: #17223B !important;
+  border-color: rgba(183, 255, 114, 0.7) !important;
+  box-shadow: 0 0 20px rgba(183, 255, 114, 0.18) !important;
+  transform: translateY(-3px);
+}
+
+[data-theme="dark"] .product-card .product-image-wrapper,
+.dark .product-card .product-image-wrapper,
+.dark-mode .product-card .product-image-wrapper,
+body.dark-mode .product-card .product-image-wrapper {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-bottom: 1px solid #28385E !important;
+}
+
+[data-theme="dark"] .product-card .product-name,
+.dark .product-card .product-name,
+.dark-mode .product-card .product-name,
+body.dark-mode .product-card .product-name {
+  color: #f8fafc !important;
+  border-color: #28385E !important;
+}
+
+[data-theme="dark"] .product-card .product-ingredient-tag,
+.dark .product-card .product-ingredient-tag,
+.dark-mode .product-card .product-ingredient-tag,
+body.dark-mode .product-card .product-ingredient-tag {
+  background: rgba(15, 23, 42, 0.8) !important;
+  border: 1px solid rgba(16, 185, 129, 0.22) !important;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .product-card .product-indication,
+.dark .product-card .product-indication,
+.dark-mode .product-card .product-indication,
+body.dark-mode .product-card .product-indication {
+  background: rgba(30, 41, 59, 0.7) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .product-card .product-brand,
+.dark .product-card .product-brand,
+.dark-mode .product-card .product-brand,
+body.dark-mode .product-card .product-brand {
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border: 0 !important;
+}
+
+[data-theme="dark"] .product-card .product-footer,
+.dark .product-card .product-footer,
+.dark-mode .product-card .product-footer,
+body.dark-mode .product-card .product-footer {
+  border-top-color: #28385E !important;
+}
+
+[data-theme="dark"] .product-card .product-price,
+[data-theme="dark"] .product-card .discounted-price,
+.dark .product-card .product-price,
+.dark .product-card .discounted-price,
+.dark-mode .product-card .product-price,
+.dark-mode .product-card .discounted-price,
+body.dark-mode .product-card .product-price,
+body.dark-mode .product-card .discounted-price {
+  color: #34D399 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="dark"] .product-card .product-add-button,
+.dark .product-card .product-add-button,
+.dark-mode .product-card .product-add-button,
+body.dark-mode .product-card .product-add-button {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+  transition: all 0.25s ease !important;
+}
+
+[data-theme="dark"] .product-card .product-add-button:hover,
+.dark .product-card .product-add-button:hover,
+.dark-mode .product-card .product-add-button:hover,
+body.dark-mode .product-card .product-add-button:hover {
+  background: #059669 !important;
+  color: #fff !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .product-card .product-stock-tag,
+.dark .product-card .product-stock-tag,
+.dark-mode .product-card .product-stock-tag,
+body.dark-mode .product-card .product-stock-tag {
+  background: #fef9c3 !important;
+  border-color: #eab308 !important;
+  color: #854d0e !important;
+}
+
+@media (max-width: 420px) {
+  .wl-item { flex-basis: 230px; }
+}
+
+[data-theme="dark"] .product-card .product-book-button,
+.dark .product-card .product-book-button,
+.dark-mode .product-card .product-book-button,
+body.dark-mode .product-card .product-book-button {
+  background: #d97706 !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .product-card .product-alternative-button,
+.dark .product-card .product-alternative-button,
+.dark-mode .product-card .product-alternative-button,
+body.dark-mode .product-card .product-alternative-button {
+  background: #fef3c7 !important;
+  border-color: #facc15 !important;
+  color: #713f12 !important;
+}
+
+/* أزرار التصفية والعرض الإضافية في الرئيسية والصفحات الأخرى بالوضع الليلي */
+[data-theme="dark"] .chronic-filter-btn,
+.dark-mode .chronic-filter-btn {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+  color: #e2e8f0 !important;
+  transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .chronic-filter-btn:hover,
+.dark-mode .chronic-filter-btn:hover {
+  background: #17223B !important;
+  border-color: #28385E !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .chronic-filter-btn.is-active,
+.dark-mode .chronic-filter-btn.is-active {
+  background: #065F46 !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .show-more-btn--primary,
+[data-theme="dark"] .show-more-btn,
+[data-theme="dark"] .wl-view-all,
+.dark-mode .show-more-btn--primary,
+.dark-mode .show-more-btn,
+.dark-mode .wl-view-all {
+  background: #17223B !important;
+  border: 1px solid rgba(16, 185, 129, 0.5) !important;
+  color: #34D399 !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.3) !important;
+}
+
+[data-theme="dark"] .show-more-btn--primary:hover,
+[data-theme="dark"] .show-more-btn:hover,
+[data-theme="dark"] .wl-view-all:hover,
+.dark-mode .show-more-btn--primary:hover,
+.dark-mode .show-more-btn:hover,
+.dark-mode .wl-view-all:hover {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  color: #fff !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .wl-arrows button,
+.dark-mode .wl-arrows button {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .wl-arrows button:hover:not(:disabled),
+.dark-mode .wl-arrows button:hover:not(:disabled) {
+  background: #17223B !important;
+  border-color: rgba(16, 185, 129, 0.7) !important;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .cart-page,
+.dark-mode .cart-page {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .cart-item,
+[data-theme="dark"] .checkout-panel,
+[data-theme="dark"] .order-success,
+.dark-mode .cart-item,
+.dark-mode .checkout-panel,
+.dark-mode .order-success {
+  background: #17223B !important;
+  border-color: #28385E !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .cart-item-info h2,
+[data-theme="dark"] .cart-item-info > strong,
+[data-theme="dark"] .cart-line-total,
+[data-theme="dark"] .checkout-panel h2,
+[data-theme="dark"] .order-totals strong,
+[data-theme="dark"] .order-totals .order-grand-total,
+.dark-mode .cart-item-info h2,
+.dark-mode .cart-item-info > strong,
+.dark-mode .cart-line-total,
+.dark-mode .checkout-panel h2,
+.dark-mode .order-totals strong,
+.dark-mode .order-totals .order-grand-total {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .cart-item-info p,
+[data-theme="dark"] .order-totals > div,
+[data-theme="dark"] .checkout-footnote,
+.dark-mode .cart-item-info p,
+.dark-mode .order-totals > div,
+.dark-mode .checkout-footnote {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .checkout-submit,
+.dark-mode .checkout-submit {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .checkout-submit:hover,
+.dark-mode .checkout-submit:hover {
+  background: #059669 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
 }

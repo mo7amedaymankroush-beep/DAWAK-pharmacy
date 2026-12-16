@@ -1054,3 +1054,482 @@
   background: #b23b2e;
   color: #fff;
 }
+
+
+/* ---------- طلباتي: لوحة ألوان الوضع الداكن ---------- */
+[data-theme="dark"] .orders-sidebar,
+.dark-mode .orders-sidebar {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.35);
+}
+
+[data-theme="dark"] .orders-sidebar-header,
+.dark-mode .orders-sidebar-header {
+  border-bottom-color: #1E293B;
+}
+
+[data-theme="dark"] .orders-sidebar-icon,
+.dark-mode .orders-sidebar-icon {
+  background: #17223B;
+  border: 1px solid #28385E;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .orders-nav-item,
+.dark-mode .orders-nav-item {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .orders-nav-item:hover:not(:disabled),
+.dark-mode .orders-nav-item:hover:not(:disabled) {
+  background: #17223B;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .orders-nav-item.active,
+.dark-mode .orders-nav-item.active {
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  background: #047857 !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .orders-count,
+.dark-mode .orders-count {
+  background: rgba(16, 185, 129, 0.16);
+  color: #fff;
+}
+
+[data-theme="dark"] .orders-back-btn,
+.dark-mode .orders-back-btn {
+  border-color: #28385E;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .orders-back-btn:hover,
+.dark-mode .orders-back-btn:hover {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: #17223B;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .orders-main-area,
+.dark-mode .orders-main-area {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.35);
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .orders-header-bar h1,
+.dark-mode .orders-header-bar h1 {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .orders-header-bar p,
+[data-theme="dark"] .orders-empty-msg,
+.dark-mode .orders-header-bar p,
+.dark-mode .orders-empty-msg {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .orders-guest-banner,
+.dark-mode .orders-guest-banner {
+  border-color: #28385E !important;
+  background: #0F172A !important;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .orders-guest-banner svg,
+.dark-mode .orders-guest-banner svg {
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .orders-guest-banner button,
+.dark-mode .orders-guest-banner button {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .orders-guest-banner button:hover,
+.dark-mode .orders-guest-banner button:hover {
+  background: #059669 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .order-row-card,
+.dark-mode .order-row-card {
+  border: 1px solid #28385E;
+  background: #17223B;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .order-row-card:hover,
+.dark-mode .order-row-card:hover {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: #17223B;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.18);
+}
+
+[data-theme="dark"] .order-row-card span,
+[data-theme="dark"] .order-row-card .order-row-id,
+[data-theme="dark"] .order-row-card .order-row-total,
+.dark-mode .order-row-card span,
+.dark-mode .order-row-card .order-row-id,
+.dark-mode .order-row-card .order-row-total {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .order-row-actions button,
+.dark-mode .order-row-actions button {
+  border-color: #28385E;
+  background: #0F172A;
+  color: #34D399;
+}
+
+[data-theme="dark"] .status-badge,
+[data-theme="dark"] .status-badge.delivered,
+[data-theme="dark"] .status-badge.exception,
+.dark-mode .status-badge,
+.dark-mode .status-badge.delivered,
+.dark-mode .status-badge.exception {
+  border-color: #28385E;
+  background: #0F172A;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .details-card,
+.dark-mode .details-card {
+  border-color: #28385E;
+  background: #17223B;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .details-card h2,
+.dark-mode .details-card h2 {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .details-items,
+.dark-mode .details-items {
+  color: #e2e8f0;
+}
+
+.details-customer {
+  display: grid;
+  gap: 0;
+  margin-top: 18px;
+  padding: 6px 16px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+}
+
+.details-customer-row {
+  display: grid;
+  grid-template-columns: minmax(88px, 0.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.details-customer-row + .details-customer-row {
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.details-customer-row strong,
+.details-customer-label {
+  display: block;
+  min-width: 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.details-customer-label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .details-customer,
+.dark-mode .details-customer {
+  border-color: rgba(71, 85, 105, 0.5);
+  background: rgba(15, 23, 42, 0.55);
+}
+
+[data-theme="dark"] .details-customer-row + .details-customer-row,
+.dark-mode .details-customer-row + .details-customer-row {
+  border-top-color: rgba(71, 85, 105, 0.42);
+}
+
+[data-theme="dark"] .details-customer-row strong,
+.dark-mode .details-customer-row strong {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .details-customer-label,
+.dark-mode .details-customer-label {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .details-summary,
+.dark-mode .details-summary {
+  border-top-color: rgba(71, 85, 105, 0.55);
+}
+
+[data-theme="dark"] .details-track-btn,
+.dark-mode .details-track-btn {
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: #047857;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+}
+
+[data-theme="dark"] .details-track-btn:hover,
+.dark-mode .details-track-btn:hover {
+  border-color: rgba(16, 185, 129, 0.6);
+  background: #059669;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+}
+
+@media (max-width: 860px) {
+  [data-theme="dark"] .orders-sidebar,
+  .dark-mode .orders-sidebar {
+    background: #11192C !important;
+  }
+}
+
+
+/* اختيار الصيدلية القريبة داخل ملخص التوصيل */
+.cart-nearby-pharmacies {
+  margin: 0 0 18px;
+  overflow: hidden;
+  border: 1px solid #dce8e2;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #17352c;
+  box-shadow: 0 8px 22px rgba(15, 60, 44, 0.07);
+}
+
+.cart-nearby-current {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px;
+}
+
+.cart-nearby-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.cart-nearby-current-info {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+
+.cart-nearby-current-info small {
+  color: #64756d;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.cart-nearby-current-info strong {
+  overflow: hidden;
+  color: #163b2d;
+  font-size: 13px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cart-nearby-current-info > span,
+.cart-nearby-option-meta,
+.cart-nearby-option-meta > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cart-nearby-current-info > span {
+  flex-wrap: wrap;
+  color: #64756d;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.cart-nearby-current-info > span svg { color: #059669; }
+.cart-nearby-current-info > span i { font-style: normal; }
+
+.cart-pharmacy-change-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid #a7f3d0;
+  border-radius: 9px;
+  background: #f0fdf4;
+  color: #047857;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.cart-pharmacy-change-button:hover { border-color: #34d399; background: #dcfce7; }
+.cart-pharmacy-change-button svg { transform: rotate(180deg); }
+
+.cart-nearby-current-fee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 15px;
+  border-top: 1px solid #e8f0eb;
+  background: #f8fbf9;
+  font-size: 11px;
+}
+
+.cart-nearby-current-fee span { color: #64756d; font-weight: 700; }
+.cart-nearby-current-fee strong { color: #047857; font-size: 12px; font-weight: 850; }
+
+.cart-nearby-options {
+  display: grid;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 10px;
+  border-top: 1px solid #e8f0eb;
+}
+
+.cart-nearby-option {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid #e2e8e5;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #243b32;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.cart-nearby-option:hover { border-color: #86efac; background: #f8fdf9; }
+.cart-nearby-option.is-selected { border: 1.5px solid #10b981; background: rgba(236, 253, 245, 0.7); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.08); }
+
+.cart-nearby-option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cart-nearby-option-top strong { color: #17352c; font-size: 12px; font-weight: 850; }
+.cart-nearby-option-top svg { flex: 0 0 auto; color: #059669; }
+
+.cart-nearby-option-meta {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: #64756d;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cart-nearby-option-meta > span { gap: 4px; }
+.cart-nearby-option-meta svg { flex: 0 0 auto; color: #059669; }
+.cart-nearby-option-meta .is-stock-ready { color: #047857; }
+.cart-nearby-option-meta .is-stock-missing { color: #b45309; }
+.cart-nearby-option-meta .is-stock-missing svg { color: #d97706; }
+.cart-nearby-option-fee { color: #53675e; font-size: 10px; font-weight: 800; }
+
+[data-theme="dark"] .cart-nearby-pharmacies,
+.dark-mode .cart-nearby-pharmacies {
+  border-color: #1E293B;
+  background: #11192C;
+  color: #e2e8f0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .cart-nearby-icon,
+.dark-mode .cart-nearby-icon { background: #17223B; color: #34D399; }
+[data-theme="dark"] .cart-nearby-current-info small,
+.dark-mode .cart-nearby-current-info small { color: #94a3b8; }
+[data-theme="dark"] .cart-nearby-current-info strong,
+.dark-mode .cart-nearby-current-info strong,
+[data-theme="dark"] .cart-nearby-option-top strong,
+.dark-mode .cart-nearby-option-top strong { color: #f1f5f9; }
+[data-theme="dark"] .cart-nearby-current-info > span,
+.dark-mode .cart-nearby-current-info > span,
+[data-theme="dark"] .cart-nearby-option-meta,
+.dark-mode .cart-nearby-option-meta { color: #aebdce; }
+[data-theme="dark"] .cart-nearby-current-info > span svg,
+.dark-mode .cart-nearby-current-info > span svg,
+[data-theme="dark"] .cart-nearby-option-meta svg,
+.dark-mode .cart-nearby-option-meta svg { color: #34D399; }
+
+[data-theme="dark"] .cart-pharmacy-change-button,
+.dark-mode .cart-pharmacy-change-button {
+  border-color: #28385E;
+  background: #17223B;
+  color: #34D399;
+}
+
+[data-theme="dark"] .cart-pharmacy-change-button:hover,
+.dark-mode .cart-pharmacy-change-button:hover { border-color: rgba(16, 185, 129, 0.7); background: #1E293B; }
+[data-theme="dark"] .cart-nearby-current-fee,
+.dark-mode .cart-nearby-current-fee { border-color: #1E293B; background: #0F172A; }
+[data-theme="dark"] .cart-nearby-current-fee span,
+.dark-mode .cart-nearby-current-fee span { color: #aebdce; }
+[data-theme="dark"] .cart-nearby-current-fee strong,
+.dark-mode .cart-nearby-current-fee strong { color: #34D399; }
+[data-theme="dark"] .cart-nearby-options,
+.dark-mode .cart-nearby-options { border-color: #1E293B; }
+
+[data-theme="dark"] .cart-nearby-option,
+.dark-mode .cart-nearby-option {
+  border-color: #28385E;
+  background: #17223B;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .cart-nearby-option:hover,
+.dark-mode .cart-nearby-option:hover { border-color: rgba(183, 255, 114, 0.7); background: #17223B; }
+[data-theme="dark"] .cart-nearby-option.is-selected,
+.dark-mode .cart-nearby-option.is-selected { border: 1.5px solid rgba(16, 185, 129, 0.6); background: #17223B; box-shadow: 0 0 14px rgba(16, 185, 129, 0.18); }
+[data-theme="dark"] .cart-nearby-option-top svg,
+.dark-mode .cart-nearby-option-top svg { color: #34D399; }
+[data-theme="dark"] .cart-nearby-option-meta .is-stock-ready,
+.dark-mode .cart-nearby-option-meta .is-stock-ready,
+[data-theme="dark"] .cart-nearby-option-fee,
+.dark-mode .cart-nearby-option-fee { color: #34D399; }
+[data-theme="dark"] .cart-nearby-option-meta .is-stock-missing,
+.dark-mode .cart-nearby-option-meta .is-stock-missing { color: #fbbf24; }
+[data-theme="dark"] .cart-nearby-option-meta .is-stock-missing svg,
+.dark-mode .cart-nearby-option-meta .is-stock-missing svg { color: #fbbf24; }
+
+@media (max-width: 520px) {
+  .cart-nearby-current { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+  .cart-nearby-current-info { flex-basis: calc(100% - 54px); }
+  .cart-pharmacy-change-button { margin-inline-start: 49px; }
+  .cart-nearby-option-meta { gap: 6px 9px; }
+}

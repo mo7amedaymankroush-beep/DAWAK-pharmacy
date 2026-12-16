@@ -35,9 +35,10 @@
 }
 
 .pharmacist-tab.is-active {
-  background: #B7FF72;
-  color: #222222;
-  box-shadow: 0 6px 16px rgba(176, 141, 86, 0.22);
+  background: #047857;
+  color: #fff;
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.22);
 }
 
 .pharmacist-tab-count {
@@ -110,7 +111,7 @@
 }
 .pharmacist-status--pharmacy_accepted {
   background: #22352a;
-  color: #B7FF72;
+  color: #34D399;
 }
 .pharmacist-status--preparing {
   background: #1f3026;
@@ -119,7 +120,7 @@
 .pharmacist-status--ready_for_pickup,
 .pharmacist-status--picked_up {
   background: #3d3d3d;
-  color: #B7FF72;
+  color: #34D399;
 }
 .pharmacist-status--out_for_delivery {
   background: #18251D;
@@ -127,7 +128,7 @@
 }
 .pharmacist-status--delivered {
   background: #18251D;
-  color: #B7FF72;
+  color: #34D399;
 }
 .pharmacist-status--rejected,
 .pharmacist-status--cancelled,

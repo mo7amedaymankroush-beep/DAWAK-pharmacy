@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Plus } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Flame } from "lucide-react";
 
-import money from "../utils/money";
-import { useToast } from "./ToastProvider";
+import ProductCard from "./ProductCard";
 import "./weight-loss.css";
 
 export default function WeightLossSection({ products, onOpenProduct, onAddToCart, onBookProduct, onViewAll }) {
@@ -20,7 +19,6 @@ export default function WeightLossSection({ products, onOpenProduct, onAddToCart
 
   const [offset, setOffset] = useState(0);
   const [maxOffset, setMaxOffset] = useState(0);
-  const toast = useToast();
 
   // نقيس عرض الشريط بعد الرسم (وبعد تغيّر المقاس) لتحديد حدود التمرير
   useEffect(() => {
@@ -135,32 +133,12 @@ export default function WeightLossSection({ products, onOpenProduct, onAddToCart
         >
           {products.map((product) => (
             <div className="wl-item" key={product.id}>
-              <article className="wl-card">
-                <div className="wl-card-image">
-                  <img
-                    src={product.image || `/images/clean/${product.id}.jpg`}
-                    alt={product.name}
-                    className="wl-card-img"
-                    onError={handleImageError}
-                  />
-                </div>
-                <div className="wl-card-body">
-                  <div className="wl-card-name">{product.name}</div>
-                  <div className="wl-card-size">{product.size}</div>
-                  <div className="wl-card-price">{money(product.price)}</div>
-                </div>
-                <button
-                  type="button"
-                  className="wl-card-add"
-                  onClick={() => {
-                    if (onAddToCart) onAddToCart(product);
-                    else toast(`تم إضافة ${product.name} للعربة`);
-                  }}
-                  aria-label={`إضافة ${product.name} للعربة`}
-                >
-                  <Plus size={16} /> إضافة للعربة
-                </button>
-              </article>
+              <ProductCard
+                product={product}
+                onOpen={onOpenProduct}
+                onAdd={onAddToCart}
+                onBook={onBookProduct}
+              />
             </div>
           ))}
         </div>

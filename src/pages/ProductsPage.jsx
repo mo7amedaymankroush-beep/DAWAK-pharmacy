@@ -28,6 +28,9 @@ import { useToast } from "../components/ToastProvider";
 import { allCategories, drugs } from "../data/drugs";
 import { getAvailableProductIds } from "../api/pharmaciesApi";
 import money from "../utils/money";
+import { readSession as readCustomerSession, requestCustomerLogin } from "../api/customerApi";
+import { reserveProductNow } from "../utils/reserveDirectly";
+import { getSessionPhone } from "../api/sessionApi";
 import "./ProductsPage.css";
 
 const PRICE_STEP = 5;
@@ -149,7 +152,6 @@ export default function ProductsPage({
   focusSearchTicket = 0,
   onQueryChange,
   onAddToCart,
-  onBookProduct,
   onQuickOrder,
   onOpenProduct,
   isSelectionMode = false,
@@ -191,16 +193,27 @@ export default function ProductsPage({
     onAddToCart?.(product);
   };
 
-  const handleBook = (product, alternativesList) => {
-    const pending = onBookProduct?.(product, alternativesList);
-    if (pending === false) return false;
-    if (product && product.inStock === false) {
-      // التنبيه يُعامَل من جرس البطاقة؛ هنا نوجّه المستخدم لنافذة الحجز
-      showToast(`اختر طريقة حجز ${product.name} وبلغني فور توفره 🔔`);
-    } else {
-      showToast(`تم فتح حجز ${product?.name || "المنتج"}`);
+  const handleBook = async (product, alternativesList) => {
+    const session = readCustomerSession();
+    if (!session?.customerId) {
+      requestCustomerLogin();
+      return false;
     }
-    return pending;
+    const phone = session.phone || getSessionPhone() || "";
+    if (!phone) {
+      requestCustomerLogin();
+      return false;
+    }
+    try {
+      await reserveProductNow({ drugId: product.id });
+      showToast(`تم حجز ${product.name} بنجاح · سيظهر في «حجوزاتي»`);
+      window.location.hash = "#reservations?tab=reservations";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return true;
+    } catch (err) {
+      showToast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
+      return false;
+    }
   };
 
   // استعادة التركيز لحقل البحث فور الفتح عند القدوم من بحث الهيرو

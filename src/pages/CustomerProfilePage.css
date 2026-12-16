@@ -23,7 +23,7 @@
   border: 1px solid var(--border);
   border-radius: 20px;
   background: linear-gradient(270deg, #06483f 0%, #0d6e5e 52%, #198c78 100%);
-  color: #ffffff;
+  color: #E2E8F0;
   box-shadow: 0 16px 36px rgba(6, 72, 63, 0.18);
 }
 
@@ -45,7 +45,7 @@
   border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 13px;
   background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  color: #E2E8F0;
   cursor: pointer;
   transition: background .18s ease, transform .18s ease;
 }
@@ -72,7 +72,7 @@
   border: 2px solid #0d6e5e;
   border-radius: 999px;
   background: #f59e0b;
-  color: #ffffff;
+  color: #E2E8F0;
   font: 800 10px/1 Inter, "Cairo", sans-serif;
 }
 
@@ -85,7 +85,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #ffffff;
+  color: #E2E8F0;
   font:
     800 24px/1 "Cairo",
     sans-serif;
@@ -95,7 +95,7 @@
   margin: 0 0 4px;
   font-size: clamp(20px, 2.4vw, 26px);
   font-weight: 800;
-  color: #ffffff;
+  color: #E2E8F0;
 }
 
 .profile-identity p {
@@ -133,7 +133,7 @@
 .profile-ghost-btn {
   border: 1px solid rgba(255, 255, 255, 0.32);
   background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  color: #E2E8F0;
 }
 
 .profile-ghost-btn:hover {
@@ -192,7 +192,7 @@
 }
 
 .profile-tab.is-active {
-  color: #ffffff;
+  color: #E2E8F0;
   background: linear-gradient(270deg, #075e50 0%, #0d9488 100%);
   box-shadow: 0 8px 18px rgba(7, 94, 80, 0.22);
 }
@@ -216,14 +216,14 @@
 
 .profile-tab.is-active .profile-tab-badge {
   background: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  color: #E2E8F0;
 }
 
 /* التبويبات النشطة تبقى بنصّ أبيض واضح دائمًا */
 .profile-tab.is-active,
 .profile-tab.is-active:hover {
   color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff;
+  -webkit-text-fill-color: #E2E8F0;
 }
 
 .profile-tab.is-active svg {
@@ -363,7 +363,7 @@
 .profile-btn--primary {
   border: 0;
   background: linear-gradient(270deg, #075e50 0%, #0d9488 100%);
-  color: #ffffff;
+  color: #E2E8F0;
 }
 
 .profile-btn--primary:hover:not(:disabled) {
@@ -837,7 +837,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: #075e50;
-  color: #ffffff;
+  color: #E2E8F0;
   font-size: 9.5px;
   font-weight: 800;
 }
@@ -921,8 +921,11 @@
 }
 
 
-/* ---------- الاستجابة ---------- */
-@media (max-width: 860px) {
+/* ---------- الوضع الليلي - صفحة الملف الشخصي ---------- */
+[data-theme="dark"] .profile-page,
+.dark-mode .profile-page {
+  background: #090E1A !important;
+}
   .profile-form {
     grid-template-columns: 1fr;
   }
@@ -1041,7 +1044,7 @@
 
 .profile-btn-single-add:hover {
   background: #10b981;
-  color: #ffffff;
+  color: #E2E8F0;
 }
 
 
@@ -1465,7 +1468,7 @@ button.profile-consult-card:hover .profile-consult-cta {
   height: 44px;
   border-radius: 13px;
   background: linear-gradient(135deg, #075e50 0%, #0d9488 100%);
-  color: #ffffff;
+  color: #E2E8F0;
   box-shadow: 0 6px 14px rgba(7, 94, 80, 0.22);
 }
 
@@ -1550,4 +1553,223 @@ button.profile-consult-card:hover .profile-consult-cta {
   padding-top: 2px;
 }
 
-/* Dark appearance is centralized in index.css to keep profile cards on the shared matte palette. */
+/* ---------- الوضع الليلي - صفحة الملف الشخصي ---------- */
+[data-theme="dark"] .profile-page,
+.dark-mode .profile-page {
+  background: #090E1A !important;
+}
+/* ---------- شريط التبويبات العلوي ---------- */
+[data-theme="dark"] .profile-tabs,
+.dark-mode .profile-tabs {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(to right, #0F172A 0%, #132624 50%, #0F2922 100%);
+  border-radius: 14px;
+}
+
+[data-theme="dark"] .profile-tab,
+.dark-mode .profile-tab {
+  background: transparent;
+  border-radius: 10px;
+  color: #a3b8ac;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+[data-theme="dark"] .profile-tab:hover,
+.dark-mode .profile-tab:hover {
+  color: #E2E8F0;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .profile-tab.is-active,
+.dark-mode .profile-tab.is-active {
+  color: #E2E8F0;
+  background: #047857;
+  box-shadow: 0 8px 18px rgba(4, 120, 87, 0.22);
+}
+
+/* شارة العداد داخل التبويب */
+[data-theme="dark"] .profile-tab-badge,
+.dark-mode .profile-tab-badge {
+  background: rgba(4, 120, 87, 0.12);
+  color: #075e50;
+}
+
+/* --- التعديل: التبويبات النشطة تبقى بنصّ أبيض Clearly --- */
+[data-theme="dark"] .profile-tab.is-active,
+.dark-mode .profile-tab.is-active {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #E2E8F0;
+}
+
+/* ---------- لوحة القسم ---------- */
+[data-theme="dark"] .profile-panel,
+.dark-mode .profile-panel {
+  padding: 22px;
+  border: 1px solid #1E2D4D;
+  border-radius: 18px;
+  background: #111A2E;
+  animation: profileFade 0.22s ease both;
+}
+
+/* العناوين الرئيسية داخل اللوحات */
+[data-theme="dark"] .profile-panel-head h2,
+.dark-mode .profile-panel-head h2 {
+  color: #E2E8F0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .profile-panel-head p,
+.dark-mode .profile-panel-head p {
+  color: #94A3B8;
+  font-size: 12.5px;
+}
+
+/* ---------- العناوز داخل الكروت ---------- */
+[data-theme="dark"] .profile-rx-card h3,
+[data-theme="dark"] .profile-address-head strong,
+[data-theme="dark"] .profile-order-row strong,
+[data-theme="dark"] .profile-consult-top h3,
+[data-theme="dark"] .profile-embedded-title,
+.dark-mode .profile-rx-card h3,
+.dark-mode .profile-address-head strong,
+.dark-mode .profile-order-row strong,
+.dark-mode .profile-consult-top h3,
+.dark-mode .profile-embedded-title {
+  color: #10B981;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* النصوص الفرعية والتواريخ داخل الكروت */
+[data-theme="dark"] .profile-rx-desc,
+[data-theme="dark"] .profile-rx-meta span,
+[data-theme="dark"] .profile-order-meta,
+[data-theme="dark"] .profile-order-card p,
+[data-theme="dark"] .profile-order-meta span,
+[data-theme="dark"] .profile-consult-date,
+[data-theme="dark"] .profile-embedded-desc,
+.dark-mode .profile-rx-desc,
+.dark-mode .profile-rx-meta span,
+.dark-mode .profile-order-meta,
+.dark-mode .profile-order-card p,
+.dark-mode .profile-order-meta span,
+.dark-mode .profile-consult-date,
+.dark-mode .profile-embedded-desc {
+  color: #94A3B8;
+  font-size: 12px;
+}
+
+/* رابط "اضغط لمتابعة المحادثة" */
+[data-theme="dark"] .profile-action,
+.dark-mode .profile-action {
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+[data-theme="dark"] .profile-action:hover,
+.dark-mode .profile-action:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .profile-action svg,
+.dark-mode .profile-action svg {
+  color: #0d9488;
+}
+
+/* زر "اضغط لمتابعة المحادثة" بلون زمردي فاتح */
+[data-theme="dark"] .profile-action--view-conversation,
+.dark-mode .profile-action--view-conversation {
+  color: #34d399;
+  border-color: #047857;
+}
+
+/* الكروت الداخلية (روشتات، طلبات، بيانات شخصية) */
+[data-theme="dark"] .profile-rx-card,
+[data-theme="dark"] .profile-order-card,
+[data-theme="dark"] .profile-address-card,
+[data-theme="dark"] .profile-consult-card,
+.dark-mode .profile-rx-card,
+.dark-mode .profile-order-card,
+.dark-mode .profile-address-card,
+.dark-mode .profile-consult-card {
+  border: 1px solid #263861;
+  border-radius: 13px;
+  background: #182542;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+[data-theme="dark"] .profile-rx-card:hover,
+[data-theme="dark"] .profile-order-card:hover,
+[data-theme="dark"] .profile-address-card:hover,
+[data-theme="dark"] .profile-consult-card:hover,
+.dark-mode .profile-rx-card:hover,
+.dark-mode .profile-order-card:hover,
+.dark-mode .profile-address-card:hover,
+.dark-mode .profile-consult-card:hover {
+  border-color: rgba(4, 120, 87, 0.5);
+  box-shadow: 0 8px 20px rgba(6, 72, 63, 0.07);
+}
+
+/* مربع "رد الصيدلي" - خلفية أخضر غامق شفاف */
+[data-theme="dark"] .profile-consult-reply-box,
+.dark-mode .profile-consult-reply-box {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #064e3b;
+  border: 1px solid #047857;
+  font-size: 12px;
+  color: #D1FAE5;
+}
+
+[data-theme="dark"] .profile-consult-reply-box strong,
+.dark-mode .profile-consult-reply-box strong {
+  color: #D1FAE5;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .profile-consult-reply-box p,
+.dark-mode .profile-consult-reply-box p {
+  margin: 0;
+  color: #D1FAE5;
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* حالة hover للكروت */
+[data-theme="dark"] .profile-rx-card.is-hover,
+[data-theme="dark"] .profile-order-card.is-hover,
+[data-theme="dark"] .profile-address-card.is-hover,
+[data-theme="dark"] .profile-consult-card.is-hover,
+.dark-mode .profile-rx-card.is-hover,
+.dark-mode .profile-order-card.is-hover,
+.dark-mode .profile-address-card.is-hover,
+.dark-mode .profile-consult-card.is-hover {
+  border-color: rgba(4, 120, 87, 0.5);
+}
+
+/* Empty/locked states */
+[data-theme="dark"] .profile-empty,
+[data-theme="dark"] .profile-locked,
+.dark-mode .profile-empty,
+.dark-mode .profile-locked {
+  color: #a3b8ac;
+}
+
+[data-theme="dark"] .profile-empty svg,
+[data-theme="dark"] .profile-locked svg,
+.dark-mode .profile-empty svg,
+.dark-mode .profile-locked svg {
+  color: #0d9488;
+}

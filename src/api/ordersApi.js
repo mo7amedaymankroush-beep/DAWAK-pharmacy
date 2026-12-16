@@ -46,7 +46,27 @@ export async function getCheckoutConfig() {
 }
 
 export async function getCheckoutPharmacyOptions(items, area = "") {
-  return getCheckoutPharmacies(items, area);
+  const sampleNearbyById = {
+    1: { distanceKm: 2.1, estimatedMinutes: 40 },
+    2: { distanceKm: 1.2, estimatedMinutes: 30 },
+    3: { distanceKm: 3.5, estimatedMinutes: 50 },
+    5: { distanceKm: 2.7, estimatedMinutes: 40 },
+    6: { distanceKm: 3.2, estimatedMinutes: 45 },
+  };
+  const pharmacies = await getCheckoutPharmacies(items, area);
+  return pharmacies.map((pharmacy) => {
+    const sampleNearby = sampleNearbyById[pharmacy.id];
+    if (!sampleNearby) return pharmacy;
+    return {
+      ...pharmacy,
+      distanceKm: pharmacy.distanceMeters != null
+        ? Number((pharmacy.distanceMeters / 1000).toFixed(1))
+        : sampleNearby.distanceKm,
+      delivery: pharmacy.delivery?.demo
+        ? { ...pharmacy.delivery, estimatedMinutes: sampleNearby.estimatedMinutes }
+        : pharmacy.delivery,
+    };
+  });
 }
 
 async function createOrder(orderRequest) {

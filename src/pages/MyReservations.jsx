@@ -10,7 +10,6 @@ import {
   ClipboardList,
   Clock3,
   MapPin,
-  PackageCheck,
   Pill,
   ShoppingBag,
   Stethoscope,
@@ -27,12 +26,12 @@ import {
   shortName,
 } from "../api/customerApi";
 import {
-  markAlertAvailable,
   readMyStockAlerts,
   removeStockAlert,
   subscribeStockAlerts,
 } from "../utils/stockAlerts";
 import { getIndication } from "../utils/productIndication";
+import { drugs } from "../data/drugs";
 import { useToast } from "../components/ToastProvider";
 import {
   ORDER_STATUS_LABELS,
@@ -86,7 +85,7 @@ function alertAsCartItem(alert) {
   };
 }
 
-export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse, initialTab = "reservations", lang = "ar" }) {
+export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse, onOpenProduct, initialTab = "reservations", lang = "ar" }) {
   const isEnglish = lang === "en";
   const toast = useToast();
   const [activeTab, setActiveTab] = useState(initialTab); // orders | alerts | reservations
@@ -205,13 +204,6 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
     removeStockAlert(alert.drugId);
     setAlerts(readMyStockAlerts());
     toast("تم إلغاء تنبيه توفر المنتج 🔕");
-  }
-
-  // محاكاة توفر المنتج: يتحول البطاقة لحالة «متوفر الآن» وتُتاح إضافته للعربة
-  function simulateAvailability(alert) {
-    markAlertAvailable(alert.drugId);
-    setAlerts(readMyStockAlerts());
-    toast(`${alert.product?.name || alert.drugName} متوفر الآن! اطلبه فورًا 🎉`);
   }
 
   // إضافة المنتج للعربة (طلب فوري)
@@ -476,12 +468,24 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                 ) : (
                   <ul className="mrz-grid">
                     {alerts.map((alert) => {
-                      const product = alert.product || {};
+                      const product =
+                        drugs.find((d) => d.id === alert.drugId) || alert.product || {};
                       const available = alert.status === "available";
+                      const openProduct = () => onOpenProduct?.(product);
                       return (
                         <li
                           key={`alert-${alert.drugId}`}
-                          className={`mrz-card mrz-alert-card${available ? " is-available" : ""}`}
+                          className={`mrz-card mrz-alert-card is-clickable${available ? " is-available" : ""}`}
+                          role="link"
+                          tabIndex={0}
+                          aria-label={`عرض تفاصيل ${product.name || alert.drugName}`}
+                          onClick={openProduct}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              openProduct();
+                            }
+                          }}
                         >
                           <div className="mrz-card-top">
                             <span
@@ -521,29 +525,13 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                           </dl>
 
                           <div className="mrz-card-actions">
-                            {available ? (
-                              <button
-                                type="button"
-                                className="mrz-action mrz-action--primary"
-                                onClick={() => addToCartNow(alert)}
-                              >
-                                <ShoppingBag size={14} />
-                                طلب فوري — إضافة للعربة
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className="mrz-action mrz-action--teal"
-                                onClick={() => simulateAvailability(alert)}
-                              >
-                                <PackageCheck size={14} />
-                                محاكاة توفر المنتج الآن
-                              </button>
-                            )}
                             <button
                               type="button"
-                              className="mrz-action mrz-action--danger"
-                              onClick={() => handleRemoveAlert(alert)}
+                              className="mrz-action mrz-action--danger mrz-action--full"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRemoveAlert(alert);
+                              }}
                             >
                               <Trash2 size={14} />
                               إلغاء التنبيه
@@ -595,9 +583,30 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                     <ul className="mrz-grid">
                       {activeReservations.map((item) => {
                         const product = item.product || {};
+                        const reserveProduct =
+                          drugs.find((d) => String(d.id) === String(item.drugId)) || product;
                         const isPending = item.status === "pending";
+                        const openProduct = () => {
+  // Set hash for smooth scrolling to product-details section
+  window.location.hash = "#product-details";
+  // Call the original onOpenProduct to handle product navigation
+  onOpenProduct?.(reserveProduct);
+};
                         return (
-                          <li key={`reservation-${item.id}`} className="mrz-card">
+                          <li
+                            key={`reservation-${item.id}`}
+                            className="mrz-card mrz-card--clickable"
+                            role="link"
+                            tabIndex={0}
+                            aria-label={`عرض تفاصيل ${reserveProduct.name || item.drugName || ""}`}
+                            onClick={openProduct}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                openProduct();
+                              }
+                            }}
+                          >
                             <div className="mrz-card-top">
                               <span className={`mrz-status mrz-status--${reservationStatusTone(item.status)}`}>
                                 {RESERVATION_STATUS_LABELS[item.status] || item.status}
@@ -646,10 +655,13 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                                 <button
                                   type="button"
                                   className="mrz-action mrz-action--primary"
-                                  onClick={() => addToCartNow({ product: { ...product, price: item.price ?? product.price }, drugId: item.drugId, drugName: item.drugName })}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    openProduct();
+                                  }}
                                 >
                                   <ShoppingBag size={14} />
-                                  طلب فوري — إضافة للعربة
+                                  طلب من صيدلية أخرى
                                 </button>
                               )}
 
@@ -659,7 +671,10 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                                     <button
                                       type="button"
                                       className="mrz-action mrz-action--danger-solid"
-                                      onClick={() => handleCancel(item.id)}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleCancel(item.id);
+                                      }}
                                     >
                                       <Check size={14} />
                                       تأكيد الإلغاء
@@ -667,7 +682,10 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                                     <button
                                       type="button"
                                       className="mrz-action"
-                                      onClick={() => setConfirmCancelId(null)}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        setConfirmCancelId(null);
+                                      }}
                                     >
                                       تراجع
                                     </button>
@@ -676,7 +694,10 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                                   <button
                                     type="button"
                                     className="mrz-action mrz-action--danger"
-                                    onClick={() => setConfirmCancelId(item.id)}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      setConfirmCancelId(item.id);
+                                    }}
                                   >
                                     <XCircle size={14} />
                                     إلغاء الحجز

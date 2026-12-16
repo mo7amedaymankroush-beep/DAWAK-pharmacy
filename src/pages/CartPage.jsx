@@ -103,6 +103,7 @@ export default function CartPage({
   const [pharmacyOptions, setPharmacyOptions] = useState([]);
   const [pharmacyLoading, setPharmacyLoading] = useState(false);
   const [selectedPharmacyId, setSelectedPharmacyId] = useState(initialPharmacyId ? Number(initialPharmacyId) : null);
+  const [pharmacyPickerOpen, setPharmacyPickerOpen] = useState(false);
   const [pharmacyError, setPharmacyError] = useState("");
   const [loyaltyTick, setLoyaltyTick] = useState(0);
 
@@ -164,17 +165,33 @@ export default function CartPage({
     getCheckoutPharmacyOptions(cart.map((item) => ({ productId: item.id, quantity: item.quantity })), readLocationChoice())
       .then((options) => {
         if (!active) return;
-        setPharmacyOptions(options);
-        const preferred = options.find((option) => option.id === Number(initialPharmacyId) && option.canFulfill)
-          || options.filter((option) => option.canFulfill).sort((first, second) => {
-            if (first.distanceMeters != null && second.distanceMeters != null) return first.distanceMeters - second.distanceMeters;
-            if (first.distanceMeters != null) return -1;
-            if (second.distanceMeters != null) return 1;
-            return first.subtotal - second.subtotal;
+        const orderedOptions = [...options].sort((first, second) => {
+          const firstDistance = first.distanceKm ?? (first.distanceMeters != null ? first.distanceMeters / 1000 : Infinity);
+          const secondDistance = second.distanceKm ?? (second.distanceMeters != null ? second.distanceMeters / 1000 : Infinity);
+          return firstDistance - secondDistance || first.id - second.id;
+        });
+        const nearbyOptions = orderedOptions.map((option) => ({
+          ...option,
+          distanceKm: Number.isFinite(Number(option.distanceKm))
+            ? Number(option.distanceKm)
+            : option.distanceMeters != null ? Number((option.distanceMeters / 1000).toFixed(1)) : null,
+        }));
+        nearbyOptions.sort((first, second) => {
+          if (first.canFulfill !== second.canFulfill) return first.canFulfill ? -1 : 1;
+          const etaDifference = (first.delivery?.estimatedMinutes ?? Infinity) - (second.delivery?.estimatedMinutes ?? Infinity);
+          return etaDifference || first.distanceKm - second.distanceKm;
+        });
+        setPharmacyOptions(nearbyOptions);
+        const preferred = nearbyOptions.find((option) => option.id === Number(initialPharmacyId) && option.canFulfill)
+          || nearbyOptions.filter((option) => option.canFulfill).sort((first, second) => {
+            const firstEta = first.delivery?.estimatedMinutes ?? Infinity;
+            const secondEta = second.delivery?.estimatedMinutes ?? Infinity;
+            if (firstEta !== secondEta) return firstEta - secondEta;
+            return first.distanceKm - second.distanceKm;
           })[0];
         setSelectedPharmacyId((current) => {
-          const currentOption = options.find((option) => option.id === current && option.canFulfill);
-          return currentOption?.id ?? preferred?.id ?? options[0]?.id ?? null;
+          const currentOption = nearbyOptions.find((option) => option.id === current && option.canFulfill);
+          return currentOption?.id ?? preferred?.id ?? nearbyOptions[0]?.id ?? null;
         });
       })
       .catch((requestError) => { if (active) setPharmacyError(requestError.message || "تعذر التحقق من المخزون."); })
@@ -347,17 +364,6 @@ export default function CartPage({
             {pharmacyError && <p className="dw-error" role="alert">{pharmacyError}</p>}
             {!pharmacyLoading && pharmacyOptions.length > 0 && (
               <section className="checkout-pharmacy-selection">
-                <h2><Store size={19} />اختيار الصيدلية</h2>
-                <label className="checkout-select-label">
-                  الصيدليات المتاحة لهذا الطلب (اختر صيدلية واحدة)
-                  <select value={selectedPharmacyId ?? ""} onChange={(event) => setSelectedPharmacyId(Number(event.target.value))}>
-                    {pharmacyOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.name}{option.canFulfill ? ` · ${currency(option.subtotal)}` : " · مخزون غير كافٍ"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 {selectedPharmacy && (
                   <>
                     <p className="checkout-pharmacy-address"><MapPin size={15} />{selectedPharmacy.address}</p>
@@ -452,6 +458,67 @@ export default function CartPage({
                   </div>
                 )}
               </div>
+            )}
+
+            {!pharmacyLoading && selectedPharmacy && (
+              <section className="cart-nearby-pharmacies" aria-label={isEnglish ? "Nearby pharmacies" : "الصيدليات القريبة"}>
+                <div className="cart-nearby-current">
+                  <span className="cart-nearby-icon"><Store size={18} /></span>
+                  <div className="cart-nearby-current-info">
+                    <small>{isEnglish ? "Selected pharmacy" : "الصيدلية المختارة"}</small>
+                    <strong>{selectedPharmacy.name}</strong>
+                    <span>
+                      <MapPin size={13} /> {selectedPharmacy.distanceKm != null ? `${selectedPharmacy.distanceKm.toLocaleString("ar-EG")} كم` : (isEnglish ? "Distance unavailable" : "المسافة غير محددة")}
+                      <i aria-hidden="true">·</i>
+                      <Clock3 size={13} /> {isEnglish ? `${delivery?.estimatedMinutes ?? "—"} min` : `${delivery?.estimatedMinutes ?? "—"} دقيقة`}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="cart-pharmacy-change-button"
+                    aria-expanded={pharmacyPickerOpen}
+                    onClick={() => setPharmacyPickerOpen((open) => !open)}
+                  >
+                    {pharmacyPickerOpen ? (isEnglish ? "Close" : "إغلاق") : (isEnglish ? "Change pharmacy" : "تغيير الصيدلية")}
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+                <div className="cart-nearby-current-fee">
+                  <span>{isEnglish ? "Delivery" : "التوصيل"}</span>
+                  <strong>{delivery?.available ? currency(checkoutDeliveryFee) : (isEnglish ? "Unavailable" : "غير متاح")}</strong>
+                </div>
+                {pharmacyPickerOpen && (
+                  <div className="cart-nearby-options" role="list" aria-label={isEnglish ? "Choose a pharmacy" : "اختر صيدلية"}>
+                    {pharmacyOptions.map((option) => (
+                      <button
+                        type="button"
+                        role="listitem"
+                        key={option.id}
+                        className={`cart-nearby-option${option.id === selectedPharmacy.id ? " is-selected" : ""}`}
+                        aria-pressed={option.id === selectedPharmacy.id}
+                        onClick={() => {
+                          setSelectedPharmacyId(option.id);
+                          setPharmacyPickerOpen(false);
+                        }}
+                      >
+                        <span className="cart-nearby-option-top">
+                          <strong>{option.name}</strong>
+                          {option.id === selectedPharmacy.id && <CheckCircle2 size={17} aria-label={isEnglish ? "Selected" : "مختارة"} />}
+                        </span>
+                        <span className="cart-nearby-option-meta">
+                          <span><MapPin size={13} />{option.distanceKm != null ? `${option.distanceKm.toLocaleString("ar-EG")} كم` : (isEnglish ? "Distance unavailable" : "المسافة غير محددة")}</span>
+                          <span><Clock3 size={13} />{isEnglish ? `${option.delivery?.estimatedMinutes ?? "—"} min` : `${option.delivery?.estimatedMinutes ?? "—"} دقيقة`}</span>
+                          <span className={option.canFulfill ? "is-stock-ready" : "is-stock-missing"}>
+                            {option.canFulfill ? <Check size={13} /> : <Ban size={13} />}
+                            {option.canFulfill ? (isEnglish ? "All cart items available" : "منتجات السلة متوفرة") : (isEnglish ? "Some items unavailable" : "بعض المنتجات غير متوفرة")}
+                          </span>
+                        </span>
+                        <span className="cart-nearby-option-fee">{isEnglish ? "Delivery: " : "التوصيل: "}{currency(option.delivery?.fee)}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
             )}
 
             <h2>{isEnglish ? "Order & Delivery Review" : "مراجعة الطلب والتوصيل"}</h2>
@@ -828,9 +895,18 @@ export function CustomerOrdersPage({
                   ))}
                 </div>
                 <div className="details-customer">
-                  <strong>{isEnglish ? `Customer: ${selectedOrder.customer.name}` : `العميل: ${selectedOrder.customer.name}`}</strong>
-                  <span>{isEnglish ? `Phone: ${selectedOrder.customer.phone}` : `الهاتف: ${selectedOrder.customer.phone}`}</span>
-                  <span>{isEnglish ? `Address: ${selectedOrder.deliveryAddress}` : `العنوان: ${selectedOrder.deliveryAddress}`}</span>
+                  <div className="details-customer-row">
+                    <span className="details-customer-label">{isEnglish ? "Customer" : "العميل"}</span>
+                    <strong>{selectedOrder.customer?.name || (isEnglish ? "Not registered" : "غير مسجل")}</strong>
+                  </div>
+                  <div className="details-customer-row">
+                    <span className="details-customer-label">{isEnglish ? "Phone" : "الهاتف"}</span>
+                    <strong dir="ltr">{selectedOrder.customer?.phone || (isEnglish ? "Not registered" : "غير مسجل")}</strong>
+                  </div>
+                  <div className="details-customer-row">
+                    <span className="details-customer-label">{isEnglish ? "Address" : "العنوان"}</span>
+                    <strong>{selectedOrder.deliveryAddress || (isEnglish ? "Not registered" : "غير مسجل")}</strong>
+                  </div>
                 </div>
                 <div className="details-summary">
                   <div><span>{isEnglish ? "Pharmacy" : "الصيدلية"}</span> <span>{selectedOrder.pharmacy?.name}</span></div>

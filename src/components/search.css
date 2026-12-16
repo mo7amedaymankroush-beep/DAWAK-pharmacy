@@ -247,8 +247,21 @@
 .dw-show-more {
   width: 100%;
   margin-top: 6px;
-  background: #404040 !important;
-  color: #075e50 !important;
+  border: 1px solid #047857 !important;
+  background: #ffffff !important;
+  color: #065f46 !important;
+}
+
+.dw-show-more:hover,
+.dw-show-more:focus-visible {
+  border-color: #047857 !important;
+  background: #047857 !important;
+  color: #ffffff !important;
+}
+
+.dw-show-more:hover svg,
+.dw-show-more:focus-visible svg {
+  color: #ffffff !important;
 }
 
 .dw-error {
@@ -665,119 +678,140 @@
   }
 }
 /* =======================================================================
-   Dark Mode — البحث والنتائج
-   Ink Navy #18251D · Navy Card #1F2F25 · Cream #F2F8F4 · Coral #B7FF72
+   Dark Mode — البحث والنتائج (درجات الكحلي + أزرار Emerald #047857)
    ======================================================================= */
-
-/* --- حقل البحث الكبير في قسم البطل --- */
-
-
-
-
-
-
-/* زر البحث الكهربائي — مرجاني ونص أبيض */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* --- الاقتراحات --- */
-
-
-
-
-
-
-
-
-
-
-
-
-/* --- نتيجة الدواء --- */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* --- صفوف الصيدليات والمخزون --- */
-
-
-
-
-
-
-/* --- البدائل والشارات --- */
-
-
-
-
-/* --- نافذة الحجز --- */
-
-
-
-
-
-
-
-
-
-
-/* ===== صفحة حجوزاتي (dw-reservations) ===== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* --- شارات الحالة --- */
+[data-theme="dark"] .dw-search button.dw-search-submit,
+.dark-mode .dw-search button.dw-search-submit {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .dw-search button.dw-search-submit:hover:not(:disabled),
+.dark-mode .dw-search button.dw-search-submit:hover:not(:disabled) {
+  background: #059669 !important;
+  color: #fff !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .dw-suggest,
+.dark-mode .dw-suggest {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
+  color: #f8fafc !important;
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.5) !important;
+}
+
+[data-theme="dark"] .dw-suggest li:hover,
+.dark-mode .dw-suggest li:hover {
+  background: #17223B !important;
+}
+
+[data-theme="dark"] .dw-suggest span,
+[data-theme="dark"] .dw-sub,
+[data-theme="dark"] .dw-row small,
+.dark-mode .dw-suggest span,
+.dark-mode .dw-sub,
+.dark-mode .dw-row small {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .dw-show-more,
+.dark-mode .dw-show-more {
+  background: #17223B !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .dw-show-more:hover,
+.dark-mode .dw-show-more:hover {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .dw-result,
+.dark-mode .dw-result {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
+  color: #f8fafc !important;
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.5) !important;
+}
+
+[data-theme="dark"] .dw-product-image,
+.dark-mode .dw-product-image {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+}
+
+[data-theme="dark"] .dw-product-info h3,
+[data-theme="dark"] .dw-row b,
+[data-theme="dark"] .dw-alt-head b,
+.dark-mode .dw-product-info h3,
+.dark-mode .dw-row b,
+.dark-mode .dw-alt-head b {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .dw-price,
+[data-theme="dark"] .dw-info-section h4,
+[data-theme="dark"] .dw-usage-section h4,
+[data-theme="dark"] .dw-available-label,
+.dark-mode .dw-price,
+.dark-mode .dw-info-section h4,
+.dark-mode .dw-usage-section h4,
+.dark-mode .dw-available-label {
+  color: #34D399 !important;
+}
+
+[data-theme="dark"] .dw-info-section,
+[data-theme="dark"] .dw-usage-section,
+[data-theme="dark"] .dw-alt,
+.dark-mode .dw-info-section,
+.dark-mode .dw-usage-section,
+.dark-mode .dw-alt {
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .dw-row,
+.dark-mode .dw-row {
+  border-top-color: #1E293B !important;
+}
+
+[data-theme="dark"] .dw-add-to-cart,
+.dark-mode .dw-add-to-cart {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .dw-add-to-cart:hover,
+.dark-mode .dw-add-to-cart:hover {
+  background: #059669 !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .dw-quick-order-button,
+[data-theme="dark"] .dw-location-change,
+[data-theme="dark"] .dw-other-pharmacies-button,
+[data-theme="dark"] .dw-other-pharmacies-link,
+.dark-mode .dw-quick-order-button,
+.dark-mode .dw-location-change,
+.dark-mode .dw-other-pharmacies-button,
+.dark-mode .dw-other-pharmacies-link {
+  background: #0F172A !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  color: #34D399 !important;
+}
 
 
 

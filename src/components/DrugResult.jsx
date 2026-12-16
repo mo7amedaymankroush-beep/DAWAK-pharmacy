@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   MapPin,
   PackageCheck,
@@ -11,12 +10,13 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 
-import ReserveModal from "./ReserveModal";
 import { getSessionPhone } from "../api/sessionApi";
 import {
   readSession as readCustomerSession,
   requestCustomerLogin,
 } from "../api/customerApi";
+import { reserveProductNow } from "../utils/reserveDirectly";
+import { useToast } from "../components/ToastProvider";
 
 export default function DrugResult({
   drug,
@@ -34,15 +34,28 @@ export default function DrugResult({
   onShowOtherPharmacies,
   showingOtherPharmacies = false,
 }) {
-  const [reserving, setReserving] = useState(null);
+  const showToast = useToast();
 
-  const startReserve = (target) => {
+  const startReserve = async (target) => {
     const session = readCustomerSession();
     if (!session?.customerId) {
       requestCustomerLogin();
       return;
     }
-    setReserving(target);
+    const drug = target.drug;
+    const phone = session.phone || getSessionPhone() || "";
+    if (!phone) {
+      requestCustomerLogin();
+      return;
+    }
+    try {
+      await reserveProductNow({ drugId: drug.id });
+      showToast(`تم حجز ${drug.name} بنجاح · سيظهر في «حجوزاتي»`);
+      window.location.hash = "#reservations?tab=reservations";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      showToast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
+    }
   };
 
   const imageSrc = drug.image;
@@ -406,15 +419,6 @@ export default function DrugResult({
         )}
 
       </div>
-
-      {/* Reservation Modal */}
-      {reserving && (
-        <ReserveModal
-          {...reserving}
-          onClose={() => setReserving(null)}
-          onBooked={() => setReserving(null)}
-        />
-      )}
 
     </div>
   );

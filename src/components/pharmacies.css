@@ -9,8 +9,9 @@
 .pharmacy-location-fields select { width: 100%; min-width: 0; min-height: 42px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px; background: white; color: var(--green-deep); font: inherit; font-size: 12px; outline: none; }
 .pharmacy-location-fields select:focus, .pharmacy-inventory-search:focus-within { border-color: var(--green-bright); box-shadow: 0 0 0 3px rgba(22,167,131,.11); }
 .pharmacy-location-fields select:disabled { opacity: .58; cursor: not-allowed; }
-.pharmacy-locate-button, .pharmacy-show-all { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #cae7dc; border-radius: 9px; background: #eaf7f1; color: var(--green-dark); font-size: 12px; font-weight: 800; white-space: nowrap; }
-.pharmacy-locate-button:hover, .pharmacy-show-all:hover { background: #dff2e9; }
+.pharmacy-locate-button, .pharmacy-show-all { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #047857; border-radius: 9px; background: #ffffff; color: #065f46; font-size: 12px; font-weight: 800; white-space: nowrap; transition: background .2s, border-color .2s, color .2s; }
+.pharmacy-locate-button:hover, .pharmacy-show-all:hover { border-color: #047857; background: #047857; color: #ffffff; }
+.pharmacy-locate-button:hover svg, .pharmacy-show-all:hover svg { color: #ffffff; }
 .pharmacy-location-message { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin: -2px 0 0; color: #55766c; font-size: 11px; }
 .pharmacy-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .pharmacy-card { min-width: 0; padding: 17px; border: 1px solid var(--border); border-radius: 13px; background: rgba(255,255,255,.95); box-shadow: 0 5px 16px rgba(6,72,63,.045); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }

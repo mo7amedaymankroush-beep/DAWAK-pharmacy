@@ -725,172 +725,214 @@
 
 /* =======================================================================
    Dark Mode — صفحة حجوزاتي
-   Ink Navy #18251D · Navy Card #1F2F25 · Cream #F2F8F4 · Coral #B7FF72
    ======================================================================= */
 
-[data-theme="dark"] .bookings-page {
-  background: #141B2D !important;
-  color: #F4F1EA !important;
+[data-theme="dark"] .bookings-page,
+.dark-mode .bookings-page {
+  background: #11192C !important;
+  border: 1px solid #1E293B !important;
+  color: #f8fafc !important;
 }
 
-[data-theme="dark"] .bookings-head-copy h1 {
-  color: #F4F1EA !important;
+[data-theme="dark"] .bookings-head,
+.dark-mode .bookings-head {
+  border-bottom-color: #1E293B !important;
+}
+
+[data-theme="dark"] .bookings-head-copy h1,
+.dark-mode .bookings-head-copy h1 {
+  color: #ffffff !important;
 }
 
 [data-theme="dark"] .bookings-head-copy p,
 [data-theme="dark"] .bookings-pending-quiet,
 [data-theme="dark"] .bookings-status {
-  color: rgba(244, 241, 234, 0.72) !important;
+  color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .bookings-head-copy b {
-  color: #FF5A4E !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .bookings-tally {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12) !important;
-  color: #F4F1EA !important;
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  color: #f8fafc !important;
 }
 
 [data-theme="dark"] .bookings-tally div + div {
-  border-inline-start-color: rgba(244, 241, 234, 0.12) !important;
+  border-inline-start-color: #28385E !important;
 }
 
 [data-theme="dark"] .bookings-tally dt {
-  color: rgba(244, 241, 234, 0.72) !important;
+  color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .bookings-tally dd {
-  color: #F4F1EA !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .bookings-empty {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12) !important;
-  color: #F4F1EA !important;
+  background: #0F172A !important;
+  border: 1px solid #1E293B !important;
+  color: #f8fafc !important;
 }
 
 [data-theme="dark"] .bookings-empty svg {
-  color: #FF5A4E !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .bookings-empty p {
-  color: rgba(244, 241, 234, 0.72) !important;
+  color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .bookings-pending-head h2,
 [data-theme="dark"] .bookings-ledger-head h2 {
-  color: #F4F1EA !important;
+  color: #ffffff !important;
 }
 
 [data-theme="dark"] .bookings-count {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
 }
 
 /* --- تذاكر الحجز --- */
 [data-theme="dark"] .booking-ticket {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12) !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
-  color: #F4F1EA !important;
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.32) !important;
+  color: #f8fafc !important;
+  transition: all 0.3s ease !important;
+}
+
+[data-theme="dark"] .booking-ticket:hover {
+  border-color: rgba(183, 255, 114, 0.7) !important;
+  box-shadow: 0 0 20px rgba(183, 255, 114, 0.18) !important;
 }
 
 [data-theme="dark"] .booking-ticket h3 {
-  color: #F4F1EA !important;
+  color: #ffffff !important;
 }
 
 [data-theme="dark"] .booking-ticket-type,
 [data-theme="dark"] .booking-ticket-facts span {
-  color: rgba(244, 241, 234, 0.72) !important;
+  color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .booking-ticket-facts strong {
-  color: #F4F1EA !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .booking-ticket-line {
+  color: #cbd5e1 !important;
 }
 
 [data-theme="dark"] .booking-ticket-line svg {
-  color: #FF5A4E !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .booking-ticket-facts {
-  border-color: rgba(244, 241, 234, 0.12) !important;
+  border-color: #28385E !important;
 }
 
-[data-theme="dark"] .booking-ticket button,
-[data-theme="dark"] .booking-ticket a {
-  background: #FF5A4E !important;
-  color: #FFFFFF !important;
-  border-color: #FF5A4E !important;
+[data-theme="dark"] .booking-ticket .booking-button--primary {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
 }
 
-[data-theme="dark"] .booking-ticket button:hover,
-[data-theme="dark"] .booking-ticket a:hover {
-  background: #E84D41 !important;
-  color: #FFFFFF !important;
+[data-theme="dark"] .booking-ticket .booking-button--primary:hover {
+  background: #059669 !important;
+  color: #fff !important;
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .booking-ticket .booking-button:not(.booking-button--primary):not(.booking-button--danger) {
+  background: #0F172A !important;
+  color: #e2e8f0 !important;
+  border-color: #28385E !important;
 }
 
 /* --- شارات الحالة --- */
 [data-theme="dark"] .booking-chip {
-  background: rgba(244, 241, 234, 0.08) !important;
+  background: rgba(15, 23, 42, 0.8) !important;
 }
 
 [data-theme="dark"] .booking-chip--amber {
-  background: rgba(245, 161, 42, 0.18) !important;
-  color: #FFD08A !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .booking-chip--green {
-  background: rgba(74, 222, 128, 0.14) !important;
-  color: #86EFAC !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .booking-chip--blue {
   background: rgba(56, 189, 248, 0.16) !important;
-  color: #9BD9F8 !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .booking-chip--red {
   background: rgba(255, 90, 78, 0.18) !important;
-  color: #FFA8A1 !important;
+  color: #34D399 !important;
 }
 
 [data-theme="dark"] .booking-chip--muted {
-  background: rgba(244, 241, 234, 0.1) !important;
-  color: rgba(244, 241, 234, 0.6) !important;
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: #94a3b8 !important;
 }
 
 /* --- سجل الحجوزات --- */
+[data-theme="dark"] .bookings-ledger-wrap,
 [data-theme="dark"] .bookings-ledger {
-  background: #1B243B !important;
-  border: 1px solid rgba(244, 241, 234, 0.12) !important;
-  color: #F4F1EA !important;
+  background: #17223B !important;
+  border: 1px solid #28385E !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .bookings-ledger thead th {
+  background: #0F172A !important;
+  border-bottom-color: #28385E !important;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .bookings-ledger tbody td {
+  border-bottom-color: #1E293B !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .bookings-filter {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
 }
 
 [data-theme="dark"] .bookings-filter button {
-  background: rgba(244, 241, 234, 0.06) !important;
-  border-color: rgba(244, 241, 234, 0.12) !important;
-  color: rgba(244, 241, 234, 0.72) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #94a3b8 !important;
 }
 
 [data-theme="dark"] .bookings-filter button span {
-  color: rgba(244, 241, 234, 0.6) !important;
+  color: #64748b !important;
 }
 
 [data-theme="dark"] .bookings-filter button:hover {
-  color: #F4F1EA !important;
-  border-color: rgba(255, 90, 78, 0.45) !important;
+  color: #f8fafc !important;
 }
 
 [data-theme="dark"] .bookings-filter button.is-active {
-  background: #FF5A4E !important;
-  border-color: #FF5A4E !important;
-  color: #FFFFFF !important;
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #fff !important;
 }
 
 [data-theme="dark"] .bookings-filter button.is-active span {
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: #090E1A !important;
 }
 
 [data-theme="dark"] .bookings-error {

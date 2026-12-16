@@ -368,8 +368,42 @@
   background: rgba(255, 255, 255, 0.7);
 }
 
+/* كارت الحجز النشط قابل للنقر للانتقال إلى صفحة تفاصيل المنتج */
+.mrz-card--clickable {
+  cursor: pointer;
+}
+.mrz-card--clickable:not(.mrz-card--muted):hover {
+  border-color: rgba(183, 255, 114, 0.5);
+  box-shadow: 0 0 18px rgba(183, 255, 114, 0.14);
+}
+
 .mrz-alert-card {
   border-inline-start: 4px solid #f59e0b;
+  cursor: pointer;
+}
+
+.mrz-alert-card:hover,
+.mrz-alert-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #9edac7;
+  box-shadow: 0 12px 26px rgba(6, 72, 63, 0.12);
+}
+
+.mrz-alert-card:focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 2px;
+}
+
+.mrz-card-actions .mrz-action--full {
+  width: 100%;
+  flex: 1 1 100%;
+  justify-content: center;
+}
+
+.mrz-card-actions .mrz-action--full:hover {
+  border-color: #d64545;
+  background: #ffe4df;
+  color: #93382b;
 }
 
 .mrz-alert-card.is-available {
@@ -730,4 +764,244 @@
   .mrz-stat {
     transition: none;
   }
+}
+
+
+/* خلفية صفحة «حجوزاتي» في الوضع الليلي #090E1A لتتطابق مع بقية الصفحات */
+[data-theme="dark"] .mrz-page,
+.dark-mode .mrz-page {
+  background: #090E1A !important;
+  color: #f8fafc !important;
+}
+
+/* ---------- لوحة حجوزاتي في الوضع الداكن: درجات الكحلي المتدرجة + أزرار خضراء مضيئة ---------- */
+[data-theme="dark"] .mrz-container,
+.dark-mode .mrz-container {
+  border-color: #1E293B;
+  background: #11192C;
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.45);
+}
+
+[data-theme="dark"] .mrz-container::before,
+.dark-mode .mrz-container::before {
+  border-color: rgba(30, 41, 59, 0.7);
+}
+
+[data-theme="dark"] .mrz-head,
+.dark-mode .mrz-head {
+  border-bottom-color: #1E293B;
+}
+
+[data-theme="dark"] .mrz-head-icon,
+.dark-mode .mrz-head-icon {
+  background: #17223B;
+  border: 1px solid #28385E;
+  color: #34D399;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.25);
+}
+
+[data-theme="dark"] .mrz-kicker,
+[data-theme="dark"] .mrz-inline-link,
+[data-theme="dark"] .mrz-section-head h2 svg,
+[data-theme="dark"] .mrz-empty svg,
+[data-theme="dark"] .mrz-indication svg,
+[data-theme="dark"] .mrz-order-address svg,
+[data-theme="dark"] .mrz-address-toggle,
+.dark-mode .mrz-kicker,
+.dark-mode .mrz-inline-link,
+.dark-mode .mrz-section-head h2 svg,
+.dark-mode .mrz-empty svg,
+.dark-mode .mrz-indication svg,
+.dark-mode .mrz-order-address svg,
+.dark-mode .mrz-address-toggle {
+  color: #34D399;
+}
+
+[data-theme="dark"] .mrz-head-copy h1,
+[data-theme="dark"] .mrz-section-head h2,
+[data-theme="dark"] .mrz-card-title,
+[data-theme="dark"] .mrz-facts dd,
+[data-theme="dark"] .mrz-stat-value,
+[data-theme="dark"] .mrz-stat.is-active .mrz-stat-value,
+.dark-mode .mrz-head-copy h1,
+.dark-mode .mrz-section-head h2,
+.dark-mode .mrz-card-title,
+.dark-mode .mrz-facts dd,
+.dark-mode .mrz-stat-value,
+.dark-mode .mrz-stat.is-active .mrz-stat-value {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .mrz-head-copy p,
+[data-theme="dark"] .mrz-date,
+[data-theme="dark"] .mrz-stat-label,
+[data-theme="dark"] .mrz-stat.is-active .mrz-stat-label,
+[data-theme="dark"] .mrz-facts dt,
+[data-theme="dark"] .mrz-order-address,
+[data-theme="dark"] .mrz-loading,
+[data-theme="dark"] .mrz-empty,
+.dark-mode .mrz-head-copy p,
+.dark-mode .mrz-date,
+.dark-mode .mrz-stat-label,
+.dark-mode .mrz-stat.is-active .mrz-stat-label,
+.dark-mode .mrz-facts dt,
+.dark-mode .mrz-order-address,
+.dark-mode .mrz-loading,
+.dark-mode .mrz-empty {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .mrz-btn,
+[data-theme="dark"] .mrz-btn--ghost,
+[data-theme="dark"] .mrz-btn--more,
+[data-theme="dark"] .mrz-action,
+.dark-mode .mrz-btn,
+.dark-mode .mrz-btn--ghost,
+.dark-mode .mrz-btn--more,
+.dark-mode .mrz-action {
+  border-color: #28385E;
+  background: #0F172A;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .mrz-btn:hover,
+[data-theme="dark"] .mrz-btn--more:hover,
+[data-theme="dark"] .mrz-action:hover,
+.dark-mode .mrz-btn:hover,
+.dark-mode .mrz-btn--more:hover,
+.dark-mode .mrz-action:hover {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: #17223B;
+  color: #34D399;
+}
+
+[data-theme="dark"] .mrz-btn--primary,
+[data-theme="dark"] .mrz-action--primary,
+.dark-mode .mrz-btn--primary,
+.dark-mode .mrz-action--primary {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: #047857;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+}
+
+[data-theme="dark"] .mrz-btn--primary:hover,
+[data-theme="dark"] .mrz-action--primary:hover,
+.dark-mode .mrz-btn--primary:hover,
+.dark-mode .mrz-action--primary:hover {
+  background: #059669;
+  color: #fff;
+  border-color: rgba(16, 185, 129, 0.6);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="dark"] .mrz-stat,
+[data-theme="dark"] .mrz-card,
+[data-theme="dark"] .mrz-card--muted,
+.dark-mode .mrz-stat,
+.dark-mode .mrz-card,
+.dark-mode .mrz-card--muted {
+  border-color: #28385E;
+  background: #17223B;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.32);
+  transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .mrz-stat:hover,
+[data-theme="dark"] .mrz-card:hover,
+.dark-mode .mrz-stat:hover,
+.dark-mode .mrz-card:hover {
+  border-color: rgba(183, 255, 114, 0.7);
+  background: #17223B;
+  box-shadow: 0 0 20px rgba(183, 255, 114, 0.18);
+}
+
+[data-theme="dark"] .mrz-stat.is-active,
+.dark-mode .mrz-stat.is-active {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: #17223B;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18), 0 0 18px rgba(16, 185, 129, 0.15);
+}
+
+[data-theme="dark"] .mrz-stat-icon,
+.dark-mode .mrz-stat-icon {
+  background: rgba(15, 23, 42, 0.8);
+  color: #34D399;
+}
+
+[data-theme="dark"] .mrz-stat.is-active .mrz-stat-icon,
+.dark-mode .mrz-stat.is-active .mrz-stat-icon {
+  background: #047857;
+  color: #fff;
+}
+
+[data-theme="dark"] .mrz-count,
+.dark-mode .mrz-count {
+  background: #047857;
+  color: #fff;
+}
+
+[data-theme="dark"] .mrz-status--green,
+[data-theme="dark"] .mrz-status--blue,
+[data-theme="dark"] .mrz-status--amber,
+.dark-mode .mrz-status--green,
+.dark-mode .mrz-status--blue,
+.dark-mode .mrz-status--amber {
+  border: 1px solid #28385E;
+  background: rgba(15, 23, 42, 0.8);
+  color: #34D399;
+}
+
+[data-theme="dark"] .mrz-status--red,
+.dark-mode .mrz-status--red {
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .mrz-status--muted,
+.dark-mode .mrz-status--muted {
+  background: #0F172A;
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .mrz-indication,
+.dark-mode .mrz-indication {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.7);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .mrz-chip,
+.dark-mode .mrz-chip {
+  border-color: #28385E;
+  background: rgba(15, 23, 42, 0.8);
+  color: #34D399;
+}
+
+[data-theme="dark"] .mrz-empty,
+.dark-mode .mrz-empty {
+  border-color: #1E293B;
+  background: #0F172A;
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .mrz-facts,
+.dark-mode .mrz-facts {
+  border-top-color: #1E293B;
+}
+
+/* زر "إلغاء التنبيه" في الوضع الداكن: أحمر هادئ بعرض كامل */
+[data-theme="dark"] .mrz-alert-card .mrz-action--danger,
+.dark-mode .mrz-alert-card .mrz-action--danger {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .mrz-alert-card .mrz-action--danger:hover,
+.dark-mode .mrz-alert-card .mrz-action--danger:hover {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, 0.16);
+  color: #fecaca;
 }

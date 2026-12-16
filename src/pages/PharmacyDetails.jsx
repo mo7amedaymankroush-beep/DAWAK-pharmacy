@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Clock3, MapPin, PackageCheck, Phone, Pill, Search, ShoppingBag, Star, Store, Truck } from "lucide-react";
 import { getPharmacyDetails } from "../api/pharmaciesApi";
-import ReserveModal from "../components/ReserveModal";
-import {
-  readSession as readCustomerSession,
-  requestCustomerLogin,
-} from "../api/customerApi";
+import { readSession as readCustomerSession, requestCustomerLogin } from "../api/customerApi";
+import { reserveProductNow } from "../utils/reserveDirectly";
+import { getSessionPhone } from "../api/sessionApi";
+import { useToast } from "../components/ToastProvider";
 import "../components/pharmacies.css";
 
 const openingLabels = { open: "مفتوحة الآن", closed: "مغلقة الآن", unknown: "ساعات العمل غير متاحة" };
@@ -17,17 +16,30 @@ export default function PharmacyDetails({ pharmacyId, onBack, onOrderFromPharmac
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expandedProduct, setExpandedProduct] = useState(null);
-  const [reserving, setReserving] = useState(null);
   const [showProducts, setShowProducts] = useState(false);
+  const showToast = useToast();
   const requestId = useRef(0);
 
-  const startReserve = (target) => {
+  const startReserve = async (target) => {
     const session = readCustomerSession();
     if (!session?.customerId) {
       requestCustomerLogin();
       return;
     }
-    setReserving(target);
+    const drug = target.drug;
+    const phone = session.phone || getSessionPhone() || "";
+    if (!phone) {
+      requestCustomerLogin();
+      return;
+    }
+    try {
+      await reserveProductNow({ drugId: drug.id });
+      showToast(`تم حجز ${drug.name} بنجاح · سيظهر في «حجوزاتي»`);
+      window.location.hash = "#reservations?tab=reservations";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      showToast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
+    }
   };
 
   useEffect(() => {
@@ -182,8 +194,6 @@ export default function PharmacyDetails({ pharmacyId, onBack, onOrderFromPharmac
           </div>
         </section>
       )}
-
-      {reserving && <ReserveModal {...reserving} onClose={() => setReserving(null)} />}
     </main>
   );
 }

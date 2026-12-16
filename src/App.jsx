@@ -39,7 +39,6 @@ import PharmacyChatbot from "./components/PharmacyChatbot";
 import HowItWorksGuide, { HowItWorksInlineSection } from "./components/HowItWorksGuide";
 import Footer from "./components/Footer";
 import AccountMenu from "./components/AccountMenu";
-import ReserveModal from "./components/ReserveModal";
 import ScannerModal from "./components/ScannerModal";
 import AdvertiseBanner, { AdvertiseModal } from "./components/AdvertiseBanner";
 import HeroLeaves from "./components/HeroLeaves";
@@ -141,7 +140,6 @@ export default function App() {
   // عداد الروشتات الشهرية المحفوظة — يتحدث فورًا عند الإضافة أو الحذف
   const [monthlyRxCount, setMonthlyRxCount] = useState(0);
   const [activeCategory, setActiveCategory] = useState(coreCategories[0]);
-  const [reservingDrug, setReservingDrug] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedPharmacyId, setSelectedPharmacyId] = useState(null);
   // الصيدلية التي اختارها العميل للطلب منها (شارة «الطلب حالياً من: ...»)
@@ -435,34 +433,10 @@ export default function App() {
 
   const clearCart = () => setCart([]);
 
-  // حجز المنتج يفتح نافذة الحجز مع تنبيه واضح يبقى ظاهرًا بعد إغلاقها
-  const bookProduct = (product) => {
-    if (!product) return false;
-    if (!isLoggedIn) {
-      requireLogin();
-      return false;
-    }
-    setReservingDrug(product);
-    showToast(`اختر طريقة الحجز لـ ${product.name}`);
-    return true;
-  };
-
   // "اطلب الآن" من صفحة التفاصيل: يضيف للعربة مع تنبيه واضح
   const quickOrder = (product) => {
     if (!product) return;
     addToCart(product);
-  };
-
-  // بعد تأكيد الحجز من النافذة: رسالة واضحة مختصرة مع اسم المنتج
-  const handleBooked = (product, reservation) => {
-    const name = product?.name || "المنتج";
-    const waitlist = reservation?.type === "waitlist";
-    showToast(
-      waitlist
-        ? `تم تسجيل ${name} في قائمة انتظار التوفر 🔔`
-        : `تم حجز ${name} بنجاح · صالح لمدة 24 ساعة`
-    );
-    setReservingDrug(null);
   };
 
   const addToMonthlyRx = (product) => {
@@ -784,7 +758,6 @@ export default function App() {
           focusSearchTicket={focusSearchTicket}
           onQueryChange={handleCatalogQueryChange}
           onAddToCart={addToCart}
-          onBookProduct={bookProduct}
           lang={lang}
           onOpenProduct={(p) => {
             setSelectedProduct(p);
@@ -799,13 +772,12 @@ export default function App() {
           product={selectedProduct}
           lang={lang}
           onAddToCart={addToCart}
-          onBookProduct={bookProduct}
           onQuickOrder={quickOrder}
+          onBack={() => navigate("products")}
           onOpenProduct={(p) => {
             setSelectedProduct(p);
-            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            navigate("product-details");
           }}
-          onBack={() => navigate("products")}
         />
       );
     }
@@ -894,6 +866,10 @@ export default function App() {
           }}
           onOpenProfile={() => openProfile("orders")}
           onBrowse={() => navigate("products")}
+          onOpenProduct={(p) => {
+            setSelectedProduct(p);
+            navigate("product-details");
+          }}
           lang={lang}
         />
       );
@@ -1010,7 +986,7 @@ export default function App() {
               query={searchQuery}
               onQueryChange={handleHeroSearchChange}
               onAddToCart={addToCart}
-              onQuickOrder={bookProduct}
+              onQuickOrder={quickOrder}
               initialLocation={locationChoice}
               inputRef={heroInputRef}
               focusTicket={focusSearchTicket}
@@ -1192,7 +1168,6 @@ export default function App() {
                     product={p}
                     lang={lang}
                     onAdd={addToCart}
-                    onBook={bookProduct}
                     onOpen={(product) => {
                       setSelectedProduct(product);
                       navigate("product-details");
@@ -1271,6 +1246,8 @@ export default function App() {
             ].map((f) => (
               <button
                 key={f.key}
+                type="button"
+                className={`chronic-filter-btn${chronicFilter === f.key ? " is-active" : ""}`}
                 onClick={() => setChronicFilter(f.key)}
                 style={{
                   padding: "8px 16px",
@@ -1291,7 +1268,6 @@ export default function App() {
                 product={p}
                 lang={lang}
                 onAdd={addToCart}
-                onBook={bookProduct}
                 isSelectionMode={isSelectionMode}
                 isSelected={Boolean(selectedRxProducts[p.id])}
                 onSelectToggle={toggleRxSelection}
@@ -1325,7 +1301,6 @@ export default function App() {
         <WeightLossSection
           products={drugs.filter((d) => d.category === "خسارة الوزن")}
           onAddToCart={addToCart}
-          onBookProduct={bookProduct}
           onViewAll={() => {
             setSearchQuery("");
             navigate("products", null, { categories: ["خسارة الوزن"] });
@@ -1350,7 +1325,6 @@ export default function App() {
                   product={p}
                   lang={lang}
                   onAdd={addToCart}
-                  onBook={bookProduct}
                   onViewAlternatives={(product) => {
                     setSelectedProduct(product);
                     setView("product-details");
@@ -1392,7 +1366,6 @@ export default function App() {
                   product={p}
                   lang={lang}
                   onAdd={addToCart}
-                  onBook={bookProduct}
                   onViewAlternatives={(product) => {
                     setSelectedProduct(product);
                     setView("product-details");
@@ -1431,7 +1404,6 @@ export default function App() {
                   product={p}
                   lang={lang}
                   onAdd={addToCart}
-                  onBook={bookProduct}
                   onViewAlternatives={(product) => {
                     setSelectedProduct(product);
                     setView("product-details");
@@ -1493,7 +1465,6 @@ export default function App() {
                   product={p}
                   lang={lang}
                   onAdd={addToCart}
-                  onBook={bookProduct}
                   onViewAlternatives={(product) => {
                     setSelectedProduct(product);
                     setView("product-details");
@@ -1922,15 +1893,8 @@ export default function App() {
           />
         )}
         {/* شريط التحديد المتعدد العائم — يظهر بمجرد تحديد منتج واحد أو أكثر */}
-        {reservingDrug && (
-          <ReserveModal
-            drug={reservingDrug}
-            onClose={() => setReservingDrug(null)}
-            customerPhone={userPhone}
-            onOpenLogin={() => setShowLogin(true)}
-            onBooked={(reservation) => handleBooked(reservingDrug, reservation)}
-          />
-        )}
+
+
         {showLocationPicker && (
           <LocationPickerModal
             initialLocation={locationChoice}

@@ -120,20 +120,22 @@
   align-items: center;
   gap: 7px;
   padding: 8px 14px;
-  border: 0;
+  border: 1px solid #047857;
   border-radius: 10px;
   background: #fff;
-  color: #B08D56;
+  color: #065f46;
   font-size: 13px;
   font-weight: 800;
   box-shadow: 0 6px 16px rgba(6, 72, 63, .12);
-  transition: background .2s, color .2s, transform .1s;
+  transition: background .2s, border-color .2s, color .2s, transform .1s;
 }
 .wl-view-all:hover {
-  background: var(--green-bright);
+  background: #047857;
+  border-color: #047857;
   color: #fff;
   transform: translateY(-1px);
 }
+.wl-view-all:hover svg { color: #fff; }
 .wl-view-all:focus-visible {
   outline: 3px solid var(--green-bright);
   outline-offset: 3px;

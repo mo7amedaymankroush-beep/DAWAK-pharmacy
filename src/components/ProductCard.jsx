@@ -4,13 +4,13 @@ import {
   Plus,
 } from "lucide-react";
 import { drugs } from "../data/drugs";
-import { useBookingNotifications, useToast } from "./ToastProvider";
+import { useToast } from "./ToastProvider";
 import { getIndication } from "../utils/productIndication";
 import {
   readSession as readCustomerSession,
   requestCustomerLogin,
 } from "../api/customerApi";
-import { createProductReservation } from "../api/mockApi";
+import { reserveProductNow } from "../utils/reserveDirectly";
 import { getSessionPhone } from "../api/sessionApi";
 import money from "../utils/money";
 import { t } from "../i18n/translations";
@@ -89,7 +89,6 @@ export default function ProductCard({
   const isOutOfStock = product.inStock === false;
   const imageSrc = product.image || `/images/clean/${product.id}.jpg`;
   const toast = useToast();
-  const { showBookingNotifications } = useBookingNotifications();
 
   // دواعي الاستعمال / الاستخدام الطبي — تُعرض كشارة واضحة
   const indication = product.indication || getIndication(product);
@@ -119,8 +118,8 @@ export default function ProductCard({
   );
 
   // حجز منتج غير متوفر مباشرة (بدون فتح نافذة الحجز ReserveModal)،
-  // ثم عرض إشعاري الحجز والتنبيهات عبر المكوّن العام لجميع بطاقات المنتجات.
-  function handleBookClick(event) {
+  // ثم تحويل المستخدم لصفحة «حجوزاتي» مع إشعار تأكيد سريع.
+  async function handleBookClick(event) {
     event.stopPropagation();
     if (isSelectionMode && typeof onSelectToggle === "function") {
       onSelectToggle(product.id);
@@ -136,17 +135,14 @@ export default function ProductCard({
       requestCustomerLogin();
       return;
     }
-    createProductReservation({
-      drugId: product.id,
-      phone,
-      alertMethod: "whatsapp",
-    })
-      .then(() => {
-        showBookingNotifications(product, lang);
-      })
-      .catch((err) => {
-        toast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
-      });
+    try {
+      await reserveProductNow({ drugId: product.id });
+      toast(`تم حجز ${product.name} بنجاح · سيظهر في «حجوزاتي»`);
+      window.location.hash = "#reservations?tab=reservations";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      toast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
+    }
   }
 
 
@@ -204,16 +200,17 @@ export default function ProductCard({
               e.target.src = "/dawak-logo.jpg";
             }}
           />
+          {isOutOfStock && <span className="product-stock-tag">{tr("outOfStockTag")}</span>}
         </div>
 
         <div className="product-info">
-          {/* 1) اسم المنتج: مساحة ثابتة تكفي سطرين */}
+          {/* الاسم في سطر واحد مع فاصل خفيف أسفله */}
           <strong className="product-name" dir="auto"><span>{displayName}</span></strong>
 
-          {/* 2) المادة الفعالة: الخانة موجودة دائماً للمحافظة على المحاذاة */}
+          {/* خانة ثابتة الارتفاع للمادة الفعالة للمحافظة على محاذاة كل البطاقات */}
           <div className="product-ingredient-slot">
             {product.activeIngredient && product.activeIngredient !== "غير منطبق" && (
-              <span className="product-ingredient-tag" title={tr("activeIngredientLabel")} dir="auto">
+              <span className="product-ingredient-tag" title={`${tr("activeIngredientLabel")} ${product.activeIngredient}`} dir="auto">
                 <span className="product-ingredient-label">{tr("activeIngredientLabel")}</span>
                 <bdi>{product.activeIngredient}</bdi>
               </span>
@@ -236,11 +233,8 @@ export default function ProductCard({
         </div>
       </div>
 
-      {/* منطقة الأزرار السفلية: ثابتة في الأسفل وبنفس الارتفاع في كل البطاقات */}
+      {/* منطقة السعر والأزرار السفلية: ثابتة في الأسفل وبنفس المستوى في كل البطاقات */}
       <div className="product-footer">
-        <div className="product-footer-stock-slot">
-          {isOutOfStock && <span className="product-stock-tag">{tr("outOfStockTag")}</span>}
-        </div>
         <div className="product-footer-price">{priceDisplay}</div>
 
         {product.inStock ? (

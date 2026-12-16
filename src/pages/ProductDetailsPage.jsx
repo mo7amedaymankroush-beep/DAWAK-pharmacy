@@ -17,13 +17,14 @@ import { drugs } from "../data/drugs";
 import { useToast } from "../components/ToastProvider";
 import money from "../utils/money";
 import { getDrugSafetyWarning, getSameIngredientAlternatives } from "../utils/drugSafety";
+import { readSession as readCustomerSession, requestCustomerLogin } from "../api/customerApi";
+import { reserveProductNow } from "../utils/reserveDirectly";
+import { getSessionPhone } from "../api/sessionApi";
 
 export default function ProductDetailsPage({
   product,
   onBack,
   onAddToCart,
-  onBookProduct,
-  onBook,
   onQuickOrder,
   onOpenProduct,
 }) {
@@ -38,15 +39,26 @@ export default function ProductDetailsPage({
     if (onBack) onBack();
   }
 
-  // احجز / اطلب الآن: نوستر ثم نفتح نافذة الحجز
-  function handleBook() {
-    const opening = onBookProduct || onBook;
-    const res = opening?.(product);
-    if (res === false) return;
-    if (product?.inStock === false) {
-      showToast(`تم تسجيل طلب التنبيه عند توفر ${product.name}`);
-    } else {
-      showToast(`تم فتح حجز ${product?.name || "المنتج"}`);
+  // احجز المنتج مباشرة: يُسجل الحجز باسم المستخدم ورقمه المسجلين في الحساب،
+  // ثم يوجّه المستخدم لصفحة «حجوزاتي» مع إشعار تأكيد سريع (بدون نافذة منبثقة).
+  async function handleBook() {
+    const session = readCustomerSession();
+    if (!session?.customerId) {
+      requestCustomerLogin();
+      return;
+    }
+    const phone = session.phone || getSessionPhone() || "";
+    if (!phone) {
+      requestCustomerLogin();
+      return;
+    }
+    try {
+      await reserveProductNow({ drugId: product.id });
+      showToast(`تم حجز ${product?.name || "المنتج"} بنجاح · سيظهر في «حجوزاتي»`);
+      window.location.hash = "#reservations?tab=reservations";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      showToast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
     }
   }
 
@@ -103,11 +115,21 @@ export default function ProductDetailsPage({
             el.scrollIntoView({ behavior: "smooth" });
           }
         }
+        // Handle smooth scroll to pharmacies section
+        if (hash === "#product-details") {
+          const el = document.getElementById("pharmacies-section");
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth" });
+          }
+        }
       } catch {
         /* تجاهل أخطاء تحليل الرابط */
       }
     };
+    // Run on mount and on hash change
     handleScroll();
+    window.addEventListener("hashchange", handleScroll);
+    return () => window.removeEventListener("hashchange", handleScroll);
   }, []);
 
   return (
@@ -277,7 +299,7 @@ export default function ProductDetailsPage({
           </div>
         </div>
 
-        <section className="pharmacies-section" style={pharmaciesSectionStyle}>
+        <section className="pharmacies-section" id="pharmacies-section" style={pharmaciesSectionStyle}>
           <h2 className="section-title" style={sectionTitleStyle}>
             متوفر في الصيدليات التالية
           </h2>
@@ -434,24 +456,25 @@ const backBtnStyle = {
   padding: "10px 16px",
   fontSize: 15,
   fontWeight: 700,
-  color: "#B08D56",
+  color: "#047857",
   background: "#fff",
   border: "1px solid #dcebe6",
   borderRadius: 10,
   cursor: "pointer",
   boxShadow: "0 4px 12px rgba(6,72,63,.06)",
   fontFamily: 'inherit',
+  transition: "background .18s ease, border-color .18s ease",
 };
 const breadcrumbStyle = {
   display: "flex",
   alignItems: "center",
   gap: 6,
-  fontSize: 13,
-  color: "#708783",
-  fontWeight: 600,
+  fontSize: 14,
+  color: "#4b5563",
+  fontWeight: 700,
 };
-const breadcrumbItemStyle = { color: "#345a54" };
-const breadcrumbSepStyle = { margin: "0 4px", color: "#b9d3cd" };
+const breadcrumbItemStyle = { color: "#374151" };
+const breadcrumbSepStyle = { margin: "0 4px", color: "#6b7280" };
 
 const gridStyle = {
   display: "grid",
@@ -490,7 +513,7 @@ const nameStyle = {
   fontSize: 28,
   fontWeight: 800,
   margin: 0,
-  color: "#123d38",
+  color: "#052e1f",
   lineHeight: 1.2,
 };
 const brandBadgeStyle = {
@@ -500,8 +523,8 @@ const brandBadgeStyle = {
   padding: "6px 12px",
   fontSize: 13,
   fontWeight: 800,
-  background: "#e1f4ed",
-  color: "#B08D56",
+  background: "#e6f7ef",
+  color: "#047857",
   border: "1px solid #b9d3cd",
   borderRadius: 8,
   marginLeft: "auto",
@@ -510,7 +533,7 @@ const brandBadgeStyle = {
 const priceStyle = {
   fontSize: 26,
   fontWeight: 800,
-  color: "#B08D56",
+  color: "#047857",
   margin: 0,
 };
 
@@ -545,8 +568,8 @@ const addBtnStyle = {
   fontSize: 15,
   fontWeight: 800,
   color: "#fff",
-  background: "#B08D56",
-  border: "1px solid #B08D56",
+  background: "#047857",
+  border: "1px solid #047857",
   borderRadius: 10,
   cursor: "pointer",
   fontFamily: 'inherit',
@@ -554,6 +577,7 @@ const addBtnStyle = {
   alignItems: "center",
   gap: 8,
   justifyContent: "center",
+  transition: "background .18s ease, border-color .18s ease",
 };
 const orderBtnStyle = {
   flex: 1,
@@ -561,9 +585,9 @@ const orderBtnStyle = {
   padding: "12px 18px",
   fontSize: 15,
   fontWeight: 800,
-  color: "#B08D56",
+  color: "#047857",
   background: "#fff",
-  border: "1px solid #B08D56",
+  border: "1px solid #047857",
   borderRadius: 10,
   cursor: "pointer",
   fontFamily: 'inherit',
@@ -571,6 +595,7 @@ const orderBtnStyle = {
   alignItems: "center",
   gap: 8,
   justifyContent: "center",
+  transition: "background .18s ease, border-color .18s ease",
 };
 const bookBtnStyle = {
   flex: 1,
