@@ -1,0 +1,370 @@
+/* =========================================================
+   ProductDetailsPage.css — تخطيط عرضي مدمج (3 أعمدة + قسم سفلي)
+   يعمل مع الوضعين النهاري والليلي وهوية DAWAK (RTL)
+   ========================================================= */
+
+/* ===== التخطيط العلوي: شبكة 3 أعمدة ===== */
+.pd-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.pd-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* العمود الأول: بطاقة الصورة */
+.pd-col--image .product-image-frame {
+  border: 1px solid var(--border, #dcebe6);
+  border-radius: 16px;
+  background: var(--card-bg, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 14px;
+  position: sticky;
+  top: 100px;
+}
+
+/* العمود الثالث: البطاقات الجانبية لاصقة مع التمرير */
+.pd-col--side {
+  position: sticky;
+  top: 100px;
+  gap: 14px;
+}
+
+.pd-side-card {
+  border: 1px solid var(--border, #dcebe6);
+  border-radius: 16px;
+  background: var(--card-bg, #ffffff);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(6, 72, 63, 0.05);
+}
+
+.pd-side-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--accent, #075e50);
+}
+
+.pd-side-empty {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted, #708783);
+}
+
+/* قائمة البدائل السريعة (Price list) */
+.pd-alt-quick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.pd-alt-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pd-alt-quick-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--border, #dcebe6);
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.pd-alt-quick-open:hover {
+  border-color: #9edac7;
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.pd-alt-quick-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary, #123d38);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-alt-quick-price {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #b08d56;
+}
+
+.pd-alt-quick-add {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b08d56;
+  border-radius: 9px;
+  background: #b08d56;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.pd-alt-quick-add:hover {
+  background: #9c7a45;
+}
+
+/* بطاقة الإجراءات: عداد + أزرار */
+.pd-side-card--actions {
+  gap: 10px;
+}
+
+.pd-side-card--actions .add-btn,
+.pd-side-card--actions .book-btn,
+.pd-side-card--actions .nearest-btn {
+  width: 100%;
+}
+
+/* شبكة كروت المواصفات المصغرة (2x2) */
+.pd-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pd-spec-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 11px;
+  border: 1px solid var(--border, #dcebe6);
+  border-radius: 11px;
+  background: var(--card-bg, #ffffff);
+  min-width: 0;
+}
+
+.pd-spec-chip-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted, #708783);
+}
+
+.pd-spec-chip-value {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-primary, #123d38);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+/* الوصف وطريقة الاستخدام — مضغوطة */
+.pd-desc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pd-desc-block {
+  padding: 9px 12px;
+  border: 1px solid var(--border, #dcebe6);
+  border-radius: 11px;
+  background: var(--card-bg, #ffffff);
+}
+
+.pd-desc-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent, #075e50);
+  margin-bottom: 2px;
+}
+
+.pd-desc-text {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary, #4b5563);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* ===== القسم السفلي: شبكة صيدليات بعمودين مع فصل واضح ===== */
+.pd-pharmacy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pd-pharmacy-grid .pharmacy-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border, #dcebe6);
+  border-radius: 12px;
+  background: var(--card-bg, #ffffff);
+  flex-wrap: wrap;
+}
+
+.pd-pharmacy-grid .pharmacy-info {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pd-pharmacy-grid .pharmacy-status {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pd-pharmacy-grid .order-pharmacy-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  /* مسافة واضحة عن الشارة ولا يتراكبان أبدًا */
+  margin-inline-start: 10px;
+}
+
+/* ===== التجاوب: عمود واحد أقل من 992px ===== */
+@media (max-width: 991px) {
+  .pd-top-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .pd-col--image .product-image-frame,
+  .pd-col--side {
+    position: static;
+  }
+
+  .pd-spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pd-pharmacy-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .pd-spec-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-pharmacy-grid .pharmacy-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pd-pharmacy-grid .order-pharmacy-btn {
+    margin-inline-start: 0;
+  }
+}
+
+/* =========================================================
+   الوضع الليلي — Forest/كحلي بنظام الموقع
+   ========================================================= */
+[data-theme="dark"] .pd-top-grid .product-image-frame,
+[data-theme="dark"] .pd-side-card,
+[data-theme="dark"] .pd-spec-chip,
+[data-theme="dark"] .pd-desc-block {
+  background: #17223b !important;
+  border-color: #28385e !important;
+}
+
+[data-theme="dark"] .pd-side-title {
+  color: #34d399 !important;
+}
+
+[data-theme="dark"] .pd-spec-chip-label,
+[data-theme="dark"] .pd-desc-label {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .pd-desc-label {
+  color: #34d399 !important;
+}
+
+[data-theme="dark"] .pd-spec-chip-value,
+[data-theme="dark"] .pd-desc-text {
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .pd-side-empty {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .pd-alt-quick-open {
+  border-color: #28385e !important;
+}
+
+[data-theme="dark"] .pd-alt-quick-open:hover {
+  border-color: rgba(52, 211, 153, 0.6) !important;
+  background: rgba(16, 185, 129, 0.08) !important;
+}
+
+[data-theme="dark"] .pd-alt-quick-name {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .pd-alt-quick-price {
+  color: #34d399 !important;
+}
+
+[data-theme="dark"] .pd-alt-quick-add {
+  background: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+
+[data-theme="dark"] .pd-alt-quick-add:hover {
+  background: #059669 !important;
+}
+
+[data-theme="dark"] .pd-pharmacy-grid .pharmacy-card {
+  background: #17223b !important;
+  border-color: #28385e !important;
+}
+
+@media (max-width: 991px) {
+  [data-theme="dark"] .pd-top-grid .product-image-frame,
+  [data-theme="dark"] .pd-col--side {
+    position: static;
+  }
+}

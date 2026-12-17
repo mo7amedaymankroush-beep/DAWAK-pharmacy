@@ -20,6 +20,10 @@ import { getDrugSafetyWarning, getSameIngredientAlternatives } from "../utils/dr
 import { readSession as readCustomerSession, requestCustomerLogin } from "../api/customerApi";
 import { reserveProductNow } from "../utils/reserveDirectly";
 import { getSessionPhone } from "../api/sessionApi";
+import NearestPharmacyModal from "../components/NearestPharmacyModal";
+import { Minus } from "lucide-react";
+import { usePharmacy } from "../context/PharmacyContext";
+import "./ProductDetailsPage.css";
 
 export default function ProductDetailsPage({
   product,
@@ -27,15 +31,26 @@ export default function ProductDetailsPage({
   onAddToCart,
   onQuickOrder,
   onOpenProduct,
+  onGoToCart,
 }) {
+  const { choosePharmacy: savePharmacyChoice } = usePharmacy();
   const [pharmacies, setPharmacies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const showToast = useToast();
+  // عداد الكمية قبل الإضافة للعربة أو الطلب
+  const [quantity, setQuantity] = useState(1);
+  // نافذة «اطلب من أقرب صيدلية»
+  const [showPharmacyPicker, setShowPharmacyPicker] = useState(false);
+
+  // إعادة عداد الكمية عند تغيّر المنتج المعروض
+  useEffect(() => {
+    setQuantity(1);
+  }, [product.id]);
 
   // إضافة للعربة: App يُظهر إشعار «تمت إضافة المنتج إلى العربة بنجاح» ثم نرجع
   function handleAddToCart() {
-    onAddToCart?.(product);
+    onAddToCart?.({ ...product, quantity });
     if (onBack) onBack();
   }
 
@@ -151,8 +166,10 @@ export default function ProductDetailsPage({
           </div>
         </header>
 
-        <div className="product-details-grid" style={gridStyle}>
-          <div className="product-details-image-col" style={imageColStyle}>
+        {/* ===== التخطيط العلوي: 3 أعمدة (صورة | معلومات | بطاقة جانبية) ===== */}
+        <div className="pd-top-grid">
+          {/* العمود الأول (يمين): بطاقة صورة المنتج */}
+          <div className="pd-col pd-col--image">
             <div className="product-image-frame" style={imageFrameStyle}>
               <img
                 src={imageSrc}
@@ -166,7 +183,8 @@ export default function ProductDetailsPage({
             </div>
           </div>
 
-          <div className="product-details-info-col" style={infoColStyle}>
+          {/* العمود الثاني (منتصف): الاسم/الشركة/السعر + شبكة كروت + الوصف */}
+          <div className="pd-col pd-col--info">
             <div className="product-header-row" style={headerRowStyle}>
               <h1 className="product-name" style={nameStyle}>
                 {product.name}
@@ -180,70 +198,52 @@ export default function ProductDetailsPage({
               {money(product.price)}
             </p>
 
-            <div className="spec-table" style={specTableStyle}>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>القسم</span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.category}
-                </strong>
-              </div>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>
-                  التصنيف الفرعي
-                </span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.subCategory}
-                </strong>
-              </div>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>
-                  المادة الفعالة
-                </span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.activeIngredient}
-                </strong>
-              </div>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>التركيز</span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.strength}
-                </strong>
-              </div>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>
-                  الصيغة الصيدلانية
-                </span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.form}
-                </strong>
-              </div>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>
-                  حجم العبوة
-                </span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.size}
-                </strong>
-              </div>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>
-                  دواعى الاستعمال
-                </span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.description}
-                </strong>
-              </div>
-              <div className="spec-row" style={specRowStyle}>
-                <span className="spec-label" style={specLabelStyle}>
-                  طريقة الاستخدام
-                </span>
-                <strong className="spec-value" style={specValueStyle}>
-                  {product.usage}
-                </strong>
-              </div>
+            {/* شبكة كروت مصغرة: المادة الفعالة / التركيز / الصيغة / الحجم */}
+            <div className="pd-spec-grid">
+              {product.activeIngredient && (
+                <div className="pd-spec-chip">
+                  <span className="pd-spec-chip-label">المادة الفعالة</span>
+                  <strong className="pd-spec-chip-value" dir="auto">{product.activeIngredient}</strong>
+                </div>
+              )}
+              {product.strength && (
+                <div className="pd-spec-chip">
+                  <span className="pd-spec-chip-label">التركيز</span>
+                  <strong className="pd-spec-chip-value">{product.strength}</strong>
+                </div>
+              )}
+              {product.form && (
+                <div className="pd-spec-chip">
+                  <span className="pd-spec-chip-label">الصيغة الصيدلانية</span>
+                  <strong className="pd-spec-chip-value">{product.form}</strong>
+                </div>
+              )}
+              {product.size && (
+                <div className="pd-spec-chip">
+                  <span className="pd-spec-chip-label">حجم العبوة</span>
+                  <strong className="pd-spec-chip-value">{product.size}</strong>
+                </div>
+              )}
             </div>
 
-            {/* مربع تنبيه طبي مختصر أسفل طريقة الاستخدام */}
+            {/* الوصف وطريقة الاستخدام والتحذير الطبي — مضغوطة */}
+            {(product.description || product.usage) && (
+              <div className="pd-desc-stack">
+                {product.description && (
+                  <div className="pd-desc-block">
+                    <span className="pd-desc-label">الوصف</span>
+                    <p className="pd-desc-text" dir="auto">{product.description}</p>
+                  </div>
+                )}
+                {product.usage && (
+                  <div className="pd-desc-block">
+                    <span className="pd-desc-label">طريقة الاستخدام</span>
+                    <p className="pd-desc-text" dir="auto">{product.usage}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
             {safetyWarning && (
               <div
                 className={`pd-safety-note pd-safety-note--${safetyWarning.severity}`}
@@ -259,7 +259,51 @@ export default function ProductDetailsPage({
               </div>
             )}
 
-            <div className="product-actions" style={actionsStyle}>
+            {product.requiresPrescription && (
+              <p className="prescription-note" style={prescriptionNoteStyle}>
+                <PackageCheck size={14} /> هذا المنتج يتطلب وصفة طبية قبل صرفه.
+              </p>
+            )}
+          </div>
+
+          {/* العمود الثالث (يسار): البدائل + عداد الكمية + الأزرار */}
+          <div className="pd-col pd-col--side">
+            {/* قائمة البدائل السريعة (Price list) */}
+            <div className="pd-side-card pd-side-card--alts" id="pd-alternatives">
+              <h3 className="pd-side-title">
+                <RefreshCw size={15} /> البدائل المتاحة
+              </h3>
+              {alternatives.length === 0 ? (
+                <p className="pd-side-empty">لا توجد بدائل لنفس المادة الفعالة.</p>
+              ) : (
+                <ul className="pd-alt-quick-list">
+                  {alternatives.map((alt) => (
+                    <li key={alt.id} className="pd-alt-quick-row">
+                      <button
+                        type="button"
+                        className="pd-alt-quick-open"
+                        onClick={() => onOpenProduct?.(alt)}
+                        title={`عرض تفاصيل ${alt.name}`}
+                      >
+                        <span className="pd-alt-quick-name" dir="auto">{alt.name}</span>
+                        <span className="pd-alt-quick-price">{money(alt.price)}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="pd-alt-quick-add"
+                        aria-label={`إضافة ${alt.name} للعربة`}
+                        onClick={() => onAddToCart?.(alt)}
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* عداد الكمية + الأزرار */}
+            <div className="pd-side-card pd-side-card--actions">
               {isOutOfStock ? (
                 <button
                   type="button"
@@ -271,6 +315,29 @@ export default function ProductDetailsPage({
                 </button>
               ) : (
                 <>
+                  <div className="pd-qty-row" style={qtyRowStyle}>
+                    <span style={qtyLabelStyle}>الكمية</span>
+                    <div className="pd-qty-counter" style={qtyCounterStyle}>
+                      <button
+                        type="button"
+                        aria-label="تقليل الكمية"
+                        style={qtyBtnStyle}
+                        disabled={quantity <= 1}
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span style={qtyValueStyle} aria-live="polite">{quantity}</span>
+                      <button
+                        type="button"
+                        aria-label="زيادة الكمية"
+                        style={qtyBtnStyle}
+                        onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     className="add-btn"
@@ -281,21 +348,15 @@ export default function ProductDetailsPage({
                   </button>
                   <button
                     type="button"
-                    className="order-btn"
-                    style={orderBtnStyle}
-                    onClick={handleQuickOrder}
+                    className="nearest-btn"
+                    style={nearestBtnStyle}
+                    onClick={() => setShowPharmacyPicker(true)}
                   >
-                    <MapPin size={16} /> اطلب الآن
+                    <MapPin size={16} /> اطلب من أقرب صيدلية
                   </button>
                 </>
               )}
             </div>
-
-            {product.requiresPrescription && (
-              <p className="prescription-note" style={prescriptionNoteStyle}>
-                <PackageCheck size={14} /> هذا المنتج يتطلب وصفة طبية قبل صرفه.
-              </p>
-            )}
           </div>
         </div>
 
@@ -316,7 +377,7 @@ export default function ProductDetailsPage({
               غير متوفر حاليًا في الصيدليات المسجلة.
             </p>
           ) : (
-            <div className="pharmacy-list" style={pharmacyListStyle}>
+            <div className="pd-pharmacy-grid">
               {pharmacies.map((ph) => {
                 const qty = ph.quantity ?? 0;
                 const status =
@@ -371,56 +432,29 @@ export default function ProductDetailsPage({
             </div>
           )}
         </section>
-
-        {/* قسم البدائل المتاحة بنفس المادة الفعالة */}
-        {alternatives.length > 0 && (
-          <section className="pd-alternatives-section" id="pd-alternatives">
-            <h2 className="section-title" style={sectionTitleStyle}>
-              <RefreshCw size={16} /> بدائل متاحة بنفس المادة الفعالة
-            </h2>
-            <p className="pd-alternatives-sub">
-              منتجات تحتوي على نفس المادة الفعالة ({product.activeIngredient})
-              — اختر البديل المناسب لك.
-            </p>
-            <ul className="pd-alternatives-list">
-              {alternatives.map((alt) => (
-                <li key={alt.id} className="pd-alt-card">
-                  <span className="pd-alt-icon" aria-hidden="true">
-                    <Pill size={18} />
-                  </span>
-                  <div className="pd-alt-info">
-                    <strong className="pd-alt-name" dir="auto">
-                      {alt.name}
-                    </strong>
-                    <span className="pd-alt-brand" dir="auto">
-                      {alt.brand}
-                    </span>
-                    <span className="pd-alt-price">{money(alt.price)}</span>
-                  </div>
-                  <div className="pd-alt-actions">
-                    {onOpenProduct && (
-                      <button
-                        type="button"
-                        className="pd-alt-btn pd-alt-btn--ghost"
-                        onClick={() => onOpenProduct(alt)}
-                      >
-                        <Eye size={14} /> معاينة
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="pd-alt-btn pd-alt-btn--primary"
-                      onClick={() => onAddToCart?.(alt)}
-                    >
-                      <Plus size={14} /> إضافة للعربة
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
+
+      {/* نافذة اختيار أقرب صيدلية (GPS أو يدوي) مع المسافة والسعر والتوفر */}
+      {showPharmacyPicker && (
+        <NearestPharmacyModal
+          product={product}
+          onClose={() => setShowPharmacyPicker(false)}
+          onSelected={(pharmacy) => {
+            // 1) حفظ الصيدلية في PharmacyContext + localStorage
+            savePharmacyChoice({ id: pharmacy.id, name: pharmacy.name });
+            showToast(`سيتم الطلب من: ${pharmacy.name}`);
+            // 2) إضافة المنتج بالكمية المحددة للسلة بسعر الصيدلية المختارة
+            onAddToCart?.({
+              ...product,
+              quantity,
+              price: pharmacy.price ?? product.price,
+            });
+            // 3) فتح واجهة الطلب (صفحة العربة المرتبطة بالصيدلية المختارة)
+            if (onGoToCart) onGoToCart();
+            else if (onBack) onBack();
+          }}
+        />
+      )}
     </main>
   );
 }
@@ -560,6 +594,42 @@ const specValueStyle = {
   flex: 1,
 };
 
+const qtyRowStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: 12,
+  marginTop: 4,
+};
+const qtyLabelStyle = { fontSize: 14, fontWeight: 700, color: "#4b5563" };
+const qtyCounterStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 4,
+  background: "#fff",
+  border: "1px solid #dcebe6",
+  borderRadius: 10,
+  padding: "4px 8px",
+};
+const qtyBtnStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: 28,
+  height: 28,
+  borderRadius: 8,
+  border: "1px solid #dcebe6",
+  background: "#f4faf7",
+  color: "#047857",
+  cursor: "pointer",
+};
+const qtyValueStyle = {
+  minWidth: 28,
+  textAlign: "center",
+  fontSize: 16,
+  fontWeight: 800,
+  color: "#123d38",
+};
+
 const actionsStyle = { display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 };
 const addBtnStyle = {
   flex: 1,
@@ -597,6 +667,26 @@ const orderBtnStyle = {
   justifyContent: "center",
   transition: "background .18s ease, border-color .18s ease",
 };
+// زر بارز «اطلب من أقرب صيدلية» — أخضر داكن ممتلئ ليكون الأبرز
+const nearestBtnStyle = {
+  flexBasis: "100%",
+  padding: "14px 18px",
+  fontSize: 16,
+  fontWeight: 800,
+  color: "#fff",
+  background: "linear-gradient(135deg, #047857, #059669)",
+  border: "1px solid #047857",
+  borderRadius: 12,
+  cursor: "pointer",
+  fontFamily: "inherit",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  boxShadow: "0 6px 18px rgba(6, 120, 87, .25)",
+  transition: "filter .18s ease",
+};
+
 const bookBtnStyle = {
   flex: 1,
   minWidth: 170,

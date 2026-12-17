@@ -118,7 +118,26 @@ function readLocationChoice() {
   }
 }
 
-export default function App() {
+import { readStoredPharmacy } from "./services/smartOrderService";
+import { PharmacyProvider, usePharmacy } from "./context/PharmacyContext";
+
+function AppShell() {
+  return (
+    <PharmacyProvider>
+      <AppInner />
+    </PharmacyProvider>
+  );
+}
+
+export default AppShell;
+
+// AppInner يستخدم السياق ثم يمرره لـ App كخصائص عادية
+function AppInner() {
+  const { orderPharmacy, choosePharmacy } = usePharmacy();
+  return <App orderPharmacy={orderPharmacy} setOrderPharmacy={choosePharmacy} />;
+}
+
+function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
   const [view, setView] = useState(() => window.location.hash.replace("#", "").split("?")[0] || "home");
   const [reservationTab, setReservationTab] = useState(() => {
     const tab = new URLSearchParams(window.location.hash.split("?")[1] || "").get("tab");
@@ -143,10 +162,10 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedPharmacyId, setSelectedPharmacyId] = useState(null);
   // الصيدلية التي اختارها العميل للطلب منها (شارة «الطلب حالياً من: ...»)
-  const [orderPharmacy, setOrderPharmacy] = useState(readSelectedPharmacy);
+  // المصدر الأساسي هو PharmacyContext (خاصية orderPharmacy)
 
   const saveOrderPharmacy = useCallback((pharmacy) => {
-    setOrderPharmacy(pharmacy);
+    choosePharmacyForApp?.(pharmacy);
     try {
       if (pharmacy?.id) {
         localStorage.setItem(SELECTED_PHARMACY_KEY, JSON.stringify({ id: pharmacy.id, name: pharmacy.name }));
@@ -156,7 +175,7 @@ export default function App() {
     } catch {
       /* التخزين غير متاح */
     }
-  }, []);
+  }, [choosePharmacyForApp]);
   const [cart, setCart] = useState([]);
   const [checkoutState, setCheckoutState] = useState({ submitting: false, error: "", confirmation: null });
   const [chronicFilter, setChronicFilter] = useState("الكل");
@@ -774,6 +793,7 @@ export default function App() {
           onAddToCart={addToCart}
           onQuickOrder={quickOrder}
           onBack={() => navigate("products")}
+          onGoToCart={() => navigate("cart")}
           onOpenProduct={(p) => {
             setSelectedProduct(p);
             navigate("product-details");

@@ -103,6 +103,11 @@ export default function CartPage({
   const [pharmacyOptions, setPharmacyOptions] = useState([]);
   const [pharmacyLoading, setPharmacyLoading] = useState(false);
   const [selectedPharmacyId, setSelectedPharmacyId] = useState(initialPharmacyId ? Number(initialPharmacyId) : null);
+
+  // مزامنة الصيدلية المختارة حديثًا (من «اطلب من أقرب صيدلية») مع العربة
+  useEffect(() => {
+    if (initialPharmacyId) setSelectedPharmacyId(Number(initialPharmacyId));
+  }, [initialPharmacyId]);
   const [pharmacyPickerOpen, setPharmacyPickerOpen] = useState(false);
   const [pharmacyError, setPharmacyError] = useState("");
   const [loyaltyTick, setLoyaltyTick] = useState(0);
