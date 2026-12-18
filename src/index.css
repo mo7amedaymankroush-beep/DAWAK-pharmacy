@@ -6131,3 +6131,812 @@ body.dark-mode .product-card .product-alternative-button {
   border-color: rgba(16, 185, 129, 0.6) !important;
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.35) !important;
 }
+
+
+/* Quick Order phase 2: electric CTA, responsive without affecting existing layout */
+.hero-quick-order-row{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;margin:12px auto 0;flex-wrap:wrap}
+.hero-quick-order-row>p{margin:0;max-width:680px}
+.quick-order-electric{--electric:#0e9f6e;--electric-gold:#f4c95d;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;overflow:visible;border:1px solid rgba(10,145,97,.4);border-radius:13px;background:linear-gradient(145deg,#08745a,#0c9b6c);color:#fff;font-weight:900;white-space:nowrap;box-shadow:0 6px 18px rgba(5,112,75,.24);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.quick-order-electric::before,.quick-order-electric::after{content:"";position:absolute;inset:-4px;z-index:-1;border:1px solid rgba(17,169,112,.55);border-radius:inherit;opacity:0;pointer-events:none}
+.quick-order-electric::after{inset:-8px;border-color:rgba(244,201,93,.72)}
+.quick-order-electric:hover,.quick-order-electric:focus-visible{transform:translateY(-2px);filter:saturate(1.16);box-shadow:0 0 16px rgba(13,177,112,.62),0 0 30px rgba(244,201,93,.35),0 8px 18px rgba(5,112,75,.22)}
+.quick-order-electric:hover::before,.quick-order-electric:focus-visible::before{opacity:1;animation:quick-electric-pulse .85s ease-out infinite}
+.quick-order-electric:hover::after,.quick-order-electric:focus-visible::after{opacity:.8;animation:quick-electric-pulse 1.15s .12s ease-out infinite}
+.quick-order-electric:active{transform:scale(.94);box-shadow:0 0 22px rgba(244,201,93,.72),0 0 32px rgba(13,177,112,.65)}
+.quick-order-electric:active::before,.quick-order-electric:active::after{opacity:1;animation:quick-electric-spark .38s ease-out 2}
+.quick-order-electric:focus-visible{outline:2px solid #e8c968;outline-offset:4px}
+.hero-quick-order{width:58px;height:58px;flex:0 0 58px;border-radius:17px}
+.hero-quick-order .quick-order-button-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav-quick-order{flex:0 1 auto;min-height:40px;padding:0 11px;border-radius:11px;font-size:11px}
+@keyframes quick-electric-pulse{0%{transform:scale(.94);opacity:.8}100%{transform:scale(1.13);opacity:0}}
+@keyframes quick-electric-spark{0%{transform:scale(.94) rotate(0);opacity:.95}50%{transform:scale(1.18) rotate(2deg);opacity:.8}100%{transform:scale(1.28) rotate(-2deg);opacity:0}}
+[data-theme="dark"] .quick-order-electric,.dark-mode .quick-order-electric{--electric:#b7ff72;--electric-gold:#b7ff72;background:linear-gradient(145deg,#18251d,#263a2b);border-color:rgba(183,255,114,.52);color:#b7ff72;box-shadow:0 5px 18px rgba(0,0,0,.28),0 0 12px rgba(183,255,114,.18)}
+[data-theme="dark"] .quick-order-electric::before,[data-theme="dark"] .quick-order-electric::after,.dark-mode .quick-order-electric::before,.dark-mode .quick-order-electric::after{border-color:rgba(183,255,114,.84)}
+[data-theme="dark"] .quick-order-electric:hover,[data-theme="dark"] .quick-order-electric:focus-visible,.dark-mode .quick-order-electric:hover,.dark-mode .quick-order-electric:focus-visible{box-shadow:0 0 18px rgba(183,255,114,.68),0 0 32px rgba(183,255,114,.32)}
+@media(max-width:1100px){.nav-quick-order{width:40px;min-width:40px;height:40px;padding:0;flex:0 0 40px}.nav-quick-order>span{display:none}}
+@media(max-width:560px){.hero-quick-order-row{gap:10px;margin-top:9px}.hero-quick-order-row>p{flex:1 1 100%;font-size:14px;line-height:1.7}.hero-quick-order{width:52px;height:52px;flex-basis:52px;border-radius:15px}.nav-quick-order{width:36px;min-width:36px;height:36px;flex-basis:36px}.quick-order-electric:hover::before,.quick-order-electric:hover::after{animation-duration:1.1s}}
+@media(prefers-reduced-motion:reduce){.quick-order-electric,.quick-order-electric::before,.quick-order-electric::after{transition:none;animation:none!important}}
+
+/* Selected-pharmacy banner used by the quick-order detail route */
+.quick-pharmacy-selection-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 17px;margin:16px 0;border:1px solid #a9dfc3;border-radius:16px;background:linear-gradient(110deg,#effcf4,#fff9e9);color:#155d43}
+.quick-pharmacy-selection-banner>div{display:grid;gap:4px}.quick-pharmacy-selection-banner span{font-size:12px;color:#547267}.quick-pharmacy-selection-banner button{border:1px solid #88cfa9;border-radius:10px;padding:9px 13px;background:#fff;color:#116847;font-weight:800;white-space:nowrap}
+[data-theme="dark"] .quick-pharmacy-selection-banner{background:#18251d;border-color:#466340;color:#b7ff72}[data-theme="dark"] .quick-pharmacy-selection-banner span{color:#c2d4bf}[data-theme="dark"] .quick-pharmacy-selection-banner button{background:#263528;border-color:#68864d;color:#b7ff72}
+@media(max-width:560px){.quick-pharmacy-selection-banner{align-items:stretch;flex-direction:column}.quick-pharmacy-selection-banner button{width:100%}}
+
+.quick-pharmacy-selection-note{margin:-8px 0 14px;color:#597269;font-size:12px}[data-theme="dark"] .quick-pharmacy-selection-note{color:#bdcbbf}
+
+
+/* Hero-only CTA refinement: flexible subtitle row, anchored toward navbar language control */
+.hero-quick-order-row{position:relative;justify-content:center;gap:20px;padding-inline:104px 20px;min-height:76px;margin:12px auto 0;flex-wrap:nowrap}
+.hero-quick-order-row>p{flex:0 1 680px;max-width:680px}
+.hero-quick-order{width:auto;height:auto;min-height:58px;flex:0 0 auto;padding:13px 24px;border-radius:16px;gap:10px;font-size:19px;line-height:1.35;animation:hero-cta-float 3.4s ease-in-out infinite;transform-origin:center}
+.hero-quick-order .quick-order-button-label{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap}
+.hero-lightning-arcs{position:absolute;inset:-12px -18px;width:calc(100% + 36px);height:calc(100% + 24px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 5px #0284c7) drop-shadow(0 0 10px #2563eb);transition:opacity .08s ease}
+.hero-lightning-bolt,.hero-lightning-arc{fill:none;stroke:#38bdf8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.hero-lightning-bolt{fill:#fff;stroke:#38bdf8;stroke-width:1.7}
+.hero-quick-order:hover .hero-lightning-arcs,.hero-quick-order:focus-visible .hero-lightning-arcs,.hero-quick-order:active .hero-lightning-arcs{opacity:1}
+.hero-quick-order:hover .bolt-one,.hero-quick-order:focus-visible .bolt-one,.hero-quick-order:active .bolt-one{animation:hero-lightning-flash .58s steps(2,end) infinite}
+.hero-quick-order:hover .bolt-two,.hero-quick-order:focus-visible .bolt-two,.hero-quick-order:active .bolt-two{animation:hero-lightning-flash .72s .13s steps(2,end) infinite}
+.hero-quick-order:hover .bolt-three,.hero-quick-order:focus-visible .bolt-three,.hero-quick-order:active .bolt-three{animation:hero-lightning-flash .64s .27s steps(2,end) infinite}
+.hero-quick-order:hover .hero-lightning-arc,.hero-quick-order:focus-visible .hero-lightning-arc,.hero-quick-order:active .hero-lightning-arc{animation:hero-lightning-flash .52s .08s steps(2,end) infinite}
+.hero-quick-order:hover,.hero-quick-order:focus-visible{box-shadow:0 0 0 2px rgba(16,185,129,.22),0 0 22px rgba(16,185,129,.68),0 0 42px rgba(21,173,108,.38),0 8px 22px rgba(5,112,75,.25)}
+.hero-quick-order:active{box-shadow:0 0 28px rgba(16,185,129,.82),0 0 54px rgba(21,173,108,.56)}
+.hero-quick-order:hover::before,.hero-quick-order:focus-visible::before{animation:hero-thunder-flash .5s ease-out infinite}
+.hero-quick-order:hover::after,.hero-quick-order:focus-visible::after{animation:hero-electric-ring .9s ease-out infinite}
+@keyframes hero-cta-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes hero-lightning-flash{0%,100%{opacity:0;filter:brightness(1)}25%,60%{opacity:1;filter:brightness(1.7) drop-shadow(0 0 5px currentColor)}80%{opacity:.3}}
+@keyframes hero-thunder-flash{0%,100%{opacity:0;box-shadow:0 0 0 rgba(2,132,199,0)}30%{opacity:.95;box-shadow:0 0 28px 5px rgba(2,132,199,.85)}65%{opacity:.2;box-shadow:0 0 42px 12px rgba(37,99,235,.45)}}
+@keyframes hero-electric-ring{0%{transform:scale(.92);opacity:.92}100%{transform:scale(1.18);opacity:0}}
+[data-theme="dark"] .hero-lightning-arcs,.dark-mode .hero-lightning-arcs{filter:drop-shadow(0 0 7px #b7ff72)}
+[data-theme="dark"] .hero-lightning-bolt,[data-theme="dark"] .hero-lightning-arc,.dark-mode .hero-lightning-bolt,.dark-mode .hero-lightning-arc{stroke:#b7ff72;fill:#b7ff72}
+[data-theme="dark"] .hero-quick-order:hover,[data-theme="dark"] .hero-quick-order:focus-visible,.dark-mode .hero-quick-order:hover,.dark-mode .hero-quick-order:focus-visible{box-shadow:0 0 0 2px rgba(183,255,114,.22),0 0 24px rgba(183,255,114,.72),0 0 48px rgba(183,255,114,.4)}
+[data-theme="dark"] .hero-quick-order:hover::before,[data-theme="dark"] .hero-quick-order:focus-visible::before,.dark-mode .hero-quick-order:hover::before,.dark-mode .hero-quick-order:focus-visible::before{animation-name:hero-thunder-flash-dark}
+@keyframes hero-thunder-flash-dark{0%,100%{opacity:0;box-shadow:0 0 0 rgba(183,255,114,0)}30%{opacity:.95;box-shadow:0 0 30px 5px rgba(183,255,114,.88)}65%{opacity:.2;box-shadow:0 0 44px 12px rgba(183,255,114,.5)}}
+@media(max-width:700px){.hero-quick-order-row{padding-inline:0;gap:11px;min-height:0;flex-wrap:wrap}.hero-quick-order-row>p{flex:1 1 100%;max-width:100%;order:0}.hero-quick-order{order:1;min-height:54px;padding:11px 22px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.hero-quick-order{animation:none}.hero-quick-order:hover .hero-lightning-arcs,.hero-quick-order:focus-visible .hero-lightning-arcs{opacity:1}.hero-quick-order:hover .hero-lightning-bolt,.hero-quick-order:hover .hero-lightning-arc,.hero-quick-order:focus-visible .hero-lightning-bolt,.hero-quick-order:focus-visible .hero-lightning-arc{opacity:1;animation:none}}
+
+
+/* Quick-order long-press charge, navbar-anchored layout, and route afterglow. */
+.hero-quick-order-row{width:100vw;max-width:1600px;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:0;justify-content:center;position:relative;}
+.hero-quick-order-row>p{max-width:min(680px,calc(100% - 280px));text-align:center;}
+.hero-quick-order-row .hero-quick-order{position:absolute;left:calc(50% + var(--quick-order-anchor-offset,0px));top:50%;transform:translate(-50%,-50%);}
+.hero-quick-order-row .hero-quick-order:hover,.hero-quick-order-row .hero-quick-order:focus-visible{transform:translate(-50%,calc(-50% - 2px));}
+.hero-quick-order-row.is-charging .hero-quick-order{animation:none;box-shadow:0 0 0 3px rgba(2,132,199,.22),0 0 26px rgba(2,132,199,.82),0 0 52px rgba(37,99,235,.5);}
+.quick-order-charge-ring{position:absolute;inset:-7px;border:3px solid rgba(2,132,199,.9);border-left-color:transparent;border-radius:inherit;pointer-events:none;filter:drop-shadow(0 0 7px #2563eb);animation:quick-order-charge-spin 1s linear forwards;}
+.quick-order-charge-ring::after{content:"";position:absolute;inset:-7px;border:2px solid rgba(56,189,248,.75);border-radius:inherit;animation:quick-order-charge-pulse .5s ease-in-out infinite alternate;}
+@keyframes quick-order-charge-spin{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+@keyframes quick-order-charge-pulse{from{opacity:.25;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
+.lightning-screen-overlay{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none;--screen-lightning:#38bdf8;--screen-lightning-glow:#0284c7;--screen-lightning-glow-deep:#2563eb;}
+.lightning-screen-overlay svg{width:100%;height:100%;}
+.lightning-beam{fill:none;stroke:var(--screen-lightning);stroke-width:.48;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px var(--screen-lightning-glow)) drop-shadow(0 0 5px var(--screen-lightning-glow-deep)) drop-shadow(0 0 10px var(--screen-lightning-glow));}
+.lightning-beam>path{stroke-dasharray:1 0;animation:lightning-live .28s steps(2,end) infinite alternate;}
+.lightning-beam .lightning-branch{stroke-width:.26;animation-delay:.08s;}
+.lightning-beam-core{fill:none;stroke:#fff;stroke-width:.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #38bdf8);pointer-events:none;}
+.lightning-beam-core>path{animation:lightning-live .28s steps(2,end) infinite alternate;}
+.lightning-beam-core .lightning-branch{stroke-width:.1;animation-delay:.08s;}
+.lightning-screen-flash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(224,242,254,.72),transparent 67%);animation:lightning-screen-flash .38s ease-in-out infinite alternate;}
+.lightning-screen-overlay.is-afterglow{animation:lightning-afterglow 800ms ease-out forwards;}
+.lightning-screen-overlay.is-afterglow .lightning-beam>path{animation:lightning-afterglow-bolt 800ms ease-out forwards;}
+.lightning-screen-overlay.is-afterglow .lightning-screen-flash{animation:lightning-afterglow-flash 800ms ease-out forwards;}
+@keyframes lightning-live{from{opacity:.55;stroke-width:.3}to{opacity:1;stroke-width:.58}}
+@keyframes lightning-screen-flash{from{opacity:.18}to{opacity:.8}}
+@keyframes lightning-afterglow{0%{opacity:.9}100%{opacity:0}}
+@keyframes lightning-afterglow-bolt{0%{opacity:.9;stroke-width:.48}35%{opacity:.8}100%{opacity:0;stroke-width:.08}}
+@keyframes lightning-afterglow-flash{0%{opacity:.55}100%{opacity:0}}
+[data-theme="dark"] .lightning-screen-overlay,.dark-mode .lightning-screen-overlay{--screen-lightning:#b7ff72;--screen-lightning-glow:#b7ff72;--screen-lightning-glow-deep:#18251d;}
+[data-theme="dark"] .lightning-beam-core,.dark-mode .lightning-beam-core{stroke:#b7ff72;filter:drop-shadow(0 0 2px #b7ff72) drop-shadow(0 0 5px #18251d);}
+[data-theme="dark"] .lightning-screen-flash,.dark-mode .lightning-screen-flash{background:radial-gradient(ellipse at 50% 55%,rgba(183,255,114,.14),transparent 67%);}
+[data-theme="dark"] .hero-quick-order-row.is-charging .hero-quick-order,.dark-mode .hero-quick-order-row.is-charging .hero-quick-order{box-shadow:0 0 0 3px rgba(183,255,114,.22),0 0 26px rgba(183,255,114,.82),0 0 52px rgba(24,37,29,.5);}
+[data-theme="dark"] .quick-order-charge-ring,.dark-mode .quick-order-charge-ring{border-color:rgba(183,255,114,.9);border-left-color:transparent;filter:drop-shadow(0 0 7px #b7ff72);}
+[data-theme="dark"] .quick-order-charge-ring::after,.dark-mode .quick-order-charge-ring::after{border-color:rgba(183,255,114,.45);}
+@media(max-width:700px){.hero-quick-order-row{width:100%;max-width:100%;margin-left:0;margin-right:0;padding:0;min-height:94px;flex-wrap:nowrap}.hero-quick-order-row>p{flex:0 1 100%;max-width:100%;font-size:14px;line-height:1.7;padding-bottom:50px}.hero-quick-order-row .hero-quick-order{top:auto;bottom:0;left:50%;transform:translateX(-50%);min-height:48px;padding:9px 18px;font-size:16px}.hero-quick-order-row .hero-quick-order:hover,.hero-quick-order-row .hero-quick-order:focus-visible{transform:translateX(-50%) translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.lightning-beam>path,.lightning-screen-flash,.lightning-screen-overlay.is-afterglow,.quick-order-charge-ring,.quick-order-charge-ring::after{animation-duration:1ms!important;}}
+@media(max-width:700px){.hero-quick-order-row .hero-quick-order{left:calc(50% + var(--quick-order-anchor-offset,0px) + (50vw - 50%));transform:translate(-50%,0)}.hero-quick-order-row .hero-quick-order:hover,.hero-quick-order-row .hero-quick-order:focus-visible{transform:translate(-50%,-2px)}}
+
+
+/* ============================================================
+   Forest Graphite dark surfaces + contrast audit
+   Shared by every page; scoped dark styles below override legacy light surfaces.
+   ============================================================ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --main-bg: #18251D;
+  --green-deep: #DDF4E5;
+  --green-dark: #C6EBD4;
+  --muted: #B5C7BB;
+  --ink: #F2F8F4;
+  --text-primary: #F2F8F4;
+  --text-secondary: #C3D2C8;
+  --card-bg: #1E2E24;
+  --input-bg: #18251D;
+  --border: rgba(52, 96, 69, 0.72);
+  --font-color-dark: #F2F8F4;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] main,
+html[data-theme="dark"] .quick-order-page,
+html[data-theme="dark"] .pharmacy-details-page {
+  background-color: #18251D !important;
+  color: #F2F8F4;
+}
+
+html[data-theme="dark"] .quick-order-page,
+html[data-theme="dark"] .pharmacy-details-page {
+  background: transparent !important;
+  --text-primary: #F2F8F4;
+  --text-secondary: #C3D2C8;
+  --border: rgba(52, 96, 69, 0.78);
+}
+
+/* Quick order: location panel, pharmacy cards, controls, and readable copy. */
+html[data-theme="dark"] .quick-order-location,
+html[data-theme="dark"] .quick-order-card {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #F2F8F4 !important;
+}
+html[data-theme="dark"] .quick-order-heading h1,
+html[data-theme="dark"] .quick-order-list-heading h2,
+html[data-theme="dark"] .quick-order-location-title strong,
+html[data-theme="dark"] .quick-order-card h3 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .quick-order-heading p,
+html[data-theme="dark"] .quick-order-list-heading p,
+html[data-theme="dark"] .quick-order-location-title small,
+html[data-theme="dark"] .quick-order-address,
+html[data-theme="dark"] .quick-order-facts span,
+html[data-theme="dark"] .quick-order-status span,
+html[data-theme="dark"] .quick-order-state {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .quick-order-back,
+html[data-theme="dark"] .quick-order-outline {
+  background: #24382C !important;
+  color: #F2F8F4 !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .quick-order-outline:hover,
+html[data-theme="dark"] .quick-order-back:hover {
+  background: #2B4434 !important;
+}
+html[data-theme="dark"] .quick-order-manual select {
+  background: #18251D !important;
+  color: #FFFFFF !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .quick-order-manual select option {
+  background: #18251D;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .quick-order-manual label,
+html[data-theme="dark"] .quick-order-manual p {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .quick-order-smart {
+  background: #26392D !important;
+  color: #B7FF72 !important;
+  border-color: #547344 !important;
+}
+html[data-theme="dark"] .quick-order-select,
+html[data-theme="dark"] .quick-order-primary {
+  background: #B7FF72 !important;
+  color: #18251D !important;
+}
+html[data-theme="dark"] .quick-order-recommended {
+  background: #26392D !important;
+  color: #B7FF72 !important;
+}
+html[data-theme="dark"] .quick-order-status {
+  border-color: rgba(52, 96, 69, 0.78) !important;
+}
+html[data-theme="dark"] .quick-order-status .is-open {
+  color: #B7FF72 !important;
+}
+
+/* Registered pharmacies and reusable pharmacy/location/order panels. */
+html[data-theme="dark"] .pharmacy-location-tools,
+html[data-theme="dark"] .pharmacy-card,
+html[data-theme="dark"] .pharmacy-state,
+html[data-theme="dark"] .pharmacy-details-hero,
+html[data-theme="dark"] .pharmacy-inventory-section,
+html[data-theme="dark"] .pharmacy-inventory-item,
+html[data-theme="dark"] .pharmacy-hours,
+html[data-theme="dark"] .checkout-pharmacy-selection,
+html[data-theme="dark"] .checkout-unified-delivery,
+html[data-theme="dark"] .order-tracking-timeline {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .pharmacy-back-button,
+html[data-theme="dark"] .pharmacy-location-secondary,
+html[data-theme="dark"] .pharmacy-locate-button,
+html[data-theme="dark"] .pharmacy-show-all,
+html[data-theme="dark"] .dw-location-change,
+html[data-theme="dark"] .dw-other-pharmacies-link,
+html[data-theme="dark"] .dw-unavailable-actions .dw-other-pharmacies-button,
+html[data-theme="dark"] .dw-quick-order-button {
+  background: #24382C !important;
+  color: #F2F8F4 !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .pharmacy-location-fields select,
+html[data-theme="dark"] .checkout-select-label select,
+html[data-theme="dark"] .pharmacy-inventory-search,
+html[data-theme="dark"] .pharmacy-inventory-search input,
+html[data-theme="dark"] .dw-pharmacy-sort,
+html[data-theme="dark"] .dw-pharmacy-sort button {
+  background: #18251D !important;
+  color: #FFFFFF !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .pharmacy-location-fields select option,
+html[data-theme="dark"] .checkout-select-label select option {
+  background: #18251D;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .pharmacy-details-header h1,
+html[data-theme="dark"] .pharmacy-inventory-heading h2,
+html[data-theme="dark"] .pharmacy-inventory-product h3,
+html[data-theme="dark"] .pharmacy-hours h2,
+html[data-theme="dark"] .pharmacy-inventory-actions strong,
+html[data-theme="dark"] .checkout-pharmacy-selection h2,
+html[data-theme="dark"] .checkout-unified-delivery h3,
+html[data-theme="dark"] .order-tracking-timeline h2 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .pharmacy-details-header p,
+html[data-theme="dark"] .pharmacy-demo-label,
+html[data-theme="dark"] .pharmacy-inventory-product > p,
+html[data-theme="dark"] .pharmacy-product-extra,
+html[data-theme="dark"] .pharmacy-hours,
+html[data-theme="dark"] .checkout-select-label,
+html[data-theme="dark"] .checkout-pharmacy-address,
+html[data-theme="dark"] .checkout-stock-confirmed,
+html[data-theme="dark"] .checkout-unified-delivery,
+html[data-theme="dark"] .checkout-unified-delivery small,
+html[data-theme="dark"] .pharmacy-location-fields label,
+html[data-theme="dark"] .pharmacy-location-message,
+html[data-theme="dark"] .pharmacy-section-heading p,
+html[data-theme="dark"] .pharmacy-address,
+html[data-theme="dark"] .pharmacy-card-meta,
+html[data-theme="dark"] .pharmacy-offer,
+html[data-theme="dark"] .pharmacy-state {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .pharmacy-card h3,
+html[data-theme="dark"] .pharmacy-details-header p svg,
+html[data-theme="dark"] .pharmacy-inventory-heading .section-kicker,
+html[data-theme="dark"] .pharmacy-text-button,
+html[data-theme="dark"] .checkout-unified-delivery p strong {
+  color: #B7FF72 !important;
+}
+html[data-theme="dark"] .pharmacy-fact-badge,
+html[data-theme="dark"] .pharmacy-hours p,
+html[data-theme="dark"] .pharmacy-product-icon,
+html[data-theme="dark"] .pharmacy-location-close,
+html[data-theme="dark"] .pharmacy-location-dialog-icon,
+html[data-theme="dark"] .dw-location-note,
+html[data-theme="dark"] .checkout-pharmacy-address,
+html[data-theme="dark"] .customer-order-products span,
+html[data-theme="dark"] .order-ready-note {
+  background: #24382C !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .inventory-availability.available,
+html[data-theme="dark"] .inventory-availability.unavailable,
+html[data-theme="dark"] .pharmacy-status.available,
+html[data-theme="dark"] .pharmacy-status.unavailable {
+  background: #26392D !important;
+  color: #B7FF72 !important;
+}
+html[data-theme="dark"] .pharmacy-details-facts .pharmacy-rating-fact {
+  background: rgba(245, 161, 42, 0.14) !important;
+  color: #FCD34D !important;
+}
+html[data-theme="dark"] .pharmacy-location-dialog h2 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .pharmacy-location-dialog > p,
+html[data-theme="dark"] .pharmacy-location-skip {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .pharmacy-details-hero,
+html[data-theme="dark"] .pharmacy-inventory-section,
+html[data-theme="dark"] .pharmacy-hours,
+html[data-theme="dark"] .pharmacy-inventory-item,
+html[data-theme="dark"] .pharmacy-location-tools,
+html[data-theme="dark"] .pharmacy-card {
+  border-color: rgba(52, 96, 69, 0.78) !important;
+}
+html[data-theme="dark"] .pharmacy-details-hero .quick-pharmacy-selection-banner,
+html[data-theme="dark"] .pharmacy-details-hero .quick-pharmacy-selection-note {
+  background: #24382C !important;
+  color: #D8E7DE !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .pharmacy-order-cta,
+html[data-theme="dark"] .pharmacy-browse-toggle,
+html[data-theme="dark"] .pharmacy-location-primary,
+html[data-theme="dark"] .pharmacy-open-button,
+html[data-theme="dark"] .pharmacy-reserve-button,
+html[data-theme="dark"] .dw-pharmacy-action button,
+html[data-theme="dark"] .dw-unavailable-actions button:not(.dw-other-pharmacies-button) {
+  background: #B7FF72 !important;
+  color: #18251D !important;
+  border-color: #B7FF72 !important;
+}
+html[data-theme="dark"] .pharmacy-order-cta:hover,
+html[data-theme="dark"] .pharmacy-browse-toggle:hover,
+html[data-theme="dark"] .pharmacy-location-primary:hover,
+html[data-theme="dark"] .pharmacy-open-button:hover,
+html[data-theme="dark"] .pharmacy-reserve-button:hover {
+  background: #A4EF5F !important;
+  color: #18251D !important;
+}
+html[data-theme="dark"] .pharmacy-reserve-button:disabled,
+html[data-theme="dark"] .pharmacy-reserve-button.pharmacy-cart-add.is-unavailable {
+  background: #435248 !important;
+  color: #D8E0DB !important;
+  border-color: #59675D !important;
+}
+html[data-theme="dark"] .pharmacy-details-page .pharmacy-state,
+html[data-theme="dark"] .pharmacy-state.pharmacy-error {
+  color: #D5E3DA !important;
+}
+html[data-theme="dark"] .pharmacy-error,
+html[data-theme="dark"] .pharmacy-location-dialog-error {
+  color: #FDA4A4 !important;
+}
+
+/* Common residual light surfaces in shared dialogs and secondary cards. */
+html[data-theme="dark"] .toast-card,
+html[data-theme="dark"] .location-modal,
+html[data-theme="dark"] .alert-card,
+html[data-theme="dark"] .wl-card,
+html[data-theme="dark"] .np-results,
+html[data-theme="dark"] .np-result-card,
+html[data-theme="dark"] .dw-modal {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #F2F8F4 !important;
+}
+html[data-theme="dark"] .toast-message,
+html[data-theme="dark"] .location-modal h2,
+html[data-theme="dark"] .alert-card h3,
+html[data-theme="dark"] .wl-card h3,
+html[data-theme="dark"] .dw-modal h2 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  color-scheme: dark;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #AFC0B5;
+}
+
+/* Keep the existing page surfaces consistent with the Forest Graphite theme. */
+[data-theme="dark"],
+[data-theme="dark"] body,
+[data-theme="dark"] .app-shell,
+[data-theme="dark"] main,
+.dark-mode,
+.dark-mode body,
+.dark-mode .app-shell,
+.dark-mode main {
+  background-color: #18251D !important;
+}
+[data-theme="dark"] .toast-card,
+[data-theme="dark"] .location-modal,
+[data-theme="dark"] .alert-card,
+[data-theme="dark"] .wl-card,
+[data-theme="dark"] .np-results,
+[data-theme="dark"] .np-result-card,
+[data-theme="dark"] .dw-modal {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #F2F8F4 !important;
+}
+[data-theme="dark"] .toast-message,
+[data-theme="dark"] .location-modal h2,
+[data-theme="dark"] .alert-card h3,
+[data-theme="dark"] .wl-card h3,
+[data-theme="dark"] .dw-modal h2 {
+  color: #FFFFFF !important;
+}
+
+/* Dark-mode coverage for remaining pharmacy routes, controls, and popups. */
+html[data-theme="dark"] .pharmacies-page .pharmacies-back,
+html[data-theme="dark"] .pharmacies-page .pharmacies-search,
+html[data-theme="dark"] .pharmacies-page .pharmacies-area-filter,
+html[data-theme="dark"] .pharmacies-page .pharmacy-tile {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #F2F8F4 !important;
+}
+html[data-theme="dark"] .pharmacies-page .pharmacies-search input,
+html[data-theme="dark"] .pharmacies-page .pharmacies-area-filter select {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .pharmacies-page .pharmacies-hero h1,
+html[data-theme="dark"] .pharmacies-page .pharmacy-tile h2 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .pharmacies-page .pharmacy-tile p,
+html[data-theme="dark"] .pharmacies-page .pharmacy-tile span:not(.pharmacy-tile-verified):not(.pharmacy-tile-rating) {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .np-card,
+html[data-theme="dark"] .np-row {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .np-title,
+html[data-theme="dark"] .np-row-name {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .np-sub,
+html[data-theme="dark"] .np-row-address,
+html[data-theme="dark"] .np-msg {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .np-close,
+html[data-theme="dark"] .np-loc-strip,
+html[data-theme="dark"] .np-select-btn:disabled {
+  background: #24382C !important;
+  border-color: #315C41 !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .np-loc-chip {
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .np-auto-btn,
+html[data-theme="dark"] .np-select-btn:not(:disabled) {
+  background: #B7FF72 !important;
+  border-color: #B7FF72 !important;
+  color: #18251D !important;
+}
+html[data-theme="dark"] .wl-card,
+html[data-theme="dark"] .wl-card-image {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+}
+html[data-theme="dark"] .wl-view-all,
+html[data-theme="dark"] .wl-arrows button {
+  background: #24382C !important;
+  border-color: #315C41 !important;
+  color: #F2F8F4 !important;
+}
+html[data-theme="dark"] .wl-card-name,
+html[data-theme="dark"] .wl-card-price {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .wl-card-size {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .ad-modal-close,
+html[data-theme="dark"] .ad-form input,
+html[data-theme="dark"] .ad-form select {
+  background: #18251D !important;
+  color: #FFFFFF !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .ad-modal-head h3 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .ad-modal-head p,
+html[data-theme="dark"] .ad-form label {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-available {
+  background: #B7FF72 !important;
+  color: #18251D !important;
+}
+html[data-theme="dark"] .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add:disabled,
+html[data-theme="dark"] .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-unavailable {
+  background: #435248 !important;
+  color: #D8E0DB !important;
+}
+
+/* Product detail page uses inline-styled elements; override those surfaces and text by route. */
+html[data-theme="dark"] .product-details-page,
+html[data-theme="dark"] .product-details-page .product-details-grid {
+  background: #18251D !important;
+  color: #F2F8F4 !important;
+}
+html[data-theme="dark"] .product-details-page .product-image-frame,
+html[data-theme="dark"] .product-details-page .pd-side-card,
+html[data-theme="dark"] .product-details-page .pd-spec-chip,
+html[data-theme="dark"] .product-details-page .pd-desc-block,
+html[data-theme="dark"] .product-details-page .pharmacy-card,
+html[data-theme="dark"] .product-details-page .pd-alt-quick-open,
+html[data-theme="dark"] .product-details-page .pd-qty-counter,
+html[data-theme="dark"] .product-details-page .product-pharmacy-card {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .product-details-page h1,
+html[data-theme="dark"] .product-details-page h2,
+html[data-theme="dark"] .product-details-page h3,
+html[data-theme="dark"] .product-details-page .pd-alt-quick-name,
+html[data-theme="dark"] .product-details-page .pd-pharmacy-name,
+html[data-theme="dark"] .product-details-page .pd-qty-counter span {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .product-details-page .product-details-header,
+html[data-theme="dark"] .product-details-page .pd-spec-chip-label,
+html[data-theme="dark"] .product-details-page .pd-desc-label,
+html[data-theme="dark"] .product-details-page .pd-desc-text,
+html[data-theme="dark"] .product-details-page .pd-side-empty,
+html[data-theme="dark"] .product-details-page .breadcrumb,
+html[data-theme="dark"] .product-details-page .pd-pharmacy-address {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .product-details-page .back-btn,
+html[data-theme="dark"] .product-details-page .pd-qty-counter button,
+html[data-theme="dark"] .product-details-page .orderBtnStyle {
+  background: #24382C !important;
+  color: #F2F8F4 !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .product-details-page .order-btn,
+html[data-theme="dark"] .product-details-page .add-to-cart-btn,
+html[data-theme="dark"] .product-details-page .pd-alt-quick-add,
+html[data-theme="dark"] .product-details-page .pd-order-pharmacy-btn {
+  background: #B7FF72 !important;
+  color: #18251D !important;
+}
+
+/* Audit follow-through for reusable secondary pages and inline order widgets. */
+html[data-theme="dark"] .preg-card,
+html[data-theme="dark"] .preg-login-link,
+html[data-theme="dark"] .preg-field input,
+html[data-theme="dark"] .preg-field select,
+html[data-theme="dark"] .preg-field input:focus,
+html[data-theme="dark"] .preg-field select:focus {
+  background: #1E2E24 !important;
+  color: #F2F8F4 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+}
+html[data-theme="dark"] .preg-head-copy h1,
+html[data-theme="dark"] .preg-card legend {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .preg-head-copy p,
+html[data-theme="dark"] .preg-field {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .preg-field input::placeholder {
+  color: #AFC0B5 !important;
+}
+html[data-theme="dark"] .profile-page .profile-panel,
+html[data-theme="dark"] .profile-page .profile-tabs,
+html[data-theme="dark"] .profile-page .profile-order-card,
+html[data-theme="dark"] .profile-page .profile-rx-card,
+html[data-theme="dark"] .profile-page .profile-address-card,
+html[data-theme="dark"] .profile-page .profile-consult-card,
+html[data-theme="dark"] .profile-page .profile-action,
+html[data-theme="dark"] .profile-page .profile-embedded-card {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .cart-page .cart-item,
+html[data-theme="dark"] .cart-page .checkout-panel,
+html[data-theme="dark"] .cart-page .order-success,
+html[data-theme="dark"] .cart-page .tracking-hero-back,
+html[data-theme="dark"] .cart-page .monthly-repeat-toggle,
+html[data-theme="dark"] .cart-page .monthly-repeat-mark,
+html[data-theme="dark"] .cart-page .tracking-side-card {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .cart-page .cart-item h2,
+html[data-theme="dark"] .cart-page .checkout-panel h2,
+html[data-theme="dark"] .cart-page .monthly-repeat-text strong,
+html[data-theme="dark"] .cart-page .tracking-page-hero h1 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .cart-page .cart-item p,
+html[data-theme="dark"] .cart-page .monthly-repeat-text small,
+html[data-theme="dark"] .cart-page .order-totals > div {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .cart-page .tracking-hero-back,
+html[data-theme="dark"] .cart-page .tracking-side-btn--ghost {
+  background: #24382C !important;
+  color: #F2F8F4 !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .cart-page .tracking-side-btn--primary,
+html[data-theme="dark"] .cart-page .checkout-submit {
+  background: #B7FF72 !important;
+  color: #18251D !important;
+}
+html[data-theme="dark"] .pharmacist-page .pharmacist-order,
+html[data-theme="dark"] .pharmacist-page .admin-login,
+html[data-theme="dark"] .pharmacist-page .pharmacist-customer {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .pharmacist-page .pharmacist-customer strong,
+html[data-theme="dark"] .pharmacist-page .pharmacist-order-heading h2 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .pharmacist-page input,
+html[data-theme="dark"] .pharmacist-page select {
+  background: #18251D !important;
+  color: #FFFFFF !important;
+  border-color: #315C41 !important;
+}
+
+html[data-theme="dark"] .product-details-page .add-btn,
+html[data-theme="dark"] .product-details-page .nearest-btn,
+html[data-theme="dark"] .product-details-page .pd-alt-quick-add,
+html[data-theme="dark"] .product-details-page .order-pharmacy-btn:not(:disabled) {
+  background: #B7FF72 !important;
+  color: #18251D !important;
+  border-color: #B7FF72 !important;
+}
+html[data-theme="dark"] .product-details-page .back-btn,
+html[data-theme="dark"] .product-details-page .pd-qty-counter button,
+html[data-theme="dark"] .product-details-page .pd-alt-quick-open {
+  background: #24382C !important;
+  color: #F2F8F4 !important;
+  border-color: #315C41 !important;
+}
+html[data-theme="dark"] .product-details-page .pharmacies-section .section-title,
+html[data-theme="dark"] .product-details-page .pharmacy-card strong {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .product-details-page .pharmacy-card span,
+html[data-theme="dark"] .product-details-page .pd-qty-row > span {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .product-details-page .order-pharmacy-btn:disabled {
+  background: #435248 !important;
+  color: #D8E0DB !important;
+  border-color: #59675D !important;
+}
+
+/* All modal surfaces and their secondary controls remain readable in dark mode. */
+html[data-theme="dark"] .np-backdrop,
+html[data-theme="dark"] .alert-overlay,
+html[data-theme="dark"] .pharmacy-location-overlay {
+  background-color: rgba(8, 18, 12, 0.78) !important;
+}
+html[data-theme="dark"] .alert-card-message,
+html[data-theme="dark"] .np-auto-text,
+html[data-theme="dark"] .np-auto-text small {
+  color: #F2F8F4 !important;
+}
+html[data-theme="dark"] .loc-modal,
+html[data-theme="dark"] .loc-results,
+html[data-theme="dark"] .loc-result-card,
+html[data-theme="dark"] .monthly-prescription-modal,
+html[data-theme="dark"] .phone-login-modal,
+html[data-theme="dark"] .scanner-modal,
+html[data-theme="dark"] .advertise-modal,
+html[data-theme="dark"] .preg-card {
+  background: #1E2E24 !important;
+  border-color: rgba(52, 96, 69, 0.78) !important;
+  color: #D8E7DE !important;
+}
+html[data-theme="dark"] .loc-modal h1,
+html[data-theme="dark"] .loc-modal h2,
+html[data-theme="dark"] .advertise-modal h2 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .loc-modal p,
+html[data-theme="dark"] .advertise-modal p {
+  color: #C3D2C8 !important;
+}
+html[data-theme="dark"] .loc-modal button:not(.loc-btn--primary),
+html[data-theme="dark"] .loc-modal .loc-btn--ghost,
+html[data-theme="dark"] .advertise-modal .ad-modal-close {
+  background: #24382C !important;
+  color: #F2F8F4 !important;
+  border-color: #315C41 !important;
+}
+
+
+/* Dark-mode palette refinement: change page canvases and product surfaces only. */
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] main,
+html[data-theme="dark"] .product-details-page,
+html[data-theme="dark"] .products-page,
+.dark-mode,
+.dark-mode body,
+.dark-mode .app-shell,
+.dark-mode main,
+.dark-mode .product-details-page,
+.dark-mode .products-page {
+  background-color: #0B1320 !important;
+}
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .chronic-card,
+html[data-theme="dark"] .weight-card,
+html[data-theme="dark"] .wl-card,
+html[data-theme="dark"] .pharmacy-inventory-item,
+.dark-mode .product-card,
+.dark-mode .chronic-card,
+.dark-mode .weight-card,
+.dark-mode .wl-card,
+.dark-mode .pharmacy-inventory-item {
+  background: #141F33 !important;
+  border-color: rgba(71, 85, 105, 0.6) !important;
+  color: #F8FAFC !important;
+}
+html[data-theme="dark"] .product-card h3,
+html[data-theme="dark"] .product-card strong,
+html[data-theme="dark"] .product-card .product-name,
+html[data-theme="dark"] .chronic-card h3,
+html[data-theme="dark"] .weight-card h3,
+html[data-theme="dark"] .wl-card-name,
+html[data-theme="dark"] .pharmacy-inventory-item h3,
+.dark-mode .product-card h3,
+.dark-mode .product-card strong,
+.dark-mode .product-card .product-name,
+.dark-mode .chronic-card h3,
+.dark-mode .weight-card h3,
+.dark-mode .wl-card-name,
+.dark-mode .pharmacy-inventory-item h3 {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .product-card p,
+html[data-theme="dark"] .product-card small,
+html[data-theme="dark"] .chronic-card p,
+html[data-theme="dark"] .weight-card p,
+html[data-theme="dark"] .wl-card-size,
+html[data-theme="dark"] .pharmacy-inventory-item p,
+html[data-theme="dark"] .pharmacy-inventory-item .pharmacy-product-extra,
+.dark-mode .product-card p,
+.dark-mode .product-card small,
+.dark-mode .chronic-card p,
+.dark-mode .weight-card p,
+.dark-mode .wl-card-size,
+.dark-mode .pharmacy-inventory-item p,
+.dark-mode .pharmacy-inventory-item .pharmacy-product-extra {
+  color: #CBD5E1 !important;
+}
+
+
+/* Seamless dark-mode transition from the home hero into the page canvas. */
+[data-theme="dark"] main:has(> .hero),
+.dark-mode main:has(> .hero),
+.dark main:has(> .hero) {
+  background: #0B1320 !important;
+}
+
+[data-theme="dark"] .hero::before,
+.dark-mode .hero::before,
+.dark .hero::before {
+  background: #090E1A !important;
+}
+
+[data-theme="dark"] .hero::after,
+.dark-mode .hero::after,
+.dark .hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset-inline: -12vw;
+  bottom: 0;
+  height: clamp(120px, 18vw, 220px);
+  background: linear-gradient(to bottom, rgba(9, 14, 26, 0) 0%, #0B1320 100%);
+  pointer-events: none;
+}

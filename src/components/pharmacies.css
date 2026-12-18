@@ -304,3 +304,17 @@ a.pharmacy-fact-badge:hover { border-color: var(--green-bright); background: #ee
   background: rgba(255, 255, 255, 0.06);
   color: #cbd5e1;
 }
+
+
+/* Quick-order pharmacy inventory: allow full-height cards and visible cart actions. */
+.pharmacy-details-page .pharmacy-inventory-item{height:auto;min-height:0;overflow:visible;justify-content:flex-start}
+.pharmacy-details-page .pharmacy-inventory-actions{align-items:flex-start;flex-direction:column;justify-content:flex-start;gap:10px;overflow:visible}
+.pharmacy-details-page .pharmacy-inventory-buttons{display:flex;align-items:stretch;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap;overflow:visible}
+.pharmacy-details-page .pharmacy-text-button{min-height:38px;padding:7px 9px}
+.pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add{min-height:42px;padding:8px 15px;border-radius:10px;font-size:13px;line-height:1.4}
+.pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-available{background:#059669;color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.24)}
+.pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-available:hover{background:#047857}
+.pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-unavailable,.pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add:disabled{background:#d1d5db;color:#4b5563;box-shadow:none;cursor:not-allowed;opacity:1}
+@media(max-width:560px){.pharmacy-details-page .pharmacy-inventory-section{padding:16px}.pharmacy-details-page .pharmacy-inventory-list{grid-template-columns:minmax(0,1fr)}.pharmacy-details-page .pharmacy-inventory-buttons>*{flex:1 1 auto}}
+[data-theme="dark"] .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-available,.dark-mode .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-available{background:#047857;color:#f4fff8}
+[data-theme="dark"] .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-unavailable,[data-theme="dark"] .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add:disabled,.dark-mode .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add.is-unavailable,.dark-mode .pharmacy-details-page .pharmacy-reserve-button.pharmacy-cart-add:disabled{background:#4b5563;color:#e5e7eb}

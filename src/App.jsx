@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from "react";
+import { createPortal } from "react-dom";
 import {
   ShoppingCart,
   CalendarDays,
@@ -20,6 +21,7 @@ import {
   ScanBarcode,
   ShieldCheck,
   Globe,
+  Zap,
 } from "lucide-react";
 
 import { drugs, coreCategories, collectionCategories } from "./data/drugs";
@@ -84,6 +86,7 @@ import MyReservations from "./pages/MyReservations";
 import PharmacistOrders from "./pages/PharmacistOrders";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
 import AdminDashboard from "./pages/AdminDashboard";
+import QuickOrderPage from "./pages/QuickOrderPage";
 
 const initialArea = { governorate: "", city: "", area: "" };
 
@@ -121,6 +124,58 @@ function readLocationChoice() {
 import { readStoredPharmacy } from "./services/smartOrderService";
 import { PharmacyProvider, usePharmacy } from "./context/PharmacyContext";
 
+function LightningChargeOverlay({ afterglow = false }) {
+  const [target, setTarget] = useState({ x: 50, y: 55 });
+
+  useEffect(() => {
+    if (afterglow) return undefined;
+    const measureTarget = () => {
+      const button = document.querySelector(".hero-quick-order");
+      if (!button) return;
+      const rect = button.getBoundingClientRect();
+      setTarget({
+        x: ((rect.left + rect.width / 2) / window.innerWidth) * 100,
+        y: ((rect.top + rect.height / 2) / window.innerHeight) * 100,
+      });
+    };
+    measureTarget();
+    window.addEventListener("resize", measureTarget);
+    return () => window.removeEventListener("resize", measureTarget);
+  }, [afterglow]);
+
+  const destination = `${target.x} ${target.y}`;
+  return createPortal(
+    <div className={`lightning-screen-overlay${afterglow ? " is-afterglow" : " is-charging"}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <filter id={afterglow ? "lightning-glow-after" : "lightning-glow-charge"} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation=".55" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <g className="lightning-beam" filter={`url(#${afterglow ? "lightning-glow-after" : "lightning-glow-charge"})`}>
+          <path d={`M100 0 L89 8 93 11 77 21 83 23 68 31 74 33 ${destination}`} />
+          <path d={`M100 50 L89 48 94 43 78 40 83 36 70 33 ${destination}`} />
+          <path d={`M0 0 L12 8 7 12 24 20 17 24 34 32 28 35 ${destination}`} />
+          <path d={`M0 50 L11 48 6 43 23 40 17 36 31 34 ${destination}`} />
+          <path className="lightning-branch" d={`M74 33 68 27 61 29 ${destination}`} />
+          <path className="lightning-branch" d={`M31 34 37 40 45 38 ${destination}`} />
+        </g>
+        <g className="lightning-beam-core" filter={`url(#${afterglow ? "lightning-glow-after" : "lightning-glow-charge"})`}>
+          <path d={`M100 0 L89 8 93 11 77 21 83 23 68 31 74 33 ${destination}`} />
+          <path d={`M100 50 L89 48 94 43 78 40 83 36 70 33 ${destination}`} />
+          <path d={`M0 0 L12 8 7 12 24 20 17 24 34 32 28 35 ${destination}`} />
+          <path d={`M0 50 L11 48 6 43 23 40 17 36 31 34 ${destination}`} />
+          <path className="lightning-branch" d={`M74 33 68 27 61 29 ${destination}`} />
+          <path className="lightning-branch" d={`M31 34 37 40 45 38 ${destination}`} />
+        </g>
+      </svg>
+      <span className="lightning-screen-flash" />
+    </div>,
+    document.body,
+  );
+}
+
 function AppShell() {
   return (
     <PharmacyProvider>
@@ -133,12 +188,13 @@ export default AppShell;
 
 // AppInner يستخدم السياق ثم يمرره لـ App كخصائص عادية
 function AppInner() {
-  const { orderPharmacy, choosePharmacy } = usePharmacy();
-  return <App orderPharmacy={orderPharmacy} setOrderPharmacy={choosePharmacy} />;
+  const { orderPharmacy, choosePharmacy, userLocation } = usePharmacy();
+  return <App orderPharmacy={orderPharmacy} userLocation={userLocation} setOrderPharmacy={choosePharmacy} />;
 }
 
-function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
-  const [view, setView] = useState(() => window.location.hash.replace("#", "").split("?")[0] || "home");
+function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForApp }) {
+  const initialHashPath = window.location.hash.replace("#", "").split("?")[0] || "home";
+  const [view, setView] = useState(() => initialHashPath.startsWith("pharmacy/") ? "pharmacy-details" : initialHashPath);
   const [reservationTab, setReservationTab] = useState(() => {
     const tab = new URLSearchParams(window.location.hash.split("?")[1] || "").get("tab");
     return ["orders", "alerts", "reservations"].includes(tab) ? tab : "reservations";
@@ -160,7 +216,10 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
   const [monthlyRxCount, setMonthlyRxCount] = useState(0);
   const [activeCategory, setActiveCategory] = useState(coreCategories[0]);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [selectedPharmacyId, setSelectedPharmacyId] = useState(null);
+  const [selectedPharmacyId, setSelectedPharmacyId] = useState(() => {
+    const match = initialHashPath.match(/^pharmacy\/(\d+)$/);
+    return match ? Number(match[1]) : null;
+  });
   // الصيدلية التي اختارها العميل للطلب منها (شارة «الطلب حالياً من: ...»)
   // المصدر الأساسي هو PharmacyContext (خاصية orderPharmacy)
 
@@ -176,7 +235,10 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
       /* التخزين غير متاح */
     }
   }, [choosePharmacyForApp]);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    try { const saved = JSON.parse(localStorage.getItem("dawak-cart") || "[]"); return Array.isArray(saved) ? saved : []; }
+    catch { return []; }
+  });
   const [checkoutState, setCheckoutState] = useState({ submitting: false, error: "", confirmation: null });
   const [chronicFilter, setChronicFilter] = useState("الكل");
   const [beautyCareTab, setBeautyCareTab] = useState("الأساسيات اليومية");
@@ -208,6 +270,16 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
   const [initialProductQuery, setInitialProductQuery] = useState(searchQuery);
   // هل وصل المستخدم لصفحة المنتجات عن طريق بحث الهيرو؟ (لعودة تلقائية عند مسح النص)
   const heroSearchRef = useRef({ active: false, queryLength: 0 });
+  const quickOrderHoldTimerRef = useRef(null);
+  const quickOrderHoldCompleteRef = useRef(false);
+  const quickOrderHoldStartedRef = useRef(false);
+  const quickOrderSuppressClickRef = useRef(false);
+  const quickOrderLastTouchAtRef = useRef(0);
+  const langToggleRef = useRef(null);
+  const heroQuickOrderRowRef = useRef(null);
+  const [quickOrderAnchorLeft, setQuickOrderAnchorLeft] = useState(null);
+  const [quickOrderCharging, setQuickOrderCharging] = useState(false);
+  const [quickOrderAfterglow, setQuickOrderAfterglow] = useState(false);
 
   useEffect(() => {
     const interactiveSelector = [
@@ -298,10 +370,48 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
   }, []);
 
   useEffect(() => {
+    if (view !== "home") return undefined;
+    const measureAnchor = () => {
+      const languageButton = langToggleRef.current;
+      const row = heroQuickOrderRowRef.current;
+      if (!languageButton || !row) return;
+      const languageRect = languageButton.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+      setQuickOrderAnchorLeft(languageRect.left + languageRect.width / 2 - window.innerWidth / 2);
+    };
+    measureAnchor();
+    window.addEventListener("resize", measureAnchor);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measureAnchor);
+    if (observer && langToggleRef.current) observer.observe(langToggleRef.current);
+    return () => {
+      window.removeEventListener("resize", measureAnchor);
+      observer?.disconnect();
+    };
+  }, [view, lang]);
+
+  useEffect(() => {
+    if (view !== "quick-order") return undefined;
+    let cameFromLightning = false;
+    try {
+      cameFromLightning = sessionStorage.getItem("dawak-quick-order-lightning") === "1";
+      if (cameFromLightning) sessionStorage.removeItem("dawak-quick-order-lightning");
+    } catch { /* التخزين اختياري */ }
+    if (!cameFromLightning) return undefined;
+    setQuickOrderAfterglow(true);
+    const timer = window.setTimeout(() => setQuickOrderAfterglow(false), 800);
+    return () => {
+      window.clearTimeout(timer);
+      setQuickOrderAfterglow(false);
+    };
+  }, [view]);
+
+  useEffect(() => {
     const handleHashChange = () => {
       const [hashPath = "home", query = ""] = window.location.hash.replace("#", "").split("?");
       const requestedTab = new URLSearchParams(query).get("tab");
-      setView(hashPath || "home");
+      const pharmacyRoute = hashPath.match(/^pharmacy\/(\d+)$/);
+      if (pharmacyRoute) setSelectedPharmacyId(Number(pharmacyRoute[1]));
+      setView(pharmacyRoute ? "pharmacy-details" : (hashPath || "home"));
       setReservationTab(["orders", "alerts", "reservations"].includes(requestedTab) ? requestedTab : "reservations");
     };
     window.addEventListener("hashchange", handleHashChange);
@@ -318,6 +428,10 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
   const toggleDarkMode = useCallback(() => {
     runInkTransition(() => setDarkMode((prev) => !prev));
   }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem("dawak-cart", JSON.stringify(cart)); } catch { /* التخزين اختياري */ }
+  }, [cart]);
 
   useEffect(() => {
     const html = window.document.documentElement;
@@ -453,6 +567,26 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
   const clearCart = () => setCart([]);
 
   // "اطلب الآن" من صفحة التفاصيل: يضيف للعربة مع تنبيه واضح
+  const addPharmacyProductToCart = (product, pharmacy) => {
+    if (!product || !pharmacy) return;
+    const hasOtherPharmacyItems = cart.some((item) => item.pharmacyId && String(item.pharmacyId) !== String(pharmacy.id))
+      || (cart.length > 0 && orderPharmacy?.id && String(orderPharmacy.id) !== String(pharmacy.id));
+    if (hasOtherPharmacyItems) {
+      const accepted = window.confirm(`السلة تحتوي منتجات من صيدلية أخرى. هل تريد مسحها وإضافة المنتج من ${pharmacy.name}؟`);
+      if (!accepted) return;
+    }
+    saveOrderPharmacy({ id: pharmacy.id, name: pharmacy.name });
+    setCart((current) => {
+      const samePharmacyCart = hasOtherPharmacyItems
+        ? []
+        : current.filter((item) => !item.pharmacyId || String(item.pharmacyId) === String(pharmacy.id));
+      const existing = samePharmacyCart.find((item) => String(item.id) === String(product.id));
+      if (existing) return samePharmacyCart.map((item) => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
+      return [...samePharmacyCart, { id: product.id, name: product.name, price: Number(product.price) || 0, quantity: 1, image: product.image || "", detail: product.detail || `${product.strength || ""} ${product.form || ""}`.trim(), strength: product.strength, form: product.form, pharmacyId: pharmacy.id, pharmacyName: pharmacy.name }];
+    });
+    showToast(`تمت إضافة ${product.name} من ${pharmacy.name} إلى العربة`);
+  };
+
   const quickOrder = (product) => {
     if (!product) return;
     addToCart(product);
@@ -661,6 +795,61 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
     navigate("home");
   };
 
+  const openQuickOrder = (fromLightningCharge = false) => {
+    if (fromLightningCharge) {
+      try { sessionStorage.setItem("dawak-quick-order-lightning", "1"); } catch { /* التخزين اختياري */ }
+    }
+    window.location.hash = "#quick-order";
+    setView("quick-order");
+    scrollToTop();
+  };
+
+  const startQuickOrderCharge = (event) => {
+    if (event.type === "mousedown" && (event.button !== 0 || Date.now() - quickOrderLastTouchAtRef.current < 800)) return;
+    if (event.type === "touchstart") quickOrderLastTouchAtRef.current = Date.now();
+    quickOrderSuppressClickRef.current = false;
+    if (quickOrderHoldTimerRef.current) clearTimeout(quickOrderHoldTimerRef.current);
+    quickOrderHoldStartedRef.current = true;
+    quickOrderHoldCompleteRef.current = false;
+    setQuickOrderCharging(true);
+    quickOrderHoldTimerRef.current = window.setTimeout(() => {
+      quickOrderHoldCompleteRef.current = true;
+      quickOrderHoldTimerRef.current = null;
+    }, 1000);
+  };
+
+  const finishQuickOrderCharge = () => {
+    const wasHolding = quickOrderHoldStartedRef.current;
+    const completed = quickOrderHoldCompleteRef.current;
+    if (quickOrderHoldTimerRef.current) window.clearTimeout(quickOrderHoldTimerRef.current);
+    quickOrderHoldTimerRef.current = null;
+    quickOrderHoldStartedRef.current = false;
+    quickOrderHoldCompleteRef.current = false;
+    setQuickOrderCharging(false);
+    if (wasHolding && completed) {
+      quickOrderSuppressClickRef.current = true;
+      openQuickOrder(true);
+    }
+  };
+
+  const cancelQuickOrderCharge = () => {
+    if (quickOrderHoldStartedRef.current) quickOrderSuppressClickRef.current = true;
+    if (quickOrderHoldTimerRef.current) window.clearTimeout(quickOrderHoldTimerRef.current);
+    quickOrderHoldTimerRef.current = null;
+    quickOrderHoldStartedRef.current = false;
+    quickOrderHoldCompleteRef.current = false;
+    setQuickOrderCharging(false);
+  };
+
+  const openChosenPharmacy = (pharmacy) => {
+    if (!pharmacy?.id) return;
+    saveOrderPharmacy({ id: pharmacy.id, name: pharmacy.name });
+    setSelectedPharmacyId(pharmacy.id);
+    window.location.hash = `#pharmacy/${pharmacy.id}`;
+    setView("pharmacy-details");
+    scrollToTop();
+  };
+
   const handleSearchSubmit = (q = searchQuery) => {
     setSearchQuery(q);
     navigate("products", q);
@@ -767,6 +956,9 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
   };
 
   const renderContent = () => {
+    if (view === "quick-order") {
+      return <QuickOrderPage cart={cart} onChoosePharmacy={openChosenPharmacy} onBack={() => navigate("home")} />;
+    }
     if (view === "products") {
       return (
         <ProductsPage
@@ -970,8 +1162,12 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
       return (
         <PharmacyDetails
           pharmacyId={selectedPharmacyId}
-          onBack={() => navigate("pharmacies")}
+          onBack={() => navigate("quick-order")}
           onOrderFromPharmacy={orderFromPharmacy}
+          isQuickOrder
+          userLocation={userLocation}
+          onChangePharmacy={openQuickOrder}
+          onAddToCart={addPharmacyProductToCart}
         />
       );
     }
@@ -1001,7 +1197,43 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
                 <>دواؤك يصلك إلى البيت، <span>بأسرع وقت وبإشراف صيدلي.</span></>
               )}
             </h1>
-            <p>{isEnglish ? "Enjoy convenience — order your health needs easily and save time." : "استمتع بالراحة، واطلب احتياجاتك الصحية بسهولة، ووفر وقتك."}</p>
+            <div
+              ref={heroQuickOrderRowRef}
+              className={`hero-quick-order-row${quickOrderCharging ? " is-charging" : ""}`}
+              style={quickOrderAnchorLeft === null ? undefined : { "--quick-order-anchor-offset": `${quickOrderAnchorLeft}px` }}
+            >
+              <p>{isEnglish ? "Enjoy convenience — order your health needs easily and save time." : "استمتع بالراحة، واطلب احتياجاتك الصحية بسهولة، ووفر وقتك."}</p>
+              <button
+                type="button"
+                className="quick-order-electric hero-quick-order"
+                onMouseDown={startQuickOrderCharge}
+                onMouseUp={finishQuickOrderCharge}
+                onMouseLeave={cancelQuickOrderCharge}
+                onTouchStart={startQuickOrderCharge}
+                onTouchEnd={finishQuickOrderCharge}
+                onTouchCancel={cancelQuickOrderCharge}
+                onClick={() => {
+                  if (quickOrderSuppressClickRef.current) {
+                    quickOrderSuppressClickRef.current = false;
+                    return;
+                  }
+                  if (!quickOrderHoldStartedRef.current) openQuickOrder(false);
+                }}
+                aria-label="الطلب السريع"
+                title="الطلب السريع"
+                aria-busy={quickOrderCharging}
+              >
+                <span>الطلب السريع</span>
+                <Zap size={23} fill="currentColor" aria-hidden="true" />
+                <svg className="hero-lightning-arcs" viewBox="0 0 190 76" aria-hidden="true" focusable="false">
+                  <path className="hero-lightning-bolt bolt-one" d="M22 45 37 34 32 48 44 42 27 60 31 49Z" />
+                  <path className="hero-lightning-bolt bolt-two" d="M151 18 143 31 151 29 146 42 161 26 153 28Z" />
+                  <path className="hero-lightning-bolt bolt-three" d="M86 8 80 20 87 18 84 28 97 15 89 17Z" />
+                  <path className="hero-lightning-arc" d="M9 48 Q18 35 28 41 M160 47 Q170 31 180 39 M61 11 Q73 1 82 12" />
+                </svg>
+                {quickOrderCharging && <span className="quick-order-charge-ring" aria-hidden="true" />}
+              </button>
+            </div>
             <SearchSection
               query={searchQuery}
               onQueryChange={handleHeroSearchChange}
@@ -1631,6 +1863,8 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
     <ToastProvider>
       <div className="app-shell">
         <FallingLeavesEffect burstKey={leavesBurstKey} isDark={darkMode} />
+        {quickOrderCharging && <LightningChargeOverlay />}
+        {quickOrderAfterglow && <LightningChargeOverlay afterglow />}
         <nav className="navbar">
           <div
             className="brand"
@@ -1790,6 +2024,7 @@ function App({ orderPharmacy, setOrderPharmacy: choosePharmacyForApp }) {
             {/* زر تبديل اللغة English / العربية — بنفس تصميم أزرار الهيدر */}
             <button
               type="button"
+              ref={langToggleRef}
               className="nav-lang-toggle"
               onClick={toggleLang}
               title={isEnglish ? "التبديل إلى العربية" : "التبديل إلى الإنجليزية"}

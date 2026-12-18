@@ -646,6 +646,15 @@
 
 /* Dark theme component surfaces and actions are centralized in index.css. */
 
+[data-theme="dark"] .guide-inline-section,
+.dark-mode .guide-inline-section {
+  background: #0B1320 !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  box-shadow:
+    0 18px 46px rgba(2, 6, 23, 0.45),
+    0 0 0 1px rgba(16, 185, 129, 0.06);
+}
+
 [data-theme="dark"] .guide-inline-close-btn,
 .dark-mode .guide-inline-close-btn {
   background: rgba(255, 255, 255, 0.08);
@@ -673,25 +682,28 @@
 
 [data-theme="dark"] .guide-inline-header p,
 .dark-mode .guide-inline-header p {
-  color: #86efac;
+  color: #CBD5E1;
 }
 
-[data-theme="dark"] .guide-chapter-tab {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #d1fae5;
-}
-
-[data-theme="dark"] .guide-chapter-tab:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #2dd4bf;
-}
-
-[data-theme="dark"] .guide-chapter-tab.is-selected {
-  background: #1E293B;
-  border: 1px solid rgba(148, 163, 184, 0.18);
+[data-theme="dark"] .guide-chapter-tab,
+.dark-mode .guide-chapter-tab {
+  background: #162238;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   color: #F1F5F9;
-  box-shadow: none;
+}
+
+[data-theme="dark"] .guide-chapter-tab:hover:not(.is-selected),
+.dark-mode .guide-chapter-tab:hover:not(.is-selected) {
+  background: #1E293B;
+  border-color: #2DD4BF;
+}
+
+[data-theme="dark"] .guide-chapter-tab.is-selected,
+.dark-mode .guide-chapter-tab.is-selected {
+  background: linear-gradient(135deg, #075e50 0%, #10b981 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(7, 94, 80, 0.35);
 }
 
 [data-theme="dark"] .guide-video-player-wrap,
@@ -777,18 +789,22 @@
 
 [data-theme="dark"] .guide-inline-footer,
 .dark-mode .guide-inline-footer {
-  border-top-color: rgba(255, 255, 255, 0.1);
+  background: #141F33;
+  border-top-color: rgba(255, 255, 255, 0.15);
 }
 
-[data-theme="dark"] .guide-action-btn--secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #d1fae5;
-  border-color: rgba(255, 255, 255, 0.16);
+[data-theme="dark"] .guide-action-btn--secondary,
+.dark-mode .guide-action-btn--secondary {
+  background: #162238;
+  color: #F1F5F9;
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
-[data-theme="dark"] .guide-action-btn--secondary:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: #2dd4bf;
+[data-theme="dark"] .guide-action-btn--secondary:hover,
+.dark-mode .guide-action-btn--secondary:hover {
+  background: #1E293B;
+  border-color: #2DD4BF;
+  color: #ffffff;
 }
 
 /* 6. شريط فصول الفيديو الأربعة */

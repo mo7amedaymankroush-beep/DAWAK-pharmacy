@@ -7,6 +7,7 @@
 import { pharmacies } from "../data/pharmacies";
 import { pharmacyInventory } from "../data/pharmacyInventory";
 import { distanceBetween } from "../utils/locationUtils";
+import { getCheckoutPharmacies, getPharmacies } from "../api/pharmaciesApi";
 
 // مفاتيح التخزين الموحدة (نفس المفاتيح المستخدمة في App.jsx)
 export const STORAGE_KEYS = {
@@ -184,4 +185,31 @@ export function findPharmaciesWithProduct(productId, userLocation = null) {
 export function suggestBestPharmacy(productId, userLocation = null) {
   const candidates = findPharmaciesWithProduct(productId, userLocation);
   return candidates[0] || null;
+}
+
+/** يرشّح الصيدلية الأفضل لسلة العميل؛ يقدّم اكتمال المخزون ثم القرب والتوصيل. */
+export async function rankPharmaciesForQuickOrder(cart = [], userLocation = {}) {
+  const [pharmacyList, checkoutOptions] = await Promise.all([
+    getPharmacies(userLocation),
+    getCheckoutPharmacies(cart, userLocation),
+  ]);
+  const checkoutById = new Map(checkoutOptions.map((option) => [String(option.id), option]));
+  const candidates = pharmacyList.map((pharmacy) => ({
+    ...pharmacy,
+    ...(checkoutById.get(String(pharmacy.id)) || {}),
+  }));
+  return candidates.sort((first, second) => {
+    if (cart.length && first.canFulfill !== second.canFulfill) return first.canFulfill ? -1 : 1;
+    const distanceA = first.distanceMeters ?? Infinity;
+    const distanceB = second.distanceMeters ?? Infinity;
+    const timeA = first.delivery?.estimatedMinutes ?? Infinity;
+    const timeB = second.delivery?.estimatedMinutes ?? Infinity;
+    const feeA = first.delivery?.fee ?? Infinity;
+    const feeB = second.delivery?.fee ?? Infinity;
+    return distanceA - distanceB || timeA - timeB || feeA - feeB;
+  });
+}
+
+export function chooseBestQuickOrderPharmacy(candidates = [], hasProducts = false) {
+  return candidates.find((pharmacy) => !hasProducts || pharmacy.canFulfill) || candidates[0] || null;
 }
