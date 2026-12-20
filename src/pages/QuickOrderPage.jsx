@@ -36,6 +36,10 @@ export default function QuickOrderPage({ cart, onChoosePharmacy, onBack }) {
 
   useEffect(() => {
     let alive = true;
+    if (userLocation?.mode || userLocation?.governorate) {
+      loadPharmacies(userLocation);
+      return () => { alive = false; };
+    }
     (async () => {
       try {
         setGpsError("");
@@ -50,7 +54,7 @@ export default function QuickOrderPage({ cart, onChoosePharmacy, onBack }) {
       }
     })();
     return () => { alive = false; };
-  }, []);
+  }, [userLocation?.mode, userLocation?.governorate, userLocation?.city, loadPharmacies]);
 
   const cities = useMemo(() => [...new Set(mockPharmacies.filter((pharmacy) => !governorate || pharmacy.governorate === governorate).map((pharmacy) => pharmacy.city).filter(Boolean))], [governorate]);
 

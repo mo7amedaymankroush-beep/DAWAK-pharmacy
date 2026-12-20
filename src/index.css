@@ -2322,153 +2322,74 @@ html[dir="ltr"] .promo-slider {
   cursor: not-allowed;
 }
 
-/* إشعار تفعيل التنبيهات: كارت عائم كبير في مركز الشاشة بلا تعتيم أو بلور */
-.booking-notification-prompt {
-  position: fixed;
-  inset: 0;
-  z-index: 10120;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  pointer-events: none;
-  font-family: "Cairo", "Inter", sans-serif;
-}
-
-.booking-notification-prompt-card {
-  width: min(94vw, 560px);
-  padding: 30px 34px;
-  border: 2px solid #f59e0b;
-  border-radius: 22px;
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  color: #92400e;
-  box-shadow: 0 18px 48px rgba(18, 61, 56, 0.22);
-  text-align: center;
-  pointer-events: auto;
-  animation: booking-notification-in .24s ease both;
-}
-
-.booking-notification-prompt-message {
-  margin: 0 0 22px;
-  font-size: clamp(19px, 2.5vw, 23px);
-  font-weight: 800;
-  line-height: 1.6;
-}
-
-.booking-notification-prompt-actions {
-  display: flex;
-  gap: 14px;
-}
-
-.booking-notification-prompt-actions button {
-  flex: 1;
-  min-height: 54px;
-  border: 0;
-  border-radius: 12px;
-  padding: 12px 18px;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform .18s ease, filter .18s ease;
-}
-
-.booking-notification-prompt-actions button:hover {
-  transform: translateY(-2px);
-  filter: brightness(.97);
-}
-
-.booking-notification-activate {
-  background: #f59e0b;
-  color: #fff;
-}
-
-.booking-notification-later {
-  border: 1.5px solid #f59e0b !important;
-  background: rgba(255, 255, 255, .8);
-  color: #92400e;
-}
-
-/* إشعار النجاح يبدأ أسفل اليمين، ثم يستقر في المركز بعد اختفاء التنبيه */
+/* إشعار الحجز التفاعلي: بلا طبقة تغطية، يبدأ من أسفل اليمين ويستقر أعلى المنتصف */
 .booking-success-toast {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 10110;
-  width: min(94vw, 560px);
-  pointer-events: auto;
-  font-family: "Cairo", "Inter", sans-serif;
-  transition: all 1.5s ease-in-out;
-}
-
-.booking-success-toast-waiting {
-  top: auto;
-  left: auto;
-  right: 24px;
-  bottom: 24px;
-  transform: translate(0, 0);
-}
-
-.booking-success-toast-arrived,
-.booking-success-toast-top {
-  top: 50%;
-  right: auto;
-  bottom: auto;
+  top: 108px;
   left: 50%;
-  transform: translate(-50%, -50%);
+  z-index: 10110;
+  width: min(94vw, 520px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-family: "Cairo", "Inter", sans-serif;
+  animation: booking-toast-float-in .75s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .booking-toast-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding: 28px 32px;
+  gap: 14px;
+  padding: 20px 24px;
   border: 1px solid #dcebe6;
-  border-radius: 22px;
+  border-radius: 18px;
   background: #fff;
-  box-shadow: 0 18px 48px rgba(18, 61, 56, .22);
+  box-shadow: 0 14px 36px rgba(18, 61, 56, .22);
   text-align: center;
+  pointer-events: auto;
 }
 
 .booking-toast-message {
   margin: 0;
   color: #123d38;
-  font-size: clamp(20px, 2.6vw, 25px);
+  font-size: clamp(16px, 2vw, 20px);
   font-weight: 800;
+  line-height: 1.5;
 }
 
 .booking-toast-btn {
   align-self: center;
-  min-height: 54px;
+  min-height: 46px;
   border: 0;
-  border-radius: 12px;
-  padding: 12px 24px;
-  background: #123d38;
+  border-radius: 11px;
+  padding: 9px 20px;
+  background: #075e50;
   color: #fff;
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   cursor: pointer;
   transition: transform .18s ease, background .18s ease;
 }
 
 .booking-toast-btn:hover {
-  background: #075e50;
+  background: #0a7a68;
   transform: translateY(-2px);
 }
 
-@keyframes booking-notification-in {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes booking-toast-float-in {
+  from { opacity: 0; transform: translate(calc(-50% + 42vw), 70vh); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 @media (max-width: 480px) {
-  .booking-notification-prompt-card { padding: 24px 20px; }
-  .booking-notification-prompt-actions { gap: 10px; }
-  .booking-notification-prompt-actions button { min-height: 50px; padding: 10px 8px; font-size: 14px; }
-  .booking-success-toast-waiting { right: 12px; bottom: 12px; }
-  .booking-toast-card { padding: 24px 20px; }
+  .booking-success-toast { top: 88px; width: calc(100vw - 24px); }
+  .booking-toast-card { padding: 17px 16px; }
   .booking-toast-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-success-toast { animation: none; }
 }
 
 
@@ -6171,29 +6092,33 @@ body.dark-mode .product-card .product-alternative-button {
 .hero-quick-order-row>p{flex:0 1 680px;max-width:680px}
 .hero-quick-order{width:auto;height:auto;min-height:58px;flex:0 0 auto;padding:13px 24px;border-radius:16px;gap:10px;font-size:19px;line-height:1.35;animation:hero-cta-float 3.4s ease-in-out infinite;transform-origin:center}
 .hero-quick-order .quick-order-button-label{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap}
-.hero-lightning-arcs{position:absolute;inset:-12px -18px;width:calc(100% + 36px);height:calc(100% + 24px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 5px #0284c7) drop-shadow(0 0 10px #2563eb);transition:opacity .08s ease}
-.hero-lightning-bolt,.hero-lightning-arc{fill:none;stroke:#38bdf8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}
-.hero-lightning-bolt{fill:#fff;stroke:#38bdf8;stroke-width:1.7}
-.hero-quick-order:hover .hero-lightning-arcs,.hero-quick-order:focus-visible .hero-lightning-arcs,.hero-quick-order:active .hero-lightning-arcs{opacity:1}
-.hero-quick-order:hover .bolt-one,.hero-quick-order:focus-visible .bolt-one,.hero-quick-order:active .bolt-one{animation:hero-lightning-flash .58s steps(2,end) infinite}
-.hero-quick-order:hover .bolt-two,.hero-quick-order:focus-visible .bolt-two,.hero-quick-order:active .bolt-two{animation:hero-lightning-flash .72s .13s steps(2,end) infinite}
-.hero-quick-order:hover .bolt-three,.hero-quick-order:focus-visible .bolt-three,.hero-quick-order:active .bolt-three{animation:hero-lightning-flash .64s .27s steps(2,end) infinite}
-.hero-quick-order:hover .hero-lightning-arc,.hero-quick-order:focus-visible .hero-lightning-arc,.hero-quick-order:active .hero-lightning-arc{animation:hero-lightning-flash .52s .08s steps(2,end) infinite}
-.hero-quick-order:hover,.hero-quick-order:focus-visible{box-shadow:0 0 0 2px rgba(16,185,129,.22),0 0 22px rgba(16,185,129,.68),0 0 42px rgba(21,173,108,.38),0 8px 22px rgba(5,112,75,.25)}
-.hero-quick-order:active{box-shadow:0 0 28px rgba(16,185,129,.82),0 0 54px rgba(21,173,108,.56)}
-.hero-quick-order:hover::before,.hero-quick-order:focus-visible::before{animation:hero-thunder-flash .5s ease-out infinite}
-.hero-quick-order:hover::after,.hero-quick-order:focus-visible::after{animation:hero-electric-ring .9s ease-out infinite}
+.hero-lightning-arcs{--bolt-color:#B7FF72;position:absolute;inset:-12px -18px;width:calc(100% + 36px);height:calc(100% + 24px);overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px var(--bolt-color)) drop-shadow(0 0 13px rgba(183,255,114,.5));transition:opacity .18s ease}
+.hero-lightning-bolt,.hero-lightning-arc{fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;opacity:0;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke}
+.hero-lightning-bolt{stroke-width:2.6}
+.hero-quick-order:hover .hero-lightning-arcs,.hero-quick-order:focus-visible .hero-lightning-arcs,.hero-quick-order:active .hero-lightning-arcs,.hero-quick-order-row.is-charging .hero-lightning-arcs{opacity:1}
+.hero-quick-order:hover .hero-lightning-bolt,.hero-quick-order:focus-visible .hero-lightning-bolt,.hero-quick-order:active .hero-lightning-bolt,.hero-quick-order-row.is-charging .hero-lightning-bolt{animation:hero-lightning-draw 1.35s cubic-bezier(.22,1,.36,1) infinite}
+.hero-quick-order:hover .bolt-two,.hero-quick-order:focus-visible .bolt-two,.hero-quick-order:active .bolt-two,.hero-quick-order-row.is-charging .bolt-two{animation-delay:.07s}
+.hero-quick-order:hover .bolt-three,.hero-quick-order:focus-visible .bolt-three,.hero-quick-order:active .bolt-three,.hero-quick-order-row.is-charging .bolt-three{animation-delay:.14s}
+.hero-quick-order:hover .bolt-four,.hero-quick-order:focus-visible .bolt-four,.hero-quick-order:active .bolt-four,.hero-quick-order-row.is-charging .bolt-four{animation-delay:.21s}
+.hero-quick-order:hover .hero-lightning-arc,.hero-quick-order:focus-visible .hero-lightning-arc,.hero-quick-order:active .hero-lightning-arc,.hero-quick-order-row.is-charging .hero-lightning-arc{animation:hero-lightning-draw 1.35s cubic-bezier(.22,1,.36,1) infinite}
+.hero-quick-order:hover .arc-right,.hero-quick-order:focus-visible .arc-right,.hero-quick-order:active .arc-right,.hero-quick-order-row.is-charging .arc-right{animation-delay:.08s}
+.hero-quick-order:hover .arc-bottom,.hero-quick-order:focus-visible .arc-bottom,.hero-quick-order:active .arc-bottom,.hero-quick-order-row.is-charging .arc-bottom{animation-delay:.16s}
+.hero-quick-order:hover .arc-left,.hero-quick-order:focus-visible .arc-left,.hero-quick-order:active .arc-left,.hero-quick-order-row.is-charging .arc-left{animation-delay:.24s}
+.hero-quick-order:hover,.hero-quick-order:focus-visible{box-shadow:0 0 0 2px rgba(183,255,114,.22),0 0 22px rgba(183,255,114,.58),0 0 42px rgba(183,255,114,.28),0 8px 22px rgba(5,112,75,.25)}
+.hero-quick-order:active{box-shadow:0 0 28px rgba(183,255,114,.72),0 0 54px rgba(183,255,114,.38)}
+.hero-quick-order:hover::before,.hero-quick-order:focus-visible::before{animation:hero-thunder-flash 1.5s cubic-bezier(.22,1,.36,1) infinite}
+.hero-quick-order:hover::after,.hero-quick-order:focus-visible::after{animation:hero-electric-ring 1.8s cubic-bezier(.22,1,.36,1) infinite}
 @keyframes hero-cta-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
-@keyframes hero-lightning-flash{0%,100%{opacity:0;filter:brightness(1)}25%,60%{opacity:1;filter:brightness(1.7) drop-shadow(0 0 5px currentColor)}80%{opacity:.3}}
-@keyframes hero-thunder-flash{0%,100%{opacity:0;box-shadow:0 0 0 rgba(2,132,199,0)}30%{opacity:.95;box-shadow:0 0 28px 5px rgba(2,132,199,.85)}65%{opacity:.2;box-shadow:0 0 42px 12px rgba(37,99,235,.45)}}
-@keyframes hero-electric-ring{0%{transform:scale(.92);opacity:.92}100%{transform:scale(1.18);opacity:0}}
-[data-theme="dark"] .hero-lightning-arcs,.dark-mode .hero-lightning-arcs{filter:drop-shadow(0 0 7px #b7ff72)}
-[data-theme="dark"] .hero-lightning-bolt,[data-theme="dark"] .hero-lightning-arc,.dark-mode .hero-lightning-bolt,.dark-mode .hero-lightning-arc{stroke:#b7ff72;fill:#b7ff72}
+@keyframes hero-lightning-draw{0%{stroke-dashoffset:1;opacity:0;filter:brightness(1)}12%{opacity:1}70%{stroke-dashoffset:0;opacity:1;filter:brightness(1.35) drop-shadow(0 0 4px #fff)}84%{stroke-dashoffset:0;opacity:.82;filter:brightness(1.7) drop-shadow(0 0 7px var(--bolt-color))}100%{stroke-dashoffset:0;opacity:0;filter:brightness(1)}}
+@keyframes hero-thunder-flash{0%,100%{opacity:0;box-shadow:0 0 0 rgba(183,255,114,0)}48%{opacity:.7;box-shadow:0 0 18px 3px rgba(183,255,114,.42)}72%{opacity:.2;box-shadow:0 0 26px 8px rgba(183,255,114,.2)}}
+@keyframes hero-electric-ring{0%{transform:scale(.94);opacity:.65}100%{transform:scale(1.12);opacity:0}}
+[data-theme="dark"] .hero-lightning-arcs,.dark-mode .hero-lightning-arcs{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #b7ff72) drop-shadow(0 0 14px rgba(183,255,114,.55))}
 [data-theme="dark"] .hero-quick-order:hover,[data-theme="dark"] .hero-quick-order:focus-visible,.dark-mode .hero-quick-order:hover,.dark-mode .hero-quick-order:focus-visible{box-shadow:0 0 0 2px rgba(183,255,114,.22),0 0 24px rgba(183,255,114,.72),0 0 48px rgba(183,255,114,.4)}
 [data-theme="dark"] .hero-quick-order:hover::before,[data-theme="dark"] .hero-quick-order:focus-visible::before,.dark-mode .hero-quick-order:hover::before,.dark-mode .hero-quick-order:focus-visible::before{animation-name:hero-thunder-flash-dark}
-@keyframes hero-thunder-flash-dark{0%,100%{opacity:0;box-shadow:0 0 0 rgba(183,255,114,0)}30%{opacity:.95;box-shadow:0 0 30px 5px rgba(183,255,114,.88)}65%{opacity:.2;box-shadow:0 0 44px 12px rgba(183,255,114,.5)}}
+@keyframes hero-thunder-flash-dark{0%,100%{opacity:0;box-shadow:0 0 0 rgba(183,255,114,0)}48%{opacity:.7;box-shadow:0 0 20px 3px rgba(183,255,114,.48)}72%{opacity:.2;box-shadow:0 0 28px 8px rgba(183,255,114,.24)}}
+@media(prefers-reduced-motion:reduce){.hero-quick-order:hover .hero-lightning-bolt,.hero-quick-order:hover .hero-lightning-arc,.hero-quick-order:focus-visible .hero-lightning-bolt,.hero-quick-order:focus-visible .hero-lightning-arc{animation:none!important;stroke-dashoffset:0;opacity:1}}
 @media(max-width:700px){.hero-quick-order-row{padding-inline:0;gap:11px;min-height:0;flex-wrap:wrap}.hero-quick-order-row>p{flex:1 1 100%;max-width:100%;order:0}.hero-quick-order{order:1;min-height:54px;padding:11px 22px;font-size:17px}}
-@media(prefers-reduced-motion:reduce){.hero-quick-order{animation:none}.hero-quick-order:hover .hero-lightning-arcs,.hero-quick-order:focus-visible .hero-lightning-arcs{opacity:1}.hero-quick-order:hover .hero-lightning-bolt,.hero-quick-order:hover .hero-lightning-arc,.hero-quick-order:focus-visible .hero-lightning-bolt,.hero-quick-order:focus-visible .hero-lightning-arc{opacity:1;animation:none}}
+@media(prefers-reduced-motion:reduce){.hero-quick-order{animation:none}.hero-quick-order:hover .hero-lightning-arcs,.hero-quick-order:focus-visible .hero-lightning-arcs{opacity:1}.hero-quick-order:hover .hero-lightning-bolt,.hero-quick-order:hover .hero-lightning-arc,.hero-quick-order:focus-visible .hero-lightning-bolt,.hero-quick-order:focus-visible .hero-lightning-arc{stroke-dashoffset:0;opacity:1;animation:none}}
 
 
 /* Quick-order long-press charge, navbar-anchored layout, and route afterglow. */
@@ -6201,9 +6126,9 @@ body.dark-mode .product-card .product-alternative-button {
 .hero-quick-order-row>p{max-width:min(680px,calc(100% - 280px));text-align:center;}
 .hero-quick-order-row .hero-quick-order{position:absolute;left:calc(50% + var(--quick-order-anchor-offset,0px));top:50%;transform:translate(-50%,-50%);}
 .hero-quick-order-row .hero-quick-order:hover,.hero-quick-order-row .hero-quick-order:focus-visible{transform:translate(-50%,calc(-50% - 2px));}
-.hero-quick-order-row.is-charging .hero-quick-order{animation:none;box-shadow:0 0 0 3px rgba(2,132,199,.22),0 0 26px rgba(2,132,199,.82),0 0 52px rgba(37,99,235,.5);}
-.quick-order-charge-ring{position:absolute;inset:-7px;border:3px solid rgba(2,132,199,.9);border-left-color:transparent;border-radius:inherit;pointer-events:none;filter:drop-shadow(0 0 7px #2563eb);animation:quick-order-charge-spin 1s linear forwards;}
-.quick-order-charge-ring::after{content:"";position:absolute;inset:-7px;border:2px solid rgba(56,189,248,.75);border-radius:inherit;animation:quick-order-charge-pulse .5s ease-in-out infinite alternate;}
+.hero-quick-order-row.is-charging .hero-quick-order{animation:none;box-shadow:0 0 0 3px rgba(183,255,114,.22),0 0 26px rgba(183,255,114,.72),0 0 52px rgba(183,255,114,.38);}
+.quick-order-charge-ring{position:absolute;inset:-7px;border:3px solid rgba(183,255,114,.9);border-left-color:transparent;border-radius:inherit;pointer-events:none;filter:drop-shadow(0 0 7px #b7ff72);animation:quick-order-charge-spin 1s linear forwards;}
+.quick-order-charge-ring::after{content:"";position:absolute;inset:-7px;border:2px solid rgba(183,255,114,.6);border-radius:inherit;animation:quick-order-charge-pulse .5s ease-in-out infinite alternate;}
 @keyframes quick-order-charge-spin{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 @keyframes quick-order-charge-pulse{from{opacity:.25;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
 .lightning-screen-overlay{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none;--screen-lightning:#38bdf8;--screen-lightning-glow:#0284c7;--screen-lightning-glow-deep:#2563eb;}
@@ -6939,4 +6864,88 @@ html[data-theme="dark"] .pharmacy-inventory-item .pharmacy-product-extra,
   height: clamp(120px, 18vw, 220px);
   background: linear-gradient(to bottom, rgba(9, 14, 26, 0) 0%, #0B1320 100%);
   pointer-events: none;
+}
+
+
+/* هدوء برق خلفية الهيرو: خيوط جانبية وعلوية خافتة خلف المحتوى */
+.hero-lightning-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: .46;
+  mix-blend-mode: multiply;
+}
+
+.hero-lightning-background-bolts {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: bevel;
+}
+
+.hero-lightning-bg-bolt,
+.hero-lightning-bg-branch {
+  fill: none;
+  stroke-width: 1.45;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px rgba(18, 61, 56, .1));
+  animation: hero-background-lightning 4.4s ease-in-out infinite;
+}
+
+.hero-lightning-bg-bolt {
+  stroke: url(#hero-lightning-green);
+}
+
+.hero-lightning-bg-branch {
+  stroke: url(#hero-lightning-navy);
+  stroke-width: 1.1;
+}
+
+.hero-lightning-bg-bolt.bg-bolt-right,
+.hero-lightning-bg-branch.bg-branch-right { animation-delay: 1.1s; }
+.hero-lightning-bg-bolt.bg-bolt-top { animation-delay: 2.2s; }
+.hero-lightning-bg-branch.bg-branch-top { animation-delay: 2.45s; }
+.hero-lightning-bg-bolt.bg-bolt-top-right { animation-delay: 3.2s; }
+
+@keyframes hero-background-lightning {
+ 0%, 100% { stroke-dashoffset: 1; opacity: 0; }
+ 18% { opacity: .12; }
+ 48% { stroke-dashoffset: 0; opacity: .2; filter: drop-shadow(0 0 3px rgba(14, 90, 69, .18)); }
+ 64% { stroke-dashoffset: 0; opacity: .12; filter: drop-shadow(0 0 4px rgba(11, 19, 32, .14)); }
+ 86% { stroke-dashoffset: 0; opacity: .045; }
+}
+
+[data-theme="dark"] .hero-lightning-background,
+.dark-mode .hero-lightning-background,
+.dark .hero-lightning-background {
+  opacity: .38;
+  mix-blend-mode: screen;
+}
+
+[data-theme="dark"] .hero-lightning-bg-bolt,
+.dark-mode .hero-lightning-bg-bolt,
+.dark .hero-lightning-bg-bolt {
+  stroke: #0E5A45;
+  filter: drop-shadow(0 0 2px rgba(14, 90, 69, .16));
+}
+
+[data-theme="dark"] .hero-lightning-bg-branch,
+.dark-mode .hero-lightning-bg-branch,
+.dark .hero-lightning-bg-branch {
+  stroke: #132238;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-lightning-bg-bolt,
+  .hero-lightning-bg-branch {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: .08;
+  }
 }

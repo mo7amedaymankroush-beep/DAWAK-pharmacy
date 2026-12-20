@@ -9,6 +9,8 @@ import {
   useContext,
   useMemo,
   useState,
+  useEffect,
+  useRef,
 } from "react";
 import {
   STORAGE_KEYS,
@@ -16,6 +18,9 @@ import {
   readStoredLocation,
   readStoredPharmacy,
   requestGpsLocation,
+  readCentralCart,
+  writeCentralCart,
+  ORDER_DATA_KEYS,
 } from "../services/smartOrderService";
 
 const PharmacyContext = createContext(null);
@@ -27,6 +32,38 @@ export function PharmacyProvider({ children }) {
   const [userLocation, setUserLocation] = useState(readStoredLocation);
   // حالة طلب GPS الحالية
   const [gpsStatus, setGpsStatus] = useState("idle"); // idle | requesting | granted | failed
+  const [cart, setCartState] = useState(readCentralCart);
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+
+  const setCart = useCallback((nextValue) => {
+    const nextCart = typeof nextValue === "function" ? nextValue(cartRef.current) : nextValue;
+    const normalized = Array.isArray(nextCart) ? nextCart : [];
+    cartRef.current = normalized;
+    writeCentralCart(normalized);
+    setCartState(normalized);
+    return normalized;
+  }, []);
+
+  useEffect(() => {
+    const syncCart = (event) => {
+      const nextCart = event?.detail || readCentralCart();
+      cartRef.current = nextCart;
+      setCartState(nextCart);
+    };
+    const syncStorage = (event) => {
+      if (event.key !== ORDER_DATA_KEYS.cart) return;
+      const nextCart = readCentralCart();
+      cartRef.current = nextCart;
+      setCartState(nextCart);
+    };
+    window.addEventListener("dawak:cart-updated", syncCart);
+    window.addEventListener("storage", syncStorage);
+    return () => {
+      window.removeEventListener("dawak:cart-updated", syncCart);
+      window.removeEventListener("storage", syncStorage);
+    };
+  }, []);
 
   /** يختار صيدلية للطلب ويحفظها في Context + localStorage. */
   const choosePharmacy = useCallback((pharmacy) => {
@@ -81,6 +118,8 @@ export function PharmacyProvider({ children }) {
       orderPharmacy,
       userLocation,
       gpsStatus,
+      cart,
+      setCart,
       choosePharmacy,
       chooseLocation,
       requestLocationGps,
@@ -92,6 +131,8 @@ export function PharmacyProvider({ children }) {
       orderPharmacy,
       userLocation,
       gpsStatus,
+      cart,
+      setCart,
       choosePharmacy,
       chooseLocation,
       requestLocationGps,

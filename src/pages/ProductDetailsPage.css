@@ -3,12 +3,12 @@
    يعمل مع الوضعين النهاري والليلي وهوية DAWAK (RTL)
    ========================================================= */
 
-/* ===== التخطيط العلوي: شبكة 3 أعمدة ===== */
+/* ===== التخطيط العلوي: شبكة مدمجة 3 أعمدة ===== */
 .pd-top-grid {
   display: grid;
-  grid-template-columns: 1fr 1.3fr 1fr;
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.6fr) minmax(230px, 0.95fr);
+  gap: 14px;
+  align-items: stretch;
 }
 
 .pd-col {
@@ -18,8 +18,10 @@
   min-width: 0;
 }
 
-/* العمود الأول: بطاقة الصورة */
+/* العمود الأيمن: صورة متناسقة مع ارتفاع محتوى المنتج */
 .pd-col--image .product-image-frame {
+  min-height: 300px;
+  height: 100%;
   border: 1px solid var(--border, #dcebe6);
   border-radius: 16px;
   background: var(--card-bg, #ffffff);
@@ -27,26 +29,27 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 14px;
-  position: sticky;
-  top: 100px;
+  padding: 12px;
 }
 
-/* العمود الثالث: البطاقات الجانبية لاصقة مع التمرير */
+.pd-col--image .product-image-frame img {
+  max-width: 100%;
+  max-height: 320px;
+}
+
+/* العمود الأيسر: البدائل ثم أدوات الطلب دون تثبيت يسبب فراغًا */
 .pd-col--side {
-  position: sticky;
-  top: 100px;
-  gap: 14px;
+  gap: 10px;
 }
 
 .pd-side-card {
   border: 1px solid var(--border, #dcebe6);
   border-radius: 16px;
   background: var(--card-bg, #ffffff);
-  padding: 14px;
+  padding: 11px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   box-shadow: 0 6px 18px rgba(6, 72, 63, 0.05);
 }
 
@@ -74,7 +77,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  max-height: 220px;
+  max-height: 170px;
   overflow-y: auto;
 }
 
@@ -262,22 +265,81 @@
   margin-inline-start: 10px;
 }
 
-/* ===== التجاوب: عمود واحد أقل من 992px ===== */
-@media (max-width: 991px) {
+.pd-stock-alert-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid #0d9488;
+  border-radius: 10px;
+  background: #e6f7f0;
+  color: #075e50;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.pd-stock-alert-toggle:hover,
+.pd-stock-alert-toggle.is-active {
+  background: #075e50;
+  border-color: #075e50;
+  color: #fff;
+}
+
+[data-theme="dark"] .pd-stock-alert-toggle {
+  background: #24382c;
+  border-color: #547344;
+  color: #b7ff72;
+}
+
+[data-theme="dark"] .pd-stock-alert-toggle:hover,
+[data-theme="dark"] .pd-stock-alert-toggle.is-active {
+  background: #b7ff72;
+  border-color: #b7ff72;
+  color: #18251d;
+}
+
+/* التخطيط يظل بثلاثة أعمدة على الشاشات الكبيرة والمتوسطة، ثم يتحول تدريجيًا */
+@media (max-width: 1100px) {
   .pd-top-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.5fr);
+    gap: 12px;
   }
 
-  .pd-col--image .product-image-frame,
   .pd-col--side {
-    position: static;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(220px, 0.7fr);
+    align-items: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .pd-top-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .pd-col--image .product-image-frame {
+    min-height: 220px;
+    max-height: 280px;
+  }
+
+  .pd-col--side {
+    grid-column: auto;
+    display: flex;
   }
 
   .pd-spec-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
+@media (max-width: 640px) {
   .pd-pharmacy-grid {
     grid-template-columns: 1fr;
   }

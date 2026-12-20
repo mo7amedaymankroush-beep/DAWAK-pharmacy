@@ -4,7 +4,7 @@ import {
   Plus,
 } from "lucide-react";
 import { drugs } from "../data/drugs";
-import { useToast } from "./ToastProvider";
+import { useToast, useBookingNotifications } from "./ToastProvider";
 import { getIndication } from "../utils/productIndication";
 import {
   readSession as readCustomerSession,
@@ -89,6 +89,7 @@ export default function ProductCard({
   const isOutOfStock = product.inStock === false;
   const imageSrc = product.image || `/images/clean/${product.id}.jpg`;
   const toast = useToast();
+  const { showBookingNotifications } = useBookingNotifications();
 
   // دواعي الاستعمال / الاستخدام الطبي — تُعرض كشارة واضحة
   const indication = product.indication || getIndication(product);
@@ -137,9 +138,7 @@ export default function ProductCard({
     }
     try {
       await reserveProductNow({ drugId: product.id });
-      toast(`تم حجز ${product.name} بنجاح · سيظهر في «حجوزاتي»`);
-      window.location.hash = "#reservations?tab=reservations";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      showBookingNotifications(product, lang);
     } catch (err) {
       toast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
     }

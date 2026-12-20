@@ -188,11 +188,11 @@ export default AppShell;
 
 // AppInner يستخدم السياق ثم يمرره لـ App كخصائص عادية
 function AppInner() {
-  const { orderPharmacy, choosePharmacy, userLocation } = usePharmacy();
-  return <App orderPharmacy={orderPharmacy} userLocation={userLocation} setOrderPharmacy={choosePharmacy} />;
+  const { orderPharmacy, choosePharmacy, chooseLocation, userLocation, cart, setCart } = usePharmacy();
+  return <App orderPharmacy={orderPharmacy} userLocation={userLocation} cart={cart} setCart={setCart} setOrderPharmacy={choosePharmacy} setUserLocation={chooseLocation} />;
 }
 
-function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForApp }) {
+function App({ orderPharmacy, userLocation, cart, setCart, setOrderPharmacy: choosePharmacyForApp, setUserLocation: chooseLocation }) {
   const initialHashPath = window.location.hash.replace("#", "").split("?")[0] || "home";
   const [view, setView] = useState(() => initialHashPath.startsWith("pharmacy/") ? "pharmacy-details" : initialHashPath);
   const [reservationTab, setReservationTab] = useState(() => {
@@ -235,10 +235,7 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
       /* التخزين غير متاح */
     }
   }, [choosePharmacyForApp]);
-  const [cart, setCart] = useState(() => {
-    try { const saved = JSON.parse(localStorage.getItem("dawak-cart") || "[]"); return Array.isArray(saved) ? saved : []; }
-    catch { return []; }
-  });
+
   const [checkoutState, setCheckoutState] = useState({ submitting: false, error: "", confirmation: null });
   const [chronicFilter, setChronicFilter] = useState("الكل");
   const [beautyCareTab, setBeautyCareTab] = useState("الأساسيات اليومية");
@@ -429,9 +426,7 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
     runInkTransition(() => setDarkMode((prev) => !prev));
   }, []);
 
-  useEffect(() => {
-    try { localStorage.setItem("dawak-cart", JSON.stringify(cart)); } catch { /* التخزين اختياري */ }
-  }, [cart]);
+
 
   useEffect(() => {
     const html = window.document.documentElement;
@@ -709,6 +704,9 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
         orderSource: options.orderSource || "cart",
         applyLoyaltyDiscount: Boolean(options.applyLoyaltyDiscount),
         monthlyRepeat: Boolean(options.monthlyRepeat),
+        distributionMode: options.distributionMode || "single",
+        pharmacyIds: options.pharmacyIds || [],
+        location: userLocation || locationChoice,
       });
       // الطلب يُربط بحساب العميل؛ ونحفظ عنوان التوصيل تلقائيًا في ملفه
       if (customerId && customer?.address?.trim()) {
@@ -997,6 +995,8 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
       return (
         <CartPage
           cart={cart}
+          userLocation={userLocation || locationChoice}
+          onRequestLocation={() => setShowLocationPicker(true)}
           lang={lang}
           subtotal={cartSubtotal}
           deliveryFee={0}
@@ -1006,6 +1006,7 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
           onRemove={removeFromCart}
           onCheckout={submitCartOrder}
           submitting={checkoutState.submitting}
+          onSelectPharmacy={(pharmacy) => saveOrderPharmacy(pharmacy)}
           checkoutError={checkoutState.error}
           orderConfirmation={checkoutState.confirmation}
           customerId={customerId}
@@ -1185,6 +1186,34 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
       <>
         <section className="hero">
           <HeroLeaves />
+          <svg className="hero-lightning-background" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="hero-lightning-green" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#123D38" />
+                <stop offset="1" stopColor="#0E5A45" />
+              </linearGradient>
+              <linearGradient id="hero-lightning-navy" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#132238" />
+                <stop offset="1" stopColor="#0B1320" />
+              </linearGradient>
+            </defs>
+            <g className="hero-lightning-background-bolts">
+              {/* 1. من الحافة العلوية اليمنى → لمحيط زر "الطلب السريع" */}
+              <path className="hero-lightning-bg-path bg-path-1 path-green" pathLength="1" d="M985 30 920 78 950 112 875 150 905 180 820 220 850 245 770 262 515 260" />
+              {/* 2. من منتصف الجانب الأيمن → لمحيط زر "الطلب السريع" */}
+              <path className="hero-lightning-bg-path bg-path-2 path-navy" pathLength="1" d="M985 195 910 200 940 212 855 215 890 228 800 230 835 248 745 255 525 270" />
+              {/* 3. من الحافة العلوية اليسرى → لمحيط زر "الطلب السريع" */}
+              <path className="hero-lightning-bg-path bg-path-3 path-green" pathLength="1" d="M15 30 95 75 60 110 145 148 110 185 200 220 165 248 240 262 485 260" />
+              {/* 4. من منتصف الجانب الأيسر → لمحيط زر "الطلب السريع" */}
+              <path className="hero-lightning-bg-path bg-path-4 path-navy" pathLength="1" d="M15 195 90 200 60 212 145 215 110 228 200 230 165 248 240 255 475 270" />
+              {/* 5. أعلى من خلف الناف بار (يمين) → الزر */}
+              <path className="hero-lightning-bg-path bg-path-5 path-green" pathLength="1" d="M720 8 640 68 680 105 590 145 630 175 540 215 570 235 500 250" />
+              {/* 6. أعلى من خلف الناف بار (الوسط) → الزر */}
+              <path className="hero-lightning-bg-path bg-path-6 path-navy" pathLength="1" d="M500 8 500 70 530 105 500 140 520 175 505 210 515 235 500 255" />
+              {/* 7. أعلى من خلف الناف بار (يسار) → الزر */}
+              <path className="hero-lightning-bg-path bg-path-7 path-green" pathLength="1" d="M300 8 390 68 340 105 430 145 385 180 460 215 430 240 485 275" />
+            </g>
+          </svg>
           <div className="hero-copy">
             <div className="eyebrow">
               <span className="eyebrow-dot"></span>
@@ -1225,11 +1254,15 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
               >
                 <span>الطلب السريع</span>
                 <Zap size={23} fill="currentColor" aria-hidden="true" />
-                <svg className="hero-lightning-arcs" viewBox="0 0 190 76" aria-hidden="true" focusable="false">
-                  <path className="hero-lightning-bolt bolt-one" d="M22 45 37 34 32 48 44 42 27 60 31 49Z" />
-                  <path className="hero-lightning-bolt bolt-two" d="M151 18 143 31 151 29 146 42 161 26 153 28Z" />
-                  <path className="hero-lightning-bolt bolt-three" d="M86 8 80 20 87 18 84 28 97 15 89 17Z" />
-                  <path className="hero-lightning-arc" d="M9 48 Q18 35 28 41 M160 47 Q170 31 180 39 M61 11 Q73 1 82 12" />
+                <svg className="hero-lightning-arcs" viewBox="0 0 260 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path className="hero-lightning-bolt bolt-one" pathLength="1" d="M3 4 9 7 7 10 13 12 18 12" />
+                  <path className="hero-lightning-bolt bolt-two" pathLength="1" d="M257 4 251 7 253 10 247 12 242 12" />
+                  <path className="hero-lightning-bolt bolt-three" pathLength="1" d="M4 116 10 112 8 109 14 106 18 108" />
+                  <path className="hero-lightning-bolt bolt-four" pathLength="1" d="M256 116 250 112 252 109 246 106 242 108" />
+                  <path className="hero-lightning-arc arc-top" pathLength="1" d="M102 1 108 7 104 10 112 12 120 12 128 9 136 12 145 12 153 8 150 5 158 1" />
+                  <path className="hero-lightning-arc arc-right" pathLength="1" d="M259 42 253 47 249 44 246 52 242 58 248 64 243 71 242 78" />
+                  <path className="hero-lightning-arc arc-bottom" pathLength="1" d="M202 119 196 113 199 110 190 108 182 108 174 111 166 108 157 108 149 112 152 115 144 119" />
+                  <path className="hero-lightning-arc arc-left" pathLength="1" d="M1 78 7 73 11 76 14 68 18 62 12 56 17 49 18 42" />
                 </svg>
                 {quickOrderCharging && <span className="quick-order-charge-ring" aria-hidden="true" />}
               </button>
@@ -2157,6 +2190,7 @@ function App({ orderPharmacy, userLocation, setOrderPharmacy: choosePharmacyForA
             onChoose={(choice) => {
               // الإشعار يُعرض من داخل LocationPickerModal عند نجاح التحديد
               setLocationChoice(choice);
+              chooseLocation(choice);
               // للحساب المسجّل: الموقع المحدد يتحفظ تلقائيًا في ملف العميل
               if (customerId && choice?.mode && choice.mode !== "all" && choice.governorate) {
                 try {

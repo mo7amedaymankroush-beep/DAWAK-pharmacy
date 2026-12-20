@@ -18,6 +18,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { getMyBookings } from "../api/bookingsApi";
+import { advancePharmacyOrderStatus } from "../api/ordersApi";
 import { cancelReservation } from "../api/mockApi";
 import { getSessionPhone, subscribeSession } from "../api/sessionApi";
 import {
@@ -85,6 +86,13 @@ function alertAsCartItem(alert) {
   };
 }
 
+function findCatalogProduct(id, name, fallback = {}) {
+  const byId = drugs.find((product) => String(product.id) === String(id));
+  if (byId) return byId;
+  const productName = String(name || fallback.name || "").trim();
+  return drugs.find((product) => product.name.trim() === productName) || fallback;
+}
+
 export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, onBrowse, onOpenProduct, initialTab = "reservations", lang = "ar" }) {
   const isEnglish = lang === "en";
   const toast = useToast();
@@ -98,6 +106,7 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
   const [confirmCancelId, setConfirmCancelId] = useState(null);
   const [showAllOrders, setShowAllOrders] = useState(false);
   const [expandedAddresses, setExpandedAddresses] = useState({});
+  const [statusUpdating, setStatusUpdating] = useState("");
 
   useEffect(() => {
     if (["orders", "alerts", "reservations"].includes(initialTab)) {
@@ -204,6 +213,27 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
     removeStockAlert(alert.drugId);
     setAlerts(readMyStockAlerts());
     toast("تم إلغاء تنبيه توفر المنتج 🔕");
+  }
+
+  function openCatalogProduct(id, name, fallback = {}) {
+    const product = findCatalogProduct(id, name, fallback);
+    if (product?.id != null) onOpenProduct?.(product);
+  }
+
+  function reorderReservation(item, product) {
+    const cartProduct = {
+      ...product,
+      id: product.id ?? item.drugId,
+      name: product.name || item.drugName,
+      price: Number(item.price ?? product.price) || 0,
+      quantity: 1,
+    };
+    if (cartProduct.id == null || !cartProduct.name) {
+      toast(isEnglish ? "Could not identify this product." : "تعذر تحديد المنتج لإعادة الطلب.", { tone: "error" });
+      return;
+    }
+    if (onAddToCart) onAddToCart(cartProduct);
+    else toast(`${isEnglish ? "Added" : "تمت إضافة"} ${cartProduct.name} ${isEnglish ? "to your cart" : "إلى العربة"}`);
   }
 
   // إضافة المنتج للعربة (طلب فوري)
@@ -369,6 +399,31 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                             <h3 className="mrz-card-title">
                               طلب رقم <span dir="ltr">#{order.id}</span>
                             </h3>
+                            {order.distributionMode === "split" && Array.isArray(order.pharmacyOrders) && (
+                              <div className="mrz-chips">
+                                {order.pharmacyOrders.map((branch) => (
+                                  <section className="mrz-card" key={branch.id}>
+                                    <h4>{branch.pharmacy?.name || "صيدلية مشاركة"} · الطلب الفرعي #{branch.id}</h4>
+                                    <div className="mrz-chips">
+                                      {(branch.items || []).map((line, index) => (
+                                        <button type="button" className="mrz-chip" key={`${branch.id}-${line.productId}-${index}`} onClick={() => openCatalogProduct(line.productId, line.name, line)}>
+                                          {line.name} ({line.quantity})
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <p>رسوم التوصيل: {money(branch.deliveryFee)} · {branch.estimatedDeliveryTime ? formatDate(branch.estimatedDeliveryTime) : "موعد التوصيل قيد التقدير"}</p>
+                                    <span className={`mrz-status mrz-status--${orderStatusTone(branch.status)}`}>{ORDER_STATUS_LABELS[branch.status] || branch.status}</span>
+                                    <button type="button" className="mrz-btn mrz-btn--more" disabled={statusUpdating === String(branch.id) || branch.status === "delivered"} onClick={(event) => {
+                                      event.stopPropagation();
+                                      setStatusUpdating(String(branch.id));
+                                      try { advancePharmacyOrderStatus(order.id, branch.id); loadData(); }
+                                      catch { setError("تعذر تحديث حالة التوصيل."); }
+                                      finally { setStatusUpdating(""); }
+                                    }}>{statusUpdating === String(branch.id) ? "جارٍ التحديث…" : branch.status === "delivered" ? "تم التوصيل" : "محاكاة تحديث حالة هذا الفرع"}</button>
+                                  </section>
+                                ))}
+                              </div>
+                            )}
 
                             <dl className="mrz-facts">
                               <div>
@@ -409,9 +464,15 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
 
                             <div className="mrz-chips">
                               {(order.items || []).map((line, index) => (
-                                <span key={`${order.id}-${line.productId ?? index}`} className="mrz-chip">
-                                  {line.name} ({line.quantity})
-                                </span>
+                                  <button
+                                    key={`${order.id}-${line.productId ?? index}`}
+                                    type="button"
+                                    className="mrz-chip"
+                                    aria-label={`${isEnglish ? "View details for" : "عرض تفاصيل"} ${line.name}`}
+                                    onClick={() => openCatalogProduct(line.productId, line.name, line)}
+                                  >
+                                    {line.name} ({line.quantity})
+                                  </button>
                               ))}
                             </div>
                           </li>
@@ -723,30 +784,61 @@ export function MyReservations({ onAddToCart, onGoCart, onLogin, onOpenProfile, 
                     </div>
 
                     <ul className="mrz-grid">
-                      {historyReservations.map((item) => (
-                        <li key={`history-${item.id}`} className="mrz-card mrz-card--muted">
-                          <div className="mrz-card-top">
-                            <span className={`mrz-status mrz-status--${reservationStatusTone(item.status)}`}>
-                              {RESERVATION_STATUS_LABELS[item.status] || item.status}
-                            </span>
-                            <span className="mrz-date">
-                              <Clock3 size={12} />
-                              {formatDate(item.createdAt)}
-                            </span>
-                          </div>
-                          <h3 className="mrz-card-title">{item.product?.name || item.drugName}</h3>
-                          <dl className="mrz-facts">
-                            <div>
-                              <dt>السعر</dt>
-                              <dd>{money(item.price)}</dd>
+                      {historyReservations.map((item) => {
+                        const product = findCatalogProduct(item.drugId, item.drugName, item.product || {});
+                        const productName = product.name || item.drugName;
+                        const openProduct = () => openCatalogProduct(item.drugId, productName, product);
+                        return (
+                          <li
+                            key={`history-${item.id}`}
+                            className="mrz-card mrz-card--muted mrz-card--clickable"
+                            role="link"
+                            tabIndex={0}
+                            aria-label={`${isEnglish ? "View details for" : "عرض تفاصيل"} ${productName || ""}`}
+                            onClick={openProduct}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                openProduct();
+                              }
+                            }}
+                          >
+                            <div className="mrz-card-top">
+                              <span className={`mrz-status mrz-status--${reservationStatusTone(item.status)}`}>
+                                {RESERVATION_STATUS_LABELS[item.status] || item.status}
+                              </span>
+                              <span className="mrz-date">
+                                <Clock3 size={12} />
+                                {formatDate(item.createdAt)}
+                              </span>
                             </div>
-                            <div>
-                              <dt>رقم الحجز</dt>
-                              <dd dir="ltr">#{item.id}</dd>
-                            </div>
-                          </dl>
-                        </li>
-                      ))}
+                            <h3 className="mrz-card-title">{productName}</h3>
+                            <dl className="mrz-facts">
+                              <div>
+                                <dt>{isEnglish ? "Price" : "السعر"}</dt>
+                                <dd>{money(item.price ?? product.price)}</dd>
+                              </div>
+                              <div>
+                                <dt>{isEnglish ? "Reservation #" : "رقم الحجز"}</dt>
+                                <dd className="mrz-history-booking-row">
+                                  <span dir="ltr">#{item.id}</span>
+                                  <button
+                                    type="button"
+                                    className="mrz-reorder-button"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      reorderReservation(item, product);
+                                    }}
+                                  >
+                                    <ShoppingBag size={13} />
+                                    {isEnglish ? "Reorder" : "إعادة طلب"}
+                                  </button>
+                                </dd>
+                              </div>
+                            </dl>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </section>
                 )}

@@ -4,6 +4,7 @@ import {
   PackageCheck,
   ShoppingCart,
   CalendarPlus,
+  BellRing,
   MapPin,
   Phone,
   Eye,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import { getPharmaciesForProduct } from "../api/pharmaciesApi";
 import { drugs } from "../data/drugs";
-import { useToast } from "../components/ToastProvider";
+import { useToast, useBookingNotifications } from "../components/ToastProvider";
 import money from "../utils/money";
 import { getDrugSafetyWarning, getSameIngredientAlternatives } from "../utils/drugSafety";
 import { readSession as readCustomerSession, requestCustomerLogin } from "../api/customerApi";
@@ -23,10 +24,12 @@ import { getSessionPhone } from "../api/sessionApi";
 import NearestPharmacyModal from "../components/NearestPharmacyModal";
 import { Minus } from "lucide-react";
 import { usePharmacy } from "../context/PharmacyContext";
+import { isAlertActive, removeStockAlert, saveStockAlert, subscribeStockAlerts } from "../utils/stockAlerts";
 import "./ProductDetailsPage.css";
 
 export default function ProductDetailsPage({
   product,
+  lang = "ar",
   onBack,
   onAddToCart,
   onQuickOrder,
@@ -38,15 +41,32 @@ export default function ProductDetailsPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const showToast = useToast();
+  const { showBookingNotifications } = useBookingNotifications();
+  const [alertActive, setAlertActive] = useState(false);
   // عداد الكمية قبل الإضافة للعربة أو الطلب
   const [quantity, setQuantity] = useState(1);
   // نافذة «اطلب من أقرب صيدلية»
   const [showPharmacyPicker, setShowPharmacyPicker] = useState(false);
 
-  // إعادة عداد الكمية عند تغيّر المنتج المعروض
+  // إعادة عداد الكمية وحالة التنبيه عند تغيّر المنتج المعروض
   useEffect(() => {
     setQuantity(1);
+    setAlertActive(isAlertActive(product.id));
+    const unsubscribe = subscribeStockAlerts(() => setAlertActive(isAlertActive(product.id)));
+    return unsubscribe;
   }, [product.id]);
+
+  function toggleStockAlert() {
+    if (alertActive) {
+      removeStockAlert(product.id);
+      setAlertActive(false);
+      showToast(lang === "en" ? "Stock alert cancelled." : "تم إلغاء تنبيه توفر المنتج.");
+      return;
+    }
+    saveStockAlert({ drug: product });
+    setAlertActive(true);
+    showToast(lang === "en" ? "Stock alert enabled." : "تم تفعيل إشعار التوفر لهذا المنتج.", { placement: "top-center" });
+  }
 
   // إضافة للعربة: App يُظهر إشعار «تمت إضافة المنتج إلى العربة بنجاح» ثم نرجع
   function handleAddToCart() {
@@ -54,8 +74,7 @@ export default function ProductDetailsPage({
     if (onBack) onBack();
   }
 
-  // احجز المنتج مباشرة: يُسجل الحجز باسم المستخدم ورقمه المسجلين في الحساب،
-  // ثم يوجّه المستخدم لصفحة «حجوزاتي» مع إشعار تأكيد سريع (بدون نافذة منبثقة).
+  // احجز المنتج مباشرة ثم اعرض إشعارًا تفاعليًا لتفعيل التنبيه عند توفره.
   async function handleBook() {
     const session = readCustomerSession();
     if (!session?.customerId) {
@@ -69,9 +88,7 @@ export default function ProductDetailsPage({
     }
     try {
       await reserveProductNow({ drugId: product.id });
-      showToast(`تم حجز ${product?.name || "المنتج"} بنجاح · سيظهر في «حجوزاتي»`);
-      window.location.hash = "#reservations?tab=reservations";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      showBookingNotifications(product, lang);
     } catch (err) {
       showToast(err?.message || "تعذر إتمام الحجز، حاول مرة أخرى.");
     }
@@ -150,7 +167,7 @@ export default function ProductDetailsPage({
   return (
     <main className="product-details-page" style={pageStyle}>
       <div className="product-details-container" style={containerStyle}>
-        <header className="product-details-header" style={headerStyle}>
+        <header className="product-details-header" style={compactHeaderStyle}>
           <button
             type="button"
             className="back-btn"
@@ -305,14 +322,25 @@ export default function ProductDetailsPage({
             {/* عداد الكمية + الأزرار */}
             <div className="pd-side-card pd-side-card--actions">
               {isOutOfStock ? (
-                <button
-                  type="button"
-                  className="book-btn"
-                  style={bookBtnStyle}
-                  onClick={handleBook}
-                >
-                  <CalendarPlus size={16} /> احجز المنتج
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="book-btn"
+                    style={bookBtnStyle}
+                    onClick={handleBook}
+                  >
+                    <CalendarPlus size={16} /> احجز المنتج
+                  </button>
+                  <button
+                    type="button"
+                    className={`pd-stock-alert-toggle${alertActive ? " is-active" : ""}`}
+                    aria-pressed={alertActive}
+                    onClick={toggleStockAlert}
+                  >
+                    <BellRing size={16} />
+                    {alertActive ? "تم تفعيل إشعار التوفر ✓" : "تفعيل إشعار التوفر"}
+                  </button>
+                </>
               ) : (
                 <>
                   <div className="pd-qty-row" style={qtyRowStyle}>
@@ -468,12 +496,19 @@ const pageStyle = {
 };
 
 const containerStyle = {
-  maxWidth: 1200,
+  maxWidth: 1440,
   margin: "0 auto",
-  padding: "24px clamp(16px, 4vw, 40px) 0",
+  padding: "16px clamp(12px, 2vw, 28px) 0",
   display: "flex",
   flexDirection: "column",
-  gap: 24,
+  gap: 12,
+};
+
+const compactHeaderStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: 12,
+  marginBottom: 0,
 };
 
 const headerStyle = {
@@ -719,13 +754,13 @@ const prescriptionNoteStyle = {
 
 const pharmaciesSectionStyle = {
   borderTop: "1px solid #dcebe6",
-  paddingTop: 20,
+  paddingTop: 12,
 };
 const sectionTitleStyle = {
   fontSize: 18,
   fontWeight: 800,
   color: "#123d38",
-  margin: "0 0 14px 0",
+  margin: "0 0 9px 0",
   display: "flex",
   alignItems: "center",
   gap: 8,
@@ -735,7 +770,7 @@ const pharmacyCardStyle = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  padding: "12px 16px",
+  padding: "8px 10px",
   background: "#fff",
   border: "1px solid #dcebe6",
   borderRadius: 12,

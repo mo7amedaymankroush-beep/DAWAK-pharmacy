@@ -14,6 +14,8 @@ import { ORDER_STATUS_LABELS as statusLabels } from "../utils/statusLabels";
 import { handleWhatsAppSupport } from "../components/WhatsAppSupport";
 import { checkCartInteractions, buildConsultationQuestion } from "../utils/drugInteractions";
 import { calculateLoyaltyDiscount, getCustomerLoyaltyStatus } from "../utils/loyaltyProgram";
+import { analyzeCartDistribution } from "../services/smartOrderService";
+import { usePharmacy } from "../context/PharmacyContext";
 import "./CartPage.css";
 
 const currency = (amount) => `${Number(amount || 0).toLocaleString("ar-EG")} ج.م`;
@@ -35,14 +37,6 @@ function saveMonthlyRx(rx) {
   }
 }
 
-function readLocationChoice() {
-  try {
-    return JSON.parse(sessionStorage.getItem("dawak-pharmacy-location-choice") || "null") || {};
-  } catch {
-    return {};
-  }
-}
-
 export default function CartPage({
   cart,
   lang = "ar",
@@ -60,6 +54,9 @@ export default function CartPage({
   customerId = "",
   initialPharmacyId = null,
   selectedPharmacyName = "",
+  userLocation = null,
+  onRequestLocation,
+  onSelectPharmacy,
   onClearSelectedPharmacy,
   customerPhone = "",
   customerName = "",
@@ -72,6 +69,8 @@ export default function CartPage({
   onOpenLogin,
 }) {
   const isEnglish = lang === "en";
+  const { userLocation: contextLocation, orderPharmacy } = usePharmacy();
+  const activeLocation = userLocation || contextLocation || {};
   const toast = useToast();
   const session = readCustomerSession();
   const isUserLoggedIn = Boolean(isLoggedIn || session?.customerId || customerId);
@@ -101,8 +100,15 @@ export default function CartPage({
   });
   const [monthlyRepeat, setMonthlyRepeat] = useState(false);
   const [pharmacyOptions, setPharmacyOptions] = useState([]);
+  const [distribution, setDistribution] = useState({ options: [], completePharmacy: null, splitPharmacies: [], missingItems: [] });
+  const [distributionMode, setDistributionMode] = useState("");
+  const [splitAccepted, setSplitAccepted] = useState(false);
   const [pharmacyLoading, setPharmacyLoading] = useState(false);
-  const [selectedPharmacyId, setSelectedPharmacyId] = useState(initialPharmacyId ? Number(initialPharmacyId) : null);
+  const [selectedPharmacyId, setSelectedPharmacyId] = useState(initialPharmacyId ? Number(initialPharmacyId) : Number(orderPharmacy?.id) || null);
+
+  useEffect(() => {
+    if (orderPharmacy?.id) setSelectedPharmacyId(Number(orderPharmacy.id));
+  }, [orderPharmacy?.id]);
 
   // مزامنة الصيدلية المختارة حديثًا (من «اطلب من أقرب صيدلية») مع العربة
   useEffect(() => {
@@ -162,13 +168,17 @@ export default function CartPage({
     let active = true;
     if (!cart.length) {
       setPharmacyOptions([]);
+      setDistribution({ options: [], completePharmacy: null, splitPharmacies: [], missingItems: [] });
       return () => { active = false; };
     }
 
     setPharmacyLoading(true);
     setPharmacyError("");
-    getCheckoutPharmacyOptions(cart.map((item) => ({ productId: item.id, quantity: item.quantity })), readLocationChoice())
-      .then((options) => {
+    Promise.all([
+      getCheckoutPharmacyOptions(cart.map((item) => ({ productId: item.id, quantity: item.quantity })), activeLocation),
+      analyzeCartDistribution(cart, activeLocation, initialPharmacyId || orderPharmacy?.id),
+    ])
+      .then(([options, analysis]) => {
         if (!active) return;
         const orderedOptions = [...options].sort((first, second) => {
           const firstDistance = first.distanceKm ?? (first.distanceMeters != null ? first.distanceMeters / 1000 : Infinity);
@@ -187,7 +197,8 @@ export default function CartPage({
           return etaDifference || first.distanceKm - second.distanceKm;
         });
         setPharmacyOptions(nearbyOptions);
-        const preferred = nearbyOptions.find((option) => option.id === Number(initialPharmacyId) && option.canFulfill)
+        setDistribution(analysis);
+        const preferred = nearbyOptions.find((option) => option.id === Number(initialPharmacyId || orderPharmacy?.id) && option.canFulfill)
           || nearbyOptions.filter((option) => option.canFulfill).sort((first, second) => {
             const firstEta = first.delivery?.estimatedMinutes ?? Infinity;
             const secondEta = second.delivery?.estimatedMinutes ?? Infinity;
@@ -203,18 +214,28 @@ export default function CartPage({
       .finally(() => { if (active) setPharmacyLoading(false); });
 
     return () => { active = false; };
-  }, [cart.map((item) => `${item.id}:${item.quantity}`).join("|"), initialPharmacyId]);
+  }, [cart.map((item) => `${item.id}:${item.quantity}`).join("|"), initialPharmacyId, orderPharmacy?.id, activeLocation?.mode, activeLocation?.governorate, activeLocation?.city, activeLocation?.area, activeLocation?.latitude, activeLocation?.longitude]);
 
   const selectedPharmacy = pharmacyOptions.find((option) => option.id === Number(selectedPharmacyId)) || null;
   const delivery = selectedPharmacy?.delivery || null;
+  const splitMode = distributionMode === "split";
   const checkoutSubtotal = selectedPharmacy?.subtotal ?? subtotal;
   const checkoutDeliveryFee = delivery?.fee ?? 0;
+  const pricingSubtotal = splitMode ? distribution.splitPharmacies.reduce((sum, branch) => sum + Number(branch.subtotal || 0), 0) : checkoutSubtotal;
   const loyaltyDiscountApplied = Boolean(loyaltyStatus.isRewardUnlocked && applyLoyalty);
-  const loyaltyDiscountAmount = calculateLoyaltyDiscount(checkoutSubtotal, loyaltyDiscountApplied);
-  const monthlyDiscountAmount = monthlyRepeat ? Number((checkoutSubtotal * 0.05).toFixed(2)) : 0;
-  const checkoutDiscount = Number(Math.min(checkoutSubtotal, loyaltyDiscountAmount + monthlyDiscountAmount).toFixed(2));
+  const loyaltyDiscountAmount = calculateLoyaltyDiscount(pricingSubtotal, loyaltyDiscountApplied);
+  const monthlyDiscountAmount = monthlyRepeat ? Number((pricingSubtotal * 0.05).toFixed(2)) : 0;
+  const checkoutDiscount = Number(Math.min(pricingSubtotal, loyaltyDiscountAmount + monthlyDiscountAmount).toFixed(2));
   const checkoutTotal = Number((checkoutSubtotal + checkoutDeliveryFee - checkoutDiscount).toFixed(2));
-  const canConfirm = Boolean(selectedPharmacy?.canFulfill && delivery?.available && !pharmacyLoading && !submitting);
+  const selectedSplitPharmacies = distribution.splitPharmacies;
+  const splitDeliveryFee = selectedSplitPharmacies.reduce((sum, pharmacy) => sum + Number(pharmacy.delivery?.fee || 0), 0);
+  const splitSubtotal = selectedSplitPharmacies.reduce((sum, pharmacy) => sum + Number(pharmacy.subtotal || 0), 0);
+  const checkoutPharmacyReady = splitMode
+    ? selectedSplitPharmacies.length > 1 && !distribution.missingItems.length && splitAccepted
+    : distributionMode === "available-only"
+      ? Boolean(selectedPharmacy?.items?.some((item) => item.isAvailable))
+      : selectedPharmacy?.canFulfill;
+  const canConfirm = Boolean(checkoutPharmacyReady && (splitMode || delivery?.available) && !pharmacyLoading && !submitting);
 
   // فاحص التفاعلات الدوائية الذكي (Drug Interaction Check)
   const interactionCheck = useMemo(() => {
@@ -234,7 +255,8 @@ export default function CartPage({
       requireCheckoutLogin();
       return;
     }
-    if (!selectedPharmacy?.canFulfill || !delivery?.available || submitting) return;
+    if (!checkoutPharmacyReady || (!splitMode && !delivery?.available) || submitting) return;
+    if (splitMode && !splitAccepted) return;
 
     if (monthlyRepeat) {
       saveMonthlyRx({
@@ -247,7 +269,9 @@ export default function CartPage({
     }
 
     onCheckout(customer, {
-      pharmacyId: selectedPharmacy.id,
+      pharmacyId: selectedPharmacy?.id,
+      pharmacyIds: splitMode ? selectedSplitPharmacies.map((pharmacy) => pharmacy.id) : [],
+      distributionMode: splitMode ? "split" : distributionMode || "single",
       orderSource,
       applyLoyaltyDiscount: loyaltyDiscountApplied,
       monthlyRepeat,
@@ -365,8 +389,71 @@ export default function CartPage({
                 </div>
               </article>;
             })}
+            {!activeLocation?.mode && !activeLocation?.governorate && (
+              <button type="button" className="info-submit" onClick={onRequestLocation}>
+                <MapPin size={16} /> حدد موقعك لعرض الصيدليات المتاحة
+              </button>
+            )}
             {pharmacyLoading && <p className="dw-sub" role="status">جارٍ التحقق من مخزون الصيدليات...</p>}
             {pharmacyError && <p className="dw-error" role="alert">{pharmacyError}</p>}
+            {!pharmacyLoading && distribution.completePharmacy && (
+              <div className="checkout-stock-confirmed" role="status">
+                <BadgeCheck size={16} /> أفضل خيار متكامل: {distribution.completePharmacy.name} — يتوفر لديها كامل الطلب.
+              </div>
+            )}
+            {!pharmacyLoading && distribution.options.length > 0 && (
+              <section className="checkout-pharmacy-selection" aria-label="تحليل توفر الصيدليات">
+                {distribution.options.map((option) => (
+                  <button type="button" key={`distribution-${option.id}`} className={`cart-nearby-option${option.id === selectedPharmacyId ? " is-selected" : ""}`} onClick={() => { setSelectedPharmacyId(option.id); onSelectPharmacy?.({ id: option.id, name: option.name }); }}>
+                    <span className="cart-nearby-option-top"><strong>{option.name}</strong><span>{option.availableCount}/{option.totalCount} منتجات متوفرة</span></span>
+                    <span className="cart-nearby-option-meta">
+                      <span><MapPin size={13} />{option.distanceMeters != null ? `${(option.distanceMeters / 1000).toFixed(1)} كم` : "المسافة غير محددة"}</span>
+                      <span><Clock3 size={13} />{option.delivery?.estimatedMinutes ?? "—"} دقيقة</span>
+                      <span>{option.canFulfill ? "أفضل خيار متكامل" : `الناقص: ${option.missingItems.map((item) => item.name).join("، ") || "—"}`}</span>
+                    </span>
+                    <span className="cart-nearby-option-fee">رسوم التوصيل: {currency(option.delivery?.fee)}</span>
+                  </button>
+                ))}
+              </section>
+            )}
+            {!pharmacyLoading && distribution.options.length > 0 && !distribution.completePharmacy && (
+              <section className="checkout-stock-warning" aria-label="خيارات توزيع الطلب">
+                <strong>لا توجد صيدلية واحدة توفر كامل الطلب. اختر طريقة المتابعة:</strong>
+                <button type="button" className="info-submit" onClick={() => { setDistributionMode("available-only"); setSelectedPharmacyId(distribution.options[0]?.id ?? null); setSplitAccepted(false); }}>طلب المنتجات المتوفرة فقط من {distribution.options[0]?.name || "أفضل صيدلية"}</button>
+                {distribution.splitPharmacies.length > 1 && <button type="button" className="info-submit" onClick={() => { setDistributionMode("split"); setSplitAccepted(false); }}>تقسيم الطلب بين الصيدليات المشاركة</button>}
+                <button type="button" className="info-submit" onClick={async () => {
+                  setDistributionMode("find-complete");
+                  setPharmacyLoading(true);
+                  try {
+                    const analysis = await analyzeCartDistribution(cart, {}, null);
+                    setDistribution(analysis);
+                    const fullOption = analysis.completePharmacy;
+                    if (fullOption) {
+                      setSelectedPharmacyId(fullOption.id);
+                      onSelectPharmacy?.({ id: fullOption.id, name: fullOption.name });
+                      setDistributionMode("");
+                    } else {
+                      setPharmacyError("لا توجد صيدلية أخرى توفر الطلب كاملاً حاليًا. يمكنك اختيار الطلب المتوفر أو تقسيمه.");
+                    }
+                  } catch (error) {
+                    setPharmacyError(error.message || "تعذر البحث عن صيدليات أخرى.");
+                  } finally {
+                    setPharmacyLoading(false);
+                  }
+                }}>البحث عن صيدلية أخرى توفر الطلب كاملاً</button>
+                {distributionMode === "split" && distribution.splitPharmacies.length > 1 && (
+                  <div className="checkout-unified-delivery">
+                    <h3><Truck size={17} />ملخص الطلب المقسّم</h3>
+                    {distribution.splitPharmacies.map((branch) => <div key={`split-${branch.id}`}>
+                      <strong>{branch.name}</strong>
+                      <p>{branch.items.map((item) => `${item.name} × ${item.quantity}`).join("، ")}</p>
+                      <small>رسوم {currency(branch.delivery?.fee)} · التوصيل خلال {branch.delivery?.estimatedMinutes ?? "—"} دقيقة</small>
+                    </div>)}
+                    <label><input type="checkbox" checked={splitAccepted} onChange={(event) => setSplitAccepted(event.target.checked)} /> أوافق صراحةً على تقسيم الطلب ورسوم ومواعيد التوصيل الموضحة.</label>
+                  </div>
+                )}
+              </section>
+            )}
             {!pharmacyLoading && pharmacyOptions.length > 0 && (
               <section className="checkout-pharmacy-selection">
                 {selectedPharmacy && (
@@ -503,6 +590,7 @@ export default function CartPage({
                         aria-pressed={option.id === selectedPharmacy.id}
                         onClick={() => {
                           setSelectedPharmacyId(option.id);
+                          onSelectPharmacy?.({ id: option.id, name: option.name });
                           setPharmacyPickerOpen(false);
                         }}
                       >
@@ -621,8 +709,8 @@ export default function CartPage({
               </button>
 
               <div className="order-totals">
-                <div><span>قيمة المنتجات لدى الصيدلية</span><strong>{currency(checkoutSubtotal)}</strong></div>
-                <div><span>رسوم التوصيل الموحد</span><strong>{delivery?.available ? currency(checkoutDeliveryFee) : "غير متاح"}</strong></div>
+                <div><span>{splitMode ? "قيمة المنتجات المقسّمة" : "قيمة المنتجات لدى الصيدلية"}</span><strong>{currency(splitMode ? splitSubtotal : checkoutSubtotal)}</strong></div>
+                <div><span>{splitMode ? "رسوم التوصيل للفروع" : "رسوم التوصيل الموحد"}</span><strong>{splitMode ? currency(splitDeliveryFee) : delivery?.available ? currency(checkoutDeliveryFee) : "غير متاح"}</strong></div>
                 {loyaltyDiscountAmount > 0 && (
                   <div className="is-loyalty-discount">
                     <span>خصم برنامج ولاء دواك ({loyaltyStatus.discountPercent}%) 🎁</span>
@@ -641,7 +729,7 @@ export default function CartPage({
                     <strong>- {currency(checkoutDiscount)}</strong>
                   </div>
                 )}
-                <div className="order-grand-total"><span>الإجمالي</span><strong>{currency(checkoutTotal)}</strong></div>
+                <div className="order-grand-total"><span>الإجمالي</span><strong>{currency(splitMode ? splitSubtotal + splitDeliveryFee - checkoutDiscount : checkoutTotal)}</strong></div>
               </div>
 
               {checkoutError && <p className="dw-error" role="alert">{checkoutError}</p>}
@@ -651,9 +739,9 @@ export default function CartPage({
                 onClick={handleCheckoutClick}
                 disabled={!canConfirm}
               >
-                {submitting ? "جارٍ إتمام الطلب..." : !selectedPharmacy?.canFulfill ? "المخزون غير كافٍ" : "إتمام الطلب"}
+                {submitting ? "جارٍ إتمام الطلب..." : !checkoutPharmacyReady ? "اختر طريقة طلب متاحة" : "إتمام الطلب"}
               </button>
-              <p className="checkout-footnote">طلب واحد من صيدلية واحدة. رسوم ووقت التوصيل المعروضان بيانات تجريبية.</p>
+              <p className="checkout-footnote">{splitMode ? "طلب رئيسي واحد مع توصيل مستقل من كل صيدلية مشاركة." : "طلب من صيدلية واحدة. رسوم ووقت التوصيل المعروضان بيانات تجريبية."}</p>
             </form>
           </aside>
         </div>

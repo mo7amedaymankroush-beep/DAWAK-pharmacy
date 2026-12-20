@@ -74,6 +74,9 @@ async function createOrder(orderRequest) {
     customer,
     items: requestedItems,
     pharmacyId,
+    pharmacyIds = [],
+    distributionMode = "single",
+    location = {},
     orderSource = "cart",
     applyLoyaltyDiscount = false,
     monthlyRepeat = false,
@@ -98,8 +101,46 @@ async function createOrder(orderRequest) {
   }
 
   const requested = [...quantities].map(([productId, quantity]) => ({ productId, quantity }));
-  const candidates = await getCheckoutPharmacyOptions(requested);
-  const pharmacy = candidates.find((candidate) => candidate.id === Number(pharmacyId));
+  const candidates = await getCheckoutPharmacyOptions(requested, location);
+
+  if (distributionMode === "split") {
+    if (!Array.isArray(pharmacyIds) || pharmacyIds.length < 2) throw new Error("اختر صيدليتين أو أكثر لتقسيم الطلب.");
+    const chosen = pharmacyIds.map((id) => candidates.find((candidate) => Number(candidate.id) === Number(id))).filter(Boolean);
+    const remaining = new Map(requested.map((item) => [String(item.productId), item.quantity]));
+    const branches = [];
+    for (const pharmacy of chosen) {
+      const items = pharmacy.items.filter((item) => item.isAvailable && remaining.has(String(item.productId)));
+      if (!items.length) continue;
+      items.forEach((item) => remaining.delete(String(item.productId)));
+      branches.push({ pharmacy, items });
+    }
+    if (remaining.size) {
+      const names = requested.filter((item) => remaining.has(String(item.productId))).map((item) => drugs.find((product) => product.id === item.productId)?.name || item.productId);
+      throw new Error(`لا يتوفر كامل الطلب للتقسيم. المنتجات غير المغطاة: ${names.join("، ")}`);
+    }
+    if (branches.length < 2) throw new Error("تعذر إنشاء تقسيم بين أكثر من صيدلية.");
+    for (const branch of branches) {
+      const result = await consumePharmacyInventory(branch.pharmacy.id, branch.items.map((item) => ({ productId: item.productId, quantity: item.quantity })));
+      if (!result.ok) {
+        await Promise.all(branches.filter((completed) => completed.inventoryDeducted).map((completed) => restorePharmacyInventory(completed.pharmacy.id, completed.items)));
+        throw new Error(`تغير المخزون أثناء التأكيد لدى ${branch.pharmacy.name}. أعد المحاولة بعد تحديث التوفر.`);
+      }
+      branch.inventoryDeducted = true;
+    }
+    return createSplitOrderRecord({ customer, branches, sessionCustomerId: readCustomerSession()?.customerId || null, orderSource, applyLoyaltyDiscount, monthlyRepeat });
+  }
+
+  let pharmacy = candidates.find((candidate) => candidate.id === Number(pharmacyId));
+  if (distributionMode === "available-only") {
+    pharmacy = pharmacy || candidates.find((candidate) => candidate.items.some((item) => item.isAvailable));
+    if (!pharmacy) throw new Error("لا توجد صيدلية يتوفر لديها أي منتج من السلة.");
+    const availableIds = new Set(pharmacy.items.filter((item) => item.isAvailable).map((item) => item.productId));
+    for (const productId of [...quantities.keys()]) if (!availableIds.has(productId)) quantities.delete(productId);
+    if (!quantities.size) throw new Error("لا توجد منتجات متاحة للطلب من الصيدلية المختارة.");
+    requested.length = 0;
+    requested.push(...[...quantities].map(([productId, quantity]) => ({ productId, quantity })));
+    pharmacy = (await getCheckoutPharmacyOptions(requested, location)).find((candidate) => candidate.id === Number(pharmacy.id));
+  }
   if (!pharmacy) throw new Error("الصيدلية المختارة غير موجودة أو لا تقدم خدمة توصيل.");
 
   const unavailable = pharmacy.items.filter((item) => !item.isAvailable);
@@ -186,11 +227,117 @@ async function createOrder(orderRequest) {
   return { order };
 }
 
+async function createSplitOrderRecord({ customer, branches, sessionCustomerId, orderSource, applyLoyaltyDiscount, monthlyRepeat }) {
+  const existingOrders = readOrders();
+  const orderId = existingOrders.reduce((maxId, entry) => Math.max(maxId, Number(entry.id) || 0), 0) + 1;
+  const createdAt = Date.now();
+  const pharmacyOrders = [];
+  const deliveries = [];
+  const flattenedItems = [];
+  let subtotal = 0;
+  let deliveryFee = 0;
+
+  branches.forEach(({ pharmacy, items }, index) => {
+    const branchItems = items.map(({ productId, name, quantity, unitPrice, lineTotal }) => ({ productId, name, quantity, unitPrice, lineTotal }));
+    const branchSubtotal = Number(branchItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2));
+    const branchFee = Number(pharmacy.delivery?.fee || 0);
+    const subOrderId = `${orderId}-${index + 1}`;
+    const deliveryId = `delivery-${orderId}-${index + 1}`;
+    subtotal += branchSubtotal;
+    deliveryFee += branchFee;
+    flattenedItems.push(...branchItems);
+    pharmacyOrders.push({
+      id: subOrderId,
+      orderId,
+      pharmacyId: pharmacy.id,
+      pharmacy: { id: pharmacy.id, name: pharmacy.name, address: pharmacy.address },
+      items: branchItems,
+      subtotal: branchSubtotal,
+      deliveryFee: branchFee,
+      total: Number((branchSubtotal + branchFee).toFixed(2)),
+      status: "pending",
+      statusHistory: [{ status: "pending", at: createdAt }],
+      deliveryId,
+      inventoryDeducted: true,
+      createdAt,
+      estimatedDeliveryTime: new Date(createdAt + (pharmacy.delivery?.estimatedMinutes || 90) * 60000).toISOString(),
+    });
+    deliveries.push({
+      id: deliveryId,
+      orderId,
+      pharmacyOrderId: subOrderId,
+      pharmacyId: pharmacy.id,
+      pharmacy: { id: pharmacy.id, name: pharmacy.name },
+      fee: branchFee,
+      estimatedMinutes: pharmacy.delivery?.estimatedMinutes || 90,
+      status: "pending",
+      createdAt,
+    });
+  });
+
+  subtotal = Number(subtotal.toFixed(2));
+  deliveryFee = Number(deliveryFee.toFixed(2));
+  const loyaltyStatus = getCustomerLoyaltyStatus({ customerId: sessionCustomerId || "", phone: customer.phone });
+  const loyaltyDiscount = applyLoyaltyDiscount && loyaltyStatus.isRewardUnlocked ? calculateLoyaltyDiscount(subtotal, true) : 0;
+  const monthlyDiscount = monthlyRepeat ? Number((subtotal * 0.05).toFixed(2)) : 0;
+  const discount = Number(Math.min(subtotal, loyaltyDiscount + monthlyDiscount).toFixed(2));
+  const order = {
+    id: orderId,
+    orderId,
+    customerId: sessionCustomerId,
+    customer: { name: customer.name.trim(), phone: customer.phone.trim(), address: customer.address.trim() },
+    items: flattenedItems,
+    pharmacy: { name: "طلب مقسّم", id: null },
+    pharmacyOrders,
+    deliveryIds: deliveries.map((delivery) => delivery.id),
+    orderSource: ["cart", "quick_order", "pharmacy_direct"].includes(orderSource) ? orderSource : "cart",
+    distributionMode: "split",
+    deliveryAddress: customer.address.trim(),
+    subtotal,
+    deliveryFee,
+    discount,
+    loyaltyDiscount,
+    monthlyDiscount,
+    loyaltyRedeemed: loyaltyDiscount > 0,
+    total: Number((subtotal + deliveryFee - discount).toFixed(2)),
+    status: "pending",
+    statusHistory: [{ status: "pending", at: createdAt }],
+    deliveryStages,
+    inventoryDeducted: true,
+    createdAt,
+    demo: true,
+  };
+  const nextOrders = [order, ...existingOrders];
+  const nextPharmacyOrders = [...readArraySafe("dawak-pharmacy-orders"), ...pharmacyOrders];
+  const nextDeliveries = [...readArraySafe("dawak-deliveries"), ...deliveries];
+  try {
+    writeOrders(nextOrders);
+    localStorage.setItem("dawak-pharmacy-orders", JSON.stringify(nextPharmacyOrders));
+    localStorage.setItem("dawak-deliveries", JSON.stringify(nextDeliveries));
+  } catch (error) {
+    await Promise.all(branches.map(({ pharmacy, items }) => restorePharmacyInventory(pharmacy.id, items)));
+    throw error;
+  }
+  window.dispatchEvent(new CustomEvent("dawak:orders-updated"));
+  return { order };
+}
+
+function readArraySafe(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function submitOrder(orderRequest) {
   const signature = JSON.stringify({
     customer: orderRequest?.customer,
     items: orderRequest?.items,
     pharmacyId: orderRequest?.pharmacyId,
+    pharmacyIds: orderRequest?.pharmacyIds,
+    distributionMode: orderRequest?.distributionMode,
     orderSource: orderRequest?.orderSource,
   });
   if (pendingSubmissions.has(signature)) throw new Error("الطلب قيد الإرسال بالفعل.");
@@ -298,7 +445,9 @@ export async function updateOrderStatus(orderId, status, adminToken) {
   const shouldRestoreInventory = ["cancelled", "unavailable", "rejected"].includes(status)
     && currentOrder.inventoryDeducted
     && !currentOrder.inventoryRestoredAt;
-  if (shouldRestoreInventory) {
+  if (shouldRestoreInventory && currentOrder.pharmacyOrders?.length) {
+    await Promise.all(currentOrder.pharmacyOrders.map((branch) => restorePharmacyInventory(branch.pharmacyId, branch.items)));
+  } else if (shouldRestoreInventory) {
     await restorePharmacyInventory(currentOrder.pharmacyId, currentOrder.items);
   }
   const updated = orders.map((order) => order.id === Number(orderId)
@@ -312,4 +461,32 @@ export async function updateOrderStatus(orderId, status, adminToken) {
     : order);
   writeOrders(updated);
   return updated.find((order) => order.id === Number(orderId));
+}
+
+const subOrderStages = ["pending", "pharmacy_accepted", "preparing", "out_for_delivery", "delivered"];
+
+export function advancePharmacyOrderStatus(orderId, pharmacyOrderId) {
+  const orders = readOrders();
+  const order = orders.find((entry) => Number(entry.id) === Number(orderId));
+  if (!order?.pharmacyOrders?.length) throw new Error("الطلب المقسّم غير موجود.");
+  const branch = order.pharmacyOrders.find((entry) => String(entry.id) === String(pharmacyOrderId));
+  if (!branch) throw new Error("طلب الصيدلية الفرعي غير موجود.");
+  const currentIndex = subOrderStages.indexOf(branch.status);
+  const nextStatus = subOrderStages[Math.min(currentIndex + 1, subOrderStages.length - 1)];
+  const timestamp = Date.now();
+  const updatedBranches = order.pharmacyOrders.map((entry) => String(entry.id) === String(pharmacyOrderId)
+    ? { ...entry, status: nextStatus, updatedAt: timestamp, statusHistory: [...(entry.statusHistory || []), { status: nextStatus, at: timestamp }] }
+    : entry);
+  const updatedOrder = { ...order, pharmacyOrders: updatedBranches, updatedAt: timestamp };
+  writeOrders(orders.map((entry) => Number(entry.id) === Number(orderId) ? updatedOrder : entry));
+  const pharmacyOrders = readArraySafe("dawak-pharmacy-orders").map((entry) => String(entry.id) === String(pharmacyOrderId)
+    ? { ...entry, status: nextStatus, updatedAt: timestamp, statusHistory: [...(entry.statusHistory || []), { status: nextStatus, at: timestamp }] }
+    : entry);
+  localStorage.setItem("dawak-pharmacy-orders", JSON.stringify(pharmacyOrders));
+  const deliveries = readArraySafe("dawak-deliveries").map((entry) => String(entry.pharmacyOrderId) === String(pharmacyOrderId)
+    ? { ...entry, status: nextStatus, updatedAt: timestamp }
+    : entry);
+  localStorage.setItem("dawak-deliveries", JSON.stringify(deliveries));
+  window.dispatchEvent(new CustomEvent("dawak:orders-updated"));
+  return updatedOrder;
 }

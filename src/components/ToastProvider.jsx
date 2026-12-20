@@ -10,19 +10,13 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { saveStockAlert } from "../utils/stockAlerts";
 import { t } from "../i18n/translations";
 
-/**
- * ToastProvider — يوفر دالة showToast لأي مكوّن داخل التطبيق،
- * ويعرض الإشعار نفسه في منتصف الشاشة داخل بطاقة بيضاء أنيقة
- * مع أيقونة صح خضراء، ويختفي تلقائيًا بعد 2.5 ثانية.
- */
+/** ToastProvider — إشعارات عامة وإشعارات تفاعلية خاصة بتأكيد الحجز. */
 const ToastContext = createContext(null);
 const BookingNotificationsContext = createContext(null);
 
 // مدة ظهور الإشعار العام
 export const TOAST_DURATION = 2500;
-const BOOKING_PROMPT_DURATION = 1500;
-// Keep success visible for four seconds after the prompt and its transition finish.
-const BOOKING_SUCCESS_DURATION = 7000;
+const BOOKING_SUCCESS_DURATION = 5000;
 
 export function ToastProvider({ children }) {
   const [message, setMessage] = useState(null);
@@ -31,54 +25,30 @@ export function ToastProvider({ children }) {
   // نعطي كل إشعار مفتاحًا جديدًا لتُعاد حركة الظهور حتى لو تكرر نفس النص
   const [toastKey, setToastKey] = useState(0);
   const timer = useRef(0);
-  const promptTimer = useRef(0);
   const bookingTimer = useRef(0);
-  const bookingMoveTimer = useRef(0);
+  const bookingCardRef = useRef(null);
+  const bookingShownAt = useRef(0);
   const [bookingNotifications, setBookingNotifications] = useState({
     product: null,
     lang: "ar",
-    showPrompt: false,
     showSuccess: false,
-    successArrived: false,
     bookingKey: 0,
   });
 
-  const dismissBookingPrompt = useCallback(() => {
-    window.clearTimeout(promptTimer.current);
-    setBookingNotifications((current) => ({ ...current, showPrompt: false }));
-  }, []);
-
-  const goToReservations = useCallback((tab = "reservations") => {
-    window.clearTimeout(promptTimer.current);
+  const dismissBookingNotification = useCallback(() => {
     window.clearTimeout(bookingTimer.current);
-    window.clearTimeout(bookingMoveTimer.current);
-    setBookingNotifications((current) => ({
-      ...current,
-      showPrompt: false,
-      showSuccess: false,
-    }));
-    window.location.hash = `#reservations?tab=${tab}`;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setBookingNotifications((current) => ({ ...current, showSuccess: false }));
   }, []);
 
   const showBookingNotifications = useCallback((product, lang = "ar") => {
-    window.clearTimeout(promptTimer.current);
     window.clearTimeout(bookingTimer.current);
-    window.clearTimeout(bookingMoveTimer.current);
+    bookingShownAt.current = Date.now();
     setBookingNotifications((current) => ({
       product,
       lang,
-      showPrompt: true,
       showSuccess: true,
-      successArrived: false,
       bookingKey: current.bookingKey + 1,
     }));
-    bookingMoveTimer.current = window.setTimeout(() => {
-      setBookingNotifications((current) => ({ ...current, successArrived: true }));
-    }, 30);
-    promptTimer.current = window.setTimeout(() => {
-      setBookingNotifications((current) => ({ ...current, showPrompt: false }));
-    }, BOOKING_PROMPT_DURATION);
     bookingTimer.current = window.setTimeout(() => {
       setBookingNotifications((current) => ({ ...current, showSuccess: false }));
     }, BOOKING_SUCCESS_DURATION);
@@ -95,15 +65,32 @@ export function ToastProvider({ children }) {
     timer.current = window.setTimeout(() => setMessage(null), TOAST_DURATION);
   }, []);
 
+  const activateBookingAlert = useCallback(() => {
+    if (!bookingNotifications.product) return;
+    saveStockAlert({ drug: bookingNotifications.product });
+    dismissBookingNotification();
+    showToast(t(bookingNotifications.lang, "alertsEnabled"), { placement: "top-center" });
+  }, [bookingNotifications, dismissBookingNotification, showToast]);
+
+  useEffect(() => {
+    if (!bookingNotifications.showSuccess) return undefined;
+    const handlePointerDown = (event) => {
+      if (Date.now() - bookingShownAt.current < 300) return;
+      if (bookingCardRef.current && !bookingCardRef.current.contains(event.target)) {
+        dismissBookingNotification();
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [bookingNotifications.showSuccess, dismissBookingNotification]);
+
   // نجعل التنبيه متاحًا لأي مكان في التطبيق (App + الصفحات)
   useEffect(() => {
     window.showToast = showToast;
     return () => {
       if (window.showToast === showToast) delete window.showToast;
       window.clearTimeout(timer.current);
-      window.clearTimeout(promptTimer.current);
       window.clearTimeout(bookingTimer.current);
-      window.clearTimeout(bookingMoveTimer.current);
     };
   }, [showToast]);
 
@@ -113,62 +100,25 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={showToast}>
       <BookingNotificationsContext.Provider value={{ showBookingNotifications }}>
         {children}
-        {bookingNotifications.product && (
-          <> 
-        {bookingNotifications.showPrompt && (
-          <div
-            className="booking-notification-prompt"
-            role="dialog"
-            aria-labelledby="booking-notification-prompt-title"
-            aria-live="polite"
-            dir={bookingNotifications.lang === "en" ? "ltr" : "rtl"}
-          >
-            <div className="booking-notification-prompt-card">
-              <p id="booking-notification-prompt-title" className="booking-notification-prompt-message">
-                {t(bookingNotifications.lang, "enableAlertsTitle")}
-              </p>
-              <div className="booking-notification-prompt-actions">
-                <button
-                  type="button"
-                  className="booking-notification-activate"
-                  onClick={() => {
-                    saveStockAlert({ drug: bookingNotifications.product });
-                    showToast(t(bookingNotifications.lang, "alertsEnabled"), { placement: "top-center" });
-                    goToReservations("alerts");
-                  }}
-                >
-                  {t(bookingNotifications.lang, "enableAlertsActivate")}
-                </button>
-                <button type="button" className="booking-notification-later" onClick={dismissBookingPrompt}>
-                  {t(bookingNotifications.lang, "enableAlertsLater")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-        {bookingNotifications.showSuccess && (
+        {bookingNotifications.product && bookingNotifications.showSuccess && (
           <div
             key={bookingNotifications.bookingKey}
-            className={`booking-success-toast${bookingNotifications.showPrompt || !bookingNotifications.successArrived ? " booking-success-toast-waiting" : " booking-success-toast-top"}`}
+            className="booking-success-toast"
             role="status"
             aria-live="polite"
             dir={bookingNotifications.lang === "en" ? "ltr" : "rtl"}
           >
-            <div className="booking-toast-card">
+            <div className="booking-toast-card" ref={bookingCardRef}>
               <p className="booking-toast-message">{t(bookingNotifications.lang, "bookedSuccess")}</p>
               <button
                 type="button"
                 className="booking-toast-btn"
-                onClick={() => {
-                  goToReservations("reservations");
-                }}
+                onClick={activateBookingAlert}
               >
-                {t(bookingNotifications.lang, "goToReservations")}
+                {bookingNotifications.lang === "en" ? "Enable stock alert" : "تفعيل إشعار التوفر"}
               </button>
             </div>
           </div>
-        )}
-          </>
         )}
         {message && (
         <div

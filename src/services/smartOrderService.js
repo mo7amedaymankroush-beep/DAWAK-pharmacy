@@ -73,7 +73,7 @@ export function persistOrderSelection({
 
   if (location) {
     try {
-      const isGps = location.latitude != null && location.longitude != null;
+      const isGps = location.mode === "gps" || (location.latitude != null && location.longitude != null);
       const payload = isGps
         ? {
             mode: "gps",
@@ -212,4 +212,97 @@ export async function rankPharmaciesForQuickOrder(cart = [], userLocation = {}) 
 
 export function chooseBestQuickOrderPharmacy(candidates = [], hasProducts = false) {
   return candidates.find((pharmacy) => !hasProducts || pharmacy.canFulfill) || candidates[0] || null;
+}
+
+
+// ---------------- مصدر الحالة المحلية الموحد ----------------
+export const ORDER_DATA_KEYS = {
+  cart: "dawak-cart",
+  orders: "dawak-orders",
+  inventory: "dawak-pharmacy-inventory",
+  pharmacyOrders: "dawak-pharmacy-orders",
+  deliveries: "dawak-deliveries",
+};
+
+function readArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+export function readCentralCart() {
+  return readArray(ORDER_DATA_KEYS.cart);
+}
+
+export function writeCentralCart(cart = []) {
+  const next = Array.isArray(cart) ? cart : [];
+  try {
+    localStorage.setItem(ORDER_DATA_KEYS.cart, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent("dawak:cart-updated", { detail: next }));
+  } catch {
+    throw new Error("تعذر حفظ العربة في هذا المتصفح.");
+  }
+  return next;
+}
+
+export function readCentralOrders() {
+  return readArray(ORDER_DATA_KEYS.orders);
+}
+
+export function readCentralInventory() {
+  return readArray(ORDER_DATA_KEYS.inventory);
+}
+
+export function readPharmacyOrders() {
+  return readArray(ORDER_DATA_KEYS.pharmacyOrders);
+}
+
+export function readDeliveries() {
+  return readArray(ORDER_DATA_KEYS.deliveries);
+}
+
+/**
+ * يحلل السلة على مستوى الصيدليات، ويقترح توزيعا كاملا بأقل عدد فروع ممكن.
+ * لا يخصم المخزون؛ إعادة الفحص والخصم يحدثان حصرا في تأكيد الطلب.
+ */
+export async function analyzeCartDistribution(cart = [], location = {}, preferredPharmacyId = null) {
+  const requested = cart.map((item) => ({ productId: item.id, quantity: Number(item.quantity) || 1 }));
+  if (!requested.length) return { options: [], completePharmacy: null, splitPharmacies: [], missingItems: [] };
+  const candidates = await getCheckoutPharmacies(requested, location);
+  const options = candidates.map((pharmacy) => {
+    const availableItems = pharmacy.items.filter((item) => item.isAvailable);
+    const missingItems = pharmacy.items.filter((item) => !item.isAvailable);
+    return {
+      ...pharmacy,
+      availableCount: availableItems.length,
+      totalCount: pharmacy.items.length,
+      missingItems,
+    };
+  }).sort((first, second) => {
+    if (String(first.id) === String(preferredPharmacyId)) return -1;
+    if (String(second.id) === String(preferredPharmacyId)) return 1;
+    if (first.canFulfill !== second.canFulfill) return first.canFulfill ? -1 : 1;
+    return (first.distanceMeters ?? Infinity) - (second.distanceMeters ?? Infinity)
+      || (first.delivery?.estimatedMinutes ?? Infinity) - (second.delivery?.estimatedMinutes ?? Infinity)
+      || (first.delivery?.fee ?? Infinity) - (second.delivery?.fee ?? Infinity);
+  });
+  const completePharmacy = options.find((pharmacy) => pharmacy.canFulfill) || null;
+  const remaining = new Map(requested.map((item) => [String(item.productId), item.quantity]));
+  const splitPharmacies = [];
+  for (const pharmacy of [...options].sort((a, b) => b.items.filter((item) => item.isAvailable && remaining.has(String(item.productId))).length - a.items.filter((item) => item.isAvailable && remaining.has(String(item.productId))).length)) {
+    const assigned = pharmacy.items.filter((item) => item.isAvailable && remaining.has(String(item.productId)));
+    if (!assigned.length) continue;
+    assigned.forEach((item) => remaining.delete(String(item.productId)));
+    splitPharmacies.push({
+      ...pharmacy,
+      items: assigned.map((item) => ({ ...item, lineTotal: Number((item.unitPrice * item.quantity).toFixed(2)) })),
+      subtotal: Number(assigned.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2)),
+    });
+    if (!remaining.size) break;
+  }
+  const missingItems = requested.filter((item) => remaining.has(String(item.productId)));
+  return { options, completePharmacy, splitPharmacies: missingItems.length ? [] : splitPharmacies, missingItems };
 }
